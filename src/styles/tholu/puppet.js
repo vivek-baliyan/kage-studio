@@ -11,7 +11,7 @@ export const toProfile = ([x, y]) => [Math.abs(x) * 0.9 + 20, y];  // tuned agai
 // Two-bone solve in figure-local coords: target already mapped by toProfile (and offset to the figure's frame).
 export function solveArm(fig, side, target) {
   const sh = fig.parts[`upper-arm-${side}`].pin;
-  const r = ik(sh, target, -1, fig.len.upperArm, fig.len.forearm);
+  const r = ik(sh, target, 1, fig.len.upperArm, fig.len.forearm);
   return { elbow: r.e, hand: r.h };
 }
 
@@ -28,7 +28,7 @@ export function makeTholuFigure({ id, tier, name, figure, layer = 'booth', mark 
       if (p.visible === false || p.y < -300) return '';
       const poseAt = ctx.poseAt ?? (() => p), lift = p.lift ?? 0;
       const sw = swing.at(t, (tt) => { const q = poseAt(tt); return { x: q.x, y: q.y - (q.lift ?? 0) }; });
-      const th = cl(sw.thigh), sh = cl(sw.shin), fo = tier === 1 ? 0 : cl(sw.fore);
+      const th = cl(sw.thigh), sh = cl(sw.shin), fo0 = tier === 1 ? 0 : cl(sw.fore);
       const kindN = p.R.kind, has = (n) => !!P[n];
       const act = { torso: 'torso',
         head: p.lid >= 1 && has('head-dhyana') ? 'head-dhyana' : has(`head-${p.expr}`) ? `head-${p.expr}` : 'head',
@@ -38,11 +38,15 @@ export function makeTholuFigure({ id, tier, name, figure, layer = 'booth', mark 
       // absolute angles
       const R = (m) => toProfile(p[m === 'near' ? 'R' : 'L'].at), O = [tp[0], tp[1]];
       const tgN = [O[0] + R('near')[0], O[1] + R('near')[1]], tgF = [O[0] + R('far')[0] - 24, O[1] + R('far')[1]];
+      // forearms swing freely only between moves: fade out as the hand target leaves its rest
+      const fw = (q, b) => Math.max(0, 1 - Math.hypot(q.at[0] - b.at[0], q.at[1] - b.at[1]) / 20), B = { R: { at: [70, -20] }, L: { at: [-85, -25] } };
+      const FO = { near: fo0 * fw(p.R, B.R), far: fo0 * fw(p.L, B.L) };
       const A = { near: solveArm(figure, 'near', tgN), far: solveArm(figure, 'far', tgF) }, ab = {}, rot = {};
       for (const s of ['near', 'far']) {
         const e = A[s].elbow, h = A[s].hand, shp = P[`upper-arm-${s}`].pin, sg = s === 'near' ? 1 : -1;
         ab[`upper-arm-${s}`] = Math.atan2(e[1] - shp[1], e[0] - shp[0]);
-        ab[`forearm-${s}`] = Math.atan2(h[1] - e[1], h[0] - e[0]) + fo;
+        ab[`forearm-${s}`] = Math.atan2(h[1] - e[1], h[0] - e[0]) + FO[s];
+        A[s].shown = [e[0] + figure.len.forearm * Math.cos(ab[`forearm-${s}`]), e[1] + figure.len.forearm * Math.sin(ab[`forearm-${s}`])];
         ab[`thigh-${s}`] = figure.rest[`thigh-${s}`] + sg * th;
         ab[`shin-${s}`] = figure.rest[`shin-${s}`] + sg * (th + sh);
       }
@@ -60,7 +64,7 @@ export function makeTholuFigure({ id, tier, name, figure, layer = 'booth', mark 
       const T = [p.x - tp[0], p.y - lift - tp[1]], S = ([x, y]) => [x + T[0], y + T[1]];
       const stick = (a, w) => `<line x1="${a[0]}" y1="${a[1]}" x2="${a[0]}" y2="1200" stroke="${INKSTICK}" stroke-width="${w}" opacity=".85"/>`;
       const hp = S(P[act.head].pin), tS = S(tp);
-      let o = stick(tS, 7) + stick(S(A.near.hand), 4) + stick(S(A.far.hand), 4);
+      let o = stick(tS, 7) + stick(S(A.near.shown), 4) + stick(S(A.far.shown), 4);
       if (p.halo > 0 || p.calmGlow > 0 || p.fire > 0) o += halo(hp[0], hp[1] - 10, t, p);
       o += `<g transform="translate(${T[0]},${T[1]})">${node('torso')}</g>`;
       const sx = Math.cos(Math.PI * (p.flipT ?? 0)) * ((p.facing ?? face) === 'left' ? -1 : 1);

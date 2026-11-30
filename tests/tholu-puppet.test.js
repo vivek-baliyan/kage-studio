@@ -48,8 +48,25 @@ test('tier 1 swing is clamped', () => {
   assert.ok(max > 0.5 && max <= 4 + 1e-9, `max ${max}`);
 });
 
-test('hand reaches target', () => {
-  const tg = toProfile([20, 40]), tp = fig.parts.torso.pin, t = [tp[0] + tg[0], tp[1] + tg[1]];
-  const { hand } = solveArm(fig, 'near', t);
-  assert.ok(Math.hypot(hand[0] - t[0], hand[1] - t[1]) < 2);
+const sticks = (out) => [...out.matchAll(/<line x1="([-\d.e]+)" y1="([-\d.e]+)"[^>]*stroke-width="4"/g)].map(m => [+m[1], +m[2]]);
+
+test('hand reaches target through the draw path', () => {
+  for (const facing of ['right', 'left']) {
+    const c = mk(), p = pose(c, { facing, R: { at: [20, 40], kind: 'open' }, L: { at: [-20, 40], kind: 'open' } });
+    const [near, far] = sticks(c.draw(p, 0, {})).map(([x, y]) => [facing === 'left' ? 2 * p.x - x : x, y]);  // raw coords sit inside the mirror group
+    const want = (at, dx) => { const g = toProfile(at); const x = p.x + g[0] + dx; return [facing === 'left' ? 2 * p.x - x : x, p.y + g[1]]; };  // mirrored about pose.x
+    const chk = (a, b) => assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1]) < 2, `${facing}: ${a} vs ${b}`);
+    chk(near, want([20, 40], 0));
+    chk(far, want([-20, 40], -24));
+  }
+});
+
+test('elbow bends forward of the shoulder-hand line', () => {
+  const tp = fig.parts.torso.pin;
+  for (const side of ['near', 'far']) {
+    const sh = fig.parts[`upper-arm-${side}`].pin, g = toProfile([70, 20]);
+    const { elbow, hand } = solveArm(fig, side, [tp[0] + g[0], tp[1] + g[1]]);
+    const lineX = sh[0] + (hand[0] - sh[0]) * (elbow[1] - sh[1]) / (hand[1] - sh[1]);
+    assert.ok(elbow[0] > lineX + 0.1, `${side} elbow ${elbow} line ${lineX}`);
+  }
 });
