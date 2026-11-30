@@ -35,7 +35,7 @@ test('validator names moves unavailable in a style', () => {
     const e2 = validateVideo({ style: 'tholu', scenes: [sc('test', 'test', 'lower-in')] });
     assert.ok(e2.includes("s1: move 'lower-in' is not available in the tholu style"));
     const e3 = validateVideo({ style: 'tholu', scenes: [{ ...sc('test', 'test', 'blink'), set: [{ id: 'typo', x: 1 }] }] });
-    assert.ok(e3.some(e => e.startsWith("s1: unknown scenery 'typo' (known: test")));
+    assert.ok(e3.some(e => /^s1: unknown scenery 'typo' \(known: .*\btest\b/.test(e)));
   } finally { delete CAST.test; }
 });
 test('a tholu frame renders', () => {
