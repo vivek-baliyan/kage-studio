@@ -61,3 +61,12 @@ test('pin markers are not drawn', () => {
 test('figures.gen.js is in sync', () => {
   assert.deepEqual(buildFigures(), FIGURES);
 });
+
+test('nested art with rotate/scale passes through untouched', () => {
+  const art = '<g transform="rotate(30)"><path d="M1 1"/></g><g transform="scale(-1,1)"><path d="M2 2"/></g>';
+  const src = svg.replace('<path d="M55 70h5v30h-5z"/>', art + '<path d="M55 70h5v30h-5z"/>');
+  const f = parseFigure(src, 'fx');
+  assert.ok(f.parts['upper-arm-near'].svg.includes(art));
+  assert.deepEqual(f.parts['upper-arm-near'].pin, parseFigure(svg, 'fx').parts['upper-arm-near'].pin);
+  assert.throws(() => parseFigure(svg.replace('id="upper-arm-near"', 'id="upper-arm-near" transform="scale(-1,1)"'), 'fx'), /unsupported transform/);
+});

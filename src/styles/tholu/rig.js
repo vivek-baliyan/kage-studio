@@ -48,7 +48,9 @@ export function parseFigure(svgText, id) {
     if (t[3] !== undefined) {
       const pid = ATTR(t[3], 'id');
       if (pid && pid.startsWith('pin-')) {
-        const m = mul(stack.length ? stack[stack.length - 1].m : I, transformOf(t[3], id));
+        const top = stack.length ? stack[stack.length - 1].m : I;
+        if (!top) fail('unsupported transform'); // pin sits under a nested group we could not fold
+        const m = mul(top, transformOf(t[3], id));
         pins[pid] = at(m, +ATTR(t[3], 'cx'), +ATTR(t[3], 'cy'));
       }
     } else if (t[1]) {
@@ -56,7 +58,9 @@ export function parseFigure(svgText, id) {
       if (e && e.part) { raw[e.part] = { m: e.m, inner: svgText.slice(e.start, t.index) }; inPart--; }
     } else {
       const self = t[2].trimEnd().endsWith('/');
-      const m = mul(stack.length ? stack[stack.length - 1].m : I, transformOf(t[2], id));
+      const top = stack.length ? stack[stack.length - 1].m : I;
+      let m = null;  // nested art inside a part passes through untouched; only parts and their ancestors must be foldable
+      try { m = top && mul(top, transformOf(t[2], id)); } catch (e) { if (!inPart) throw e; }
       const gid = ATTR(t[2], 'id');
       const part = !inPart && gid && known(gid) && !raw[gid] ? gid : null;
       if (self) { if (part) raw[part] = { m, inner: '' }; continue; }
