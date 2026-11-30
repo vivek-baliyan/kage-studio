@@ -1,6 +1,6 @@
 # Tholu Bommalata style: design
 
-Status: draft for owner approval · 2026-11-30
+Status: approved by owner · 2026-11-30
 
 ## 1. Intent
 
@@ -96,7 +96,7 @@ These would make the work a failure even if it technically runs:
   - Perforations are authored as small shapes with class `hole`, rendered in a near-white warm light colour brighter than the screen around them.
   - A subtle leather texture (turbulence filter) sits inside fills.
   - Outline paths are hand-drawn with irregular, slightly wobbly edges, as if cut with a knife and painted with a brush. No filter fakes this; it is in the art.
-- **Render cost** (Claude's call): the static parts of the screen (weave, hotspot, edge darkening) are baked once into a cached image, and the leather grain is a pattern image rather than a live turbulence filter per figure. Live filters remain only for depth blur, the soft glow and the flicker (an opacity change on a dark overlay). That keeps an 8–12 minute video's render time near Kathputli's.
+- **Render cost** (Claude's call): ship with live SVG filters, then measure. If a Tholu frame captures more than 1.5x slower than a Kathputli frame, bake the static screen (weave, hotspot, edge darkening) into a cached image. Depth blur, glow and flicker stay live.
 - **Distance from the screen**, a pose value `depth` (0 = pressed flat): as depth rises, the figure blurs, grows slightly and turns into a soft grey shadow. This is how real puppets enter and leave, and it is a natural reveal.
 - **Scenery** (trees, palace, Lanka gate) are figure files with only a `torso` part, placed via a scene `set` list. They render the same way.
 - **Scene transition:** the lamp dims to near-dark over about 0.2 s and comes back up on the new scene. This is Claude's call; check it against footage.
