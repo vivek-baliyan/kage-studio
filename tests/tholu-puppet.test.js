@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseFigure } from '../src/styles/tholu/rig.js';
-import { makeTholuFigure, solveArm, toProfile, restHands, handTarget } from '../src/styles/tholu/puppet.js';
+import { makeTholuFigure, solveArm, handTarget, K_REST } from '../src/styles/tholu/puppet.js';
 import { createSwing } from '../src/styles/tholu/swing.js';
 import { FIGURES } from '../src/styles/tholu/figures.gen.js';
 import { composePose } from '../src/moves.js';
@@ -54,22 +54,22 @@ const sticks = (out) => [...out.matchAll(/<line x1="([-\d.e]+)" y1="([-\d.e]+)"[
 
 test('hand reaches target through the draw path', () => {
   for (const facing of ['right', 'left']) {
-    const c = mk(), p = pose(c, { facing, R: { at: [20, 40], kind: 'open' }, L: { at: [-20, 40], kind: 'open' } });
+    const c = mk(), p = pose(c, { facing, R: { at: [10, -20], kind: 'open' }, L: { at: [-10, -20], kind: 'open' } });
     const [near, far] = sticks(c.draw(p, 0, {})).map(([x, y]) => [facing === 'left' ? 2 * p.x - x : x, y]);  // raw coords sit inside the mirror group
     const tp = fig.parts.torso.pin, want = (m, at) => { const g = handTarget(fig, m, at); const x = p.x + g[0] - tp[0]; return [facing === 'left' ? 2 * p.x - x : x, p.y + g[1] - tp[1]]; };  // mirrored about pose.x
     const chk = (a, b) => assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1]) < 2, `${facing}: ${a} vs ${b}`);
-    chk(near, want('R', [20, 40]));
-    chk(far, want('L', [-20, 40]));
+    chk(near, want('R', [10, -20]));
+    chk(far, want('L', [-10, -20]));
   }
 });
 
-test('elbow bends forward of the shoulder-hand line on a steep reach', () => {
-  const tp = fig.parts.torso.pin;
+test('elbow always bends on the same side of the shoulder-hand travel (sags, never flips)', () => {
   for (const side of ['near', 'far']) {
-    const sh = fig.parts[`upper-arm-${side}`].pin, g = toProfile([20, 60]);
-    const { elbow, hand } = solveArm(fig, side, [tp[0] + g[0], tp[1] + g[1]]);
-    const lineX = sh[0] + (hand[0] - sh[0]) * (elbow[1] - sh[1]) / (hand[1] - sh[1]);
-    assert.ok(elbow[0] > lineX + 0.1, `${side} elbow ${elbow} line ${lineX}`);
+    const sh = fig.parts[`upper-arm-${side}`].pin;
+    for (const [dx, dy] of [[40, 5], [30, -30], [5, -40], [20, 40], [3, 45], [-30, 20]]) {
+      const { elbow: e, hand: h } = solveArm(fig, side, [sh[0] + dx, sh[1] + dy]);
+      assert.ok((e[0] - sh[0]) * (h[1] - sh[1]) - (e[1] - sh[1]) * (h[0] - sh[0]) <= 1e-9, `${side} ${dx},${dy}: elbow ${e}`);
+    }
   }
 });
 
@@ -79,14 +79,13 @@ test('forearm swing is gated: held hand stays on target, rest hand swings', () =
     let worst = 0, p;
     for (let t = 0; t <= 1.5 + 1e-9; t += 0.05) {
       p = poseAt(t);
-      const [near] = sticks(c.draw(p, t, { poseAt })), g = toProfile(R.at);
-      worst = Math.max(worst, Math.hypot(near[0] - (p.x + g[0]), near[1] - (p.y + g[1])));
+      const [near] = sticks(c.draw(p, t, { poseAt })), g = handTarget(fig, 'R', R.at), tp = fig.parts.torso.pin;
+      worst = Math.max(worst, Math.hypot(near[0] - (p.x + g[0] - tp[0]), near[1] - (p.y + g[1] - tp[1])));
     }
     return worst;
   };
-  assert.ok(run({ at: [20, 40], kind: 'open' }) < 2, 'held hand drifted');
-  assert.ok(run({ at: restHands(fig).R, kind: 'open' }) > 2, 'rest hand did not swing');
-  assert.ok(run({ at: [70, -20], kind: 'open' }) > 2, 'shared open rest did not swing');
+  assert.ok(run({ at: [10, -20], kind: 'open' }) < 2, 'held hand drifted');
+  assert.ok(run({ at: K_REST.R, kind: 'open' }) > 2, 'rest hand did not swing');
 });
 
 test('rest arms hang below the shoulder, nearly straight', () => {
@@ -140,10 +139,13 @@ test('draw-bow: bow hand and string hand stay spread', () => {
   assert.ok(Math.abs(n[0] - f[0]) >= 60, `spread ${n} ${f}`);
 });
 
-test('mudra open returns the hand to the hanging rest', () => {
-  const p = composePose(KT.base(500), [{ who: 'kt', move: 'mudra', t0: 0, dur: 1, args: { name: 'abhaya' } }, { who: 'kt', move: 'mudra', t0: 2, dur: 1, args: { name: 'open' } }], 5, 3);
-  const { n } = hands(p), r = hands(KT.base(500)).n;
-  assert.ok(Math.hypot(n[0] - r[0], n[1] - r[1]) < 2, `open ${n} vs rest ${r}`);
+test('mudra open and fist return the hand to the hanging rest', () => {
+  const r = hands(KT.base(500)).n;
+  for (const name of ['open', 'fist']) {
+    const p = composePose(KT.base(500), [{ who: 'kt', move: 'mudra', t0: 0, dur: 1, args: { name: 'abhaya' } }, { who: 'kt', move: 'mudra', t0: 2, dur: 1, args: { name } }], 5, 3);
+    const { n } = hands(p);
+    assert.ok(Math.hypot(n[0] - r[0], n[1] - r[1]) < 2, `${name} ${n} vs rest ${r}`);
+  }
 });
 
 test('tarjani and abhaya: the upper arm stays clear of the head', () => {
@@ -156,4 +158,17 @@ test('tarjani and abhaya: the upper arm stays clear of the head', () => {
   const { elbow, hand } = solveArm(kt, 'near', [tp[0] + 150, sh[1] - 10]);
   const lineY = sh[1] + (hand[1] - sh[1]) * (elbow[0] - sh[0]) / (hand[0] - sh[0]);
   assert.ok(elbow[1] > lineY, `elbow ${elbow} line ${lineY}`);
+});
+
+test('raising either hand from rest to any mudra never jumps the elbow', () => {
+  for (const [name, side, m] of ['abhaya', 'ashirvad', 'varada', 'tarjani', 'namaskar', 'dhyana', 'fist'].flatMap(n => [[n, 'near', 'R'], [n, 'far', 'L']])) {
+    let prev, worst = 0;
+    for (let i = 0; i <= 48; i++) {
+      const p = composePose(KT.base(500), [{ who: 'kt', move: 'mudra', t0: 0, dur: 1, args: { name, hand: m } }], i / 48, 3);
+      const { elbow } = solveArm(kt, side, handTarget(kt, m, p[m].at));
+      if (prev) worst = Math.max(worst, Math.hypot(elbow[0] - prev[0], elbow[1] - prev[1]));
+      prev = elbow;
+    }
+    assert.ok(worst < 15, `${name} ${side}: elbow jumped ${worst.toFixed(1)}`);
+  }
 });

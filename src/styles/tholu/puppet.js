@@ -9,48 +9,53 @@ const BEHIND = new Set(['thigh-far', 'upper-arm-far', 'tail']);   // drawn befor
 export const toProfile = ([x, y]) => [Math.abs(x) * 0.9 + 20, y];  // tuned against stills
 
 // Two-bone solve in figure-local coords: target already mapped by handTarget.
-// Of the two elbow solutions take the one further forward-and-down (max x + y): a steep reach bends the elbow forward,
-// a level or raised reach lets the loose leather elbow sag below the line, so the upper arm never swings up across the face.
+// The elbow always takes the side left of the shoulder-to-hand travel: on a level or raised reach the loose leather elbow
+// sags below the line (the upper arm never swings up across the face); hanging, it bends slightly back. One side for
+// every target means the elbow never flips between solutions, so it moves continuously with the hand.
 export function solveArm(fig, side, target) {
   const sh = fig.parts[`upper-arm-${side}`].pin;
   const { e, h } = ik(sh, target, 1, fig.len.upperArm, fig.len.forearm);
   const dx = h[0] - sh[0], dy = h[1] - sh[1], l2 = dx * dx + dy * dy || 1, k = ((e[0] - sh[0]) * dx + (e[1] - sh[1]) * dy) / l2;
   const m = [2 * (sh[0] + k * dx) - e[0], 2 * (sh[1] + k * dy) - e[1]];  // e mirrored across the shoulder-hand line
-  return { elbow: m[0] + m[1] > e[0] + e[1] + 1e-9 ? m : e, hand: h };
+  return { elbow: (e[0] - sh[0]) * dy - (e[1] - sh[1]) * dx <= 0 ? e : m, hand: h };
 }
 
 // Shoulder gap: the far arm hangs from its own shoulder at the back edge of the frontal torso.
 export const farDx = (fig) => fig.parts['upper-arm-far'].pin[0] - fig.parts['upper-arm-near'].pin[0];
-const K_REST = { R: [70, -20], L: [-85, -25] };  // the shared moves' rest; mudra 'open' returns R here, 'fist' sits beside it
-const FAR_GESTURE = -8;                          // in a gesture the far hand sits just behind the near one (namaskar meets, bow spreads)
+export const K_REST = { R: [70, -20], L: [-85, -25] };  // the shared moves' rest; mudra 'open' returns R here, 'fist' sits beside it
+const FAR_GESTURE = -8;                                 // in a gesture the far hand sits just behind the near one (namaskar meets, bow spreads)
+const ss = (v) => { const c = Math.max(0, Math.min(1, v)); return c * c * (3 - 2 * c); };
 
-// Pose hand target (shared move units) -> figure-local IK target. Near the shared rest the target slides to this figure's
-// hanging rest; near the hanging rest the far hand uses the full shoulder gap, elsewhere FAR_GESTURE. Both blends are continuous.
-export function handTarget(fig, m, at, rest = restHands(fig)) {
-  const k = K_REST[m], R = rest[m], w = Math.max(0, 1 - Math.hypot(at[0] - k[0], at[1] - k[1]) / 40);
-  const a = [at[0] + (R[0] - k[0]) * w, at[1] + (R[1] - k[1]) * w];
-  const r = Math.max(0, 1 - Math.hypot(a[0] - R[0], a[1] - R[1]) / 60), g = toProfile(a), tp = fig.parts.torso.pin;
-  return [tp[0] + g[0] + (m === 'L' ? FAR_GESTURE + (farDx(fig) - FAR_GESTURE) * r : 0), tp[1] + g[1]];
+// This rig's hanging rest, figure-local: near hand a little forward of its shoulder, far hand straight below its own.
+export function restTargets(fig) {
+  const L = 0.985 * (fig.len.upperArm + fig.len.forearm);
+  const at = (side, fwd) => { const s = fig.parts[`upper-arm-${side}`].pin; return [s[0] + fwd * L, s[1] + 0.97 * L]; };
+  return { R: at('near', 0.12), L: at('far', 0) };
 }
 
-// Rest hands hang just in front of the shoulder, arm nearly straight; inverse of toProfile (far side also undoes its farDx shift).
-export function restHands(fig) {
-  const tp = fig.parts.torso.pin, L = 0.985 * (fig.len.upperArm + fig.len.forearm);
-  const at = (side, dx, fwd) => { const s = fig.parts[`upper-arm-${side}`].pin, X = s[0] - tp[0] + fwd * L + dx;
-    return [Math.max(0, (X - 20) / 0.9), s[1] - tp[1] + 0.97 * L]; };
-  const far = at('far', -farDx(fig), 0);  // far arm hangs straight down the back edge
-  return { R: at('near', 0, 0.12), L: [-far[0], far[1]] };
+// Pose hand target (shared move units) -> figure-local IK target.
+// Gesture: toProfile, the far hand FAR_GESTURE behind, and targets that would sit on this rig's front shoulder (namaskar,
+// tuned for shorter arms) eased forward the same for both hands (slope < 1, so the map stays monotonic).
+// Rest: within 12 of the shared rest (open, fist) the target is this rig's hanging rest; the blend fades out by 130 (namaskar and
+// tarjani clear it), so a
+// raise spreads the swing from the hanging pose over the whole move instead of lurching. Pure in the target.
+// ponytail: varada and dhyana sit inside that radius and land mostly at the hanging rest; give them own targets if a figure needs them.
+export function handTarget(fig, m, at, rest = restTargets(fig)) {
+  const tp = fig.parts.torso.pin, sn = fig.parts['upper-arm-near'].pin, Dm = 0.3 * (fig.len.upperArm + fig.len.forearm), g = toProfile(at);
+  g[0] += 0.6 * Dm * ss((Dm - Math.hypot(tp[0] + g[0] - sn[0], tp[1] + g[1] - sn[1])) / Dm);
+  const G = [tp[0] + g[0] + (m === 'L' ? FAR_GESTURE : 0), tp[1] + g[1]], k = K_REST[m], R = rest[m];
+  const w = ss((130 - Math.hypot(at[0] - k[0], at[1] - k[1])) / 116);
+  return [G[0] + (R[0] - G[0]) * w, G[1] + (R[1] - G[1]) * w];
 }
 
 export function makeTholuFigure({ id, tier, name, figure, layer = 'booth', mark = 960, floor = 860, face = 'right', speaker = false, scale = 1 }) {
-  const P = figure.parts, tp = P.torso.pin, swing = createSwing(), lim = tier === 1 ? 4 / D : 35 / D, REST = restHands(figure);
-  const RT = { R: handTarget(figure, 'R', REST.R, REST), L: handTarget(figure, 'L', REST.L, REST) };
+  const P = figure.parts, tp = P.torso.pin, swing = createSwing(), lim = tier === 1 ? 4 / D : 35 / D, RT = restTargets(figure);
   const foot = scale * (P['shin-near'].pin[1] + figure.len.shin * Math.sin(figure.rest['shin-near']) - tp[1]);
   const cl = (x) => Math.max(-lim, Math.min(lim, x));
   return {
     id, tier, name, layer,
     base: (m = mark, facing = face) => ({ x: m, y: floor - foot, sway: 0, tilt: 0, expr: 'calm', lid: 0,
-      R: { at: REST.R, kind: 'open' }, L: { at: REST.L, kind: 'open' }, prop: { kind: null, angle: 0 },
+      R: { at: K_REST.R, kind: 'open' }, L: { at: K_REST.L, kind: 'open' }, prop: { kind: null, angle: 0 },
       halo: 0, fire: 0, calmGlow: 0, shake: 0, visible: true, effects: [], lift: 0, depth: 0, flipT: 0, facing }),
     draw(p, t, ctx = {}) {
       if (p.visible === false || p.y < -300) return '';
@@ -65,7 +70,7 @@ export function makeTholuFigure({ id, tier, name, figure, layer = 'booth', mark 
       for (const r of ['thigh-near', 'shin-near', 'thigh-far', 'shin-far', 'upper-arm-near', 'upper-arm-far', 'forearm-far', 'jaw', 'crown', 'tail']) if (has(r)) act[r] = r;
       const pk = p.prop?.kind && `prop-${p.prop.kind}`; if (pk && has(pk)) act.prop = pk;
       // absolute angles
-      const tgN = handTarget(figure, 'R', p.R.at, REST), tgF = handTarget(figure, 'L', p.L.at, REST);
+      const tgN = handTarget(figure, 'R', p.R.at, RT), tgF = handTarget(figure, 'L', p.L.at, RT);
       // forearms swing freely only between moves: fade out as the hand target leaves its rest
       const fw = (tg, m) => Math.max(0, 1 - Math.hypot(tg[0] - RT[m][0], tg[1] - RT[m][1]) / 20);
       const FO = { near: fo0 * fw(tgN, 'R'), far: fo0 * fw(tgF, 'L') };
