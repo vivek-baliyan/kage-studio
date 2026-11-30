@@ -57,3 +57,28 @@ Museum records and photos (look at these when drawing):
 - Rows of holes on every garment border and jewellery piece; rosettes or dot fields inside large fabric areas.
 - Garments that hang over a limb are painted on that limb's own part.
 - About 620 px tall; `pin-torso` at the waist, head pin about 160 px above it.
+
+## Quality bar (owner review, 2026-11-30: first jester still "looks very cheap")
+
+Studied against museum photos: Horniman HC.1999.1439 (Rama) and HC.1999.1437 (Sita/dancer), https://www.horniman.ac.uk/object/HC.1999.1439 and /HC.1999.1437; Asian Civilisations Museum 1996-00492 (Rama, 1930–60) and 1996-00490 (clown, 1930–60), https://www.roots.gov.sg/Collection-Landing/listing/1107578 and /1109916; Sarmaya performance still (backlit), https://sarmaya.in/spotlight/tholu-bommalaata/.
+
+What made the first draft look cheap, and what the real puppets do instead:
+
+| First draft | Real puppets |
+|---|---|
+| Thick, even, marker-like black outline (clip-art look) | Thin black line, roughly 1/300 of figure height, with slight brush variation; heavier only at the silhouette edge |
+| Flat, opaque, single-tone fills | Dye washes on hide: mottled, streaky, uneven saturation, darker pooling at edges, pale worn patches; bare hide reads amber |
+| Sparse ornament, large empty areas | Nearly every surface carries pattern: multi-band borders (dot row + zigzag + petal band), bead strings, rosettes, floral armbands, patterned trousers and shoes |
+| Few tiny holes | Dense perforation: rows of round dots along every border and jewel, rosette clusters, lace-like when backlit (Sarmaya still: white dot lace over red and black) |
+| Stubby cartoon body, small hands | Tall elegant proportions (head about 1/7 of height, Rama); broad frontal chest with profile head; long arms; large hands with drawn fingers and rings; shoes/anklets detailed |
+| Joints invisible | Separate overlapping leather plates; round joint discs at shoulder, elbow, hip and knee, with a visible knot or rivet dot at each pin |
+| Simple cartoon face | Refined profile: long almond eye with kohl flick, arched brow, nose line, tilak, moustache curl; jesters keep this craft even when grotesque (ACM clown: long red nose, lolling tongue, bald brown head, but mottled crimson hide and perforated dot fields) |
+| Small figures pushed to the frame edges | Puppets dominate the screen: 1.2–1.8 m real; on our screen about 70% of frame height, kept within the camera-safe area |
+
+Rules for every figure from now on:
+1. Outline: black `ink` strokes 2–3 px at 700 px figure height; silhouette edge up to 4 px; never one uniform weight.
+2. Fill: each `fill` region has a base dye plus 2–4 overlapping irregular wash shapes in a slightly darker/lighter tone of the same hue, and some bare-hide (amber) showing at worn edges; leather grain via `#tleather`.
+3. Ornament density: no plain area larger than about 1/6 of a part; every garment edge gets at least a two-band border; every jewel gets a dot row.
+4. Perforation: `hole` dots along every border and jewel, rosettes inside fabric fields; dots 2–4 px; dense enough to read as lace when lit.
+5. Joints: draw a round overlap disc at each pin with a small knot dot.
+6. Proportion and face as in the table above; jesters grotesque in shape, refined in craft.
