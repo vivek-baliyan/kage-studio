@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseFigure } from '../src/styles/tholu/rig.js';
-import { makeTholuFigure, solveArm, toProfile } from '../src/styles/tholu/puppet.js';
+import { makeTholuFigure, solveArm, toProfile, restHands, farDx } from '../src/styles/tholu/puppet.js';
 import { createSwing } from '../src/styles/tholu/swing.js';
 
 const base = readFileSync(new URL('./fixtures/tholu-inkscape.svg', import.meta.url), 'utf8');
@@ -57,7 +57,7 @@ test('hand reaches target through the draw path', () => {
     const want = (at, dx) => { const g = toProfile(at); const x = p.x + g[0] + dx; return [facing === 'left' ? 2 * p.x - x : x, p.y + g[1]]; };  // mirrored about pose.x
     const chk = (a, b) => assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1]) < 2, `${facing}: ${a} vs ${b}`);
     chk(near, want([20, 40], 0));
-    chk(far, want([-20, 40], -24));
+    chk(far, want([-20, 40], farDx(fig)));
   }
 });
 
@@ -83,5 +83,41 @@ test('forearm swing is gated: held hand stays on target, rest hand swings', () =
     return worst;
   };
   assert.ok(run({ at: [20, 40], kind: 'open' }) < 2, 'held hand drifted');
-  assert.ok(run({ at: [70, -20], kind: 'open' }) > 2, 'rest hand did not swing');
+  assert.ok(run({ at: restHands(fig).R, kind: 'open' }) > 2, 'rest hand did not swing');
+});
+
+test('rest arms hang below the shoulder, nearly straight', () => {
+  const c = mk(), p = c.base(500), tp = fig.parts.torso.pin, L = fig.len.upperArm + fig.len.forearm;
+  for (const [side, m, dx] of [['near', 'R', 0], ['far', 'L', farDx(fig)]]) {
+    const g = toProfile(p[m].at), { elbow, hand } = solveArm(fig, side, [tp[0] + g[0] + dx, tp[1] + g[1]]);
+    const sh = fig.parts[`upper-arm-${side}`].pin;
+    assert.ok(hand[1] - sh[1] > 0.85 * L, `${side} hand not hanging: ${hand} from ${sh}`);
+    assert.ok(Math.abs(hand[0] - sh[0]) < 0.35 * L, `${side} hand juts forward: ${hand}`);
+    assert.ok(elbow[1] > sh[1] + 0.8 * fig.len.upperArm, `${side} elbow raised: ${elbow}`);
+  }
+});
+
+test('speaker nods while speaking, deterministically; others never do', () => {
+  const head = (out) => +out.match(/data-part="head" transform="[^"]*rotate\(([-\d.e]+)\)/)[1];
+  const c = mk(3, { speaker: true }), p = pose(c), on = { speakingAt: () => true }, off = { speakingAt: () => false };
+  const vals = [0.1, 0.2, 0.3, 0.4, 0.5].map(t => head(c.draw(p, t, on)));
+  assert.ok(Math.max(...vals) > 1 && Math.max(...vals) <= 3.5 + 1e-9 && Math.min(...vals) >= 0, `${vals}`);
+  assert.ok(new Set(vals).size > 1, 'head does not move in rhythm');
+  assert.equal(head(c.draw(p, 0.3, on)), head(c.draw(p, 0.3, on)));
+  for (const t of [0.1, 0.3]) {
+    assert.equal(head(c.draw(p, t, off)), 0);
+    assert.equal(head(mk(3).draw(pose(mk(3)), t, on)), 0);
+  }
+});
+
+test('figure art is lamp-lit and scale grows it about the waist', () => {
+  const c = mk(3, { scale: 1.25 }), p = pose(c), out = c.draw(p, 0, {});
+  assert.ok(out.includes('filter="url(#tglow)"'));
+  assert.ok(out.includes(`translate(${p.x},${p.y}) scale(1.25)`));
+  assert.ok(c.base(500).y < mk(3).base(500).y, 'scaled figure must stand on the same floor');
+});
+
+test('arms are drawn over the legs', () => {
+  const out = mk().draw(pose(mk()), 0, {});
+  assert.ok(out.indexOf('data-part="upper-arm-near"') > out.indexOf('data-part="thigh-near"'));
 });

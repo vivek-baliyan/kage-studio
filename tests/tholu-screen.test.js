@@ -21,3 +21,9 @@ test('ink styles both filled and stroked outlines; fills do not multiply', () =>
   assert.match(THOLU_DEFS, /\.ink\[stroke\]:not\(\[stroke=none\]\),\[data-figure\] \.ink\[fill=none\]\{fill:none;stroke:#120a06\}/);
   assert.ok(!THOLU_DEFS.includes('mix-blend-mode'));
 });
+test('backlit look: warm screen-blended bloom, worn-edge dye filter, bright punched holes', () => {
+  const glow = THOLU_DEFS.match(/<filter id="tglow".*?<\/filter>/)[0], leather = THOLU_DEFS.match(/<filter id="tleather".*?<\/filter>/)[0];
+  assert.match(glow, /feGaussianBlur/); assert.match(glow, /mode="screen"/); assert.match(glow, /type="saturate"/);
+  assert.match(leather, /feMorphology[^>]*erode/);  // amber bare hide at worn edges
+  assert.match(THOLU_DEFS, /\.hole\{fill:#fffbea\}/);
+});
