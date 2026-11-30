@@ -1,0 +1,207 @@
+<!doctype html>
+<!-- THROWAWAY SPIKE: physics-driven Kathputli dancer. Only the puppeteer's bar is scripted;
+     arms, skirt and veil are Verlet-simulated in 3D and projected orthographically. -->
+<html><head><meta charset="utf-8"><title>Puppet physics spike</title>
+<style>html,body{margin:0;background:#120605}svg{display:block}</style></head>
+<body>
+<svg id="s" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+const W=1920,H=1080,svg=document.getElementById('s');
+const FLOOR=900, GOLD='#e8b33a', INK='#1a0f0a', SKIN='#f0c08a';
+const BEAT=60/112, T1=5*BEAT, T2=10*BEAT, T3=15*BEAT, T4=20*BEAT;
+const G=2200, DT=1/240, ITER=8;
+const lerp=(a,b,u)=>a+(b-a)*u, clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), ease=u=>u*u*(3-2*u);
+const rotY=(lx,ly,lz,psi)=>[lx*Math.cos(psi)+lz*Math.sin(psi), ly, -lx*Math.sin(psi)+lz*Math.cos(psi)];
+
+// ---------------- choreography: only the puppeteer's hands ----------------
+function psiAt(t){ // body yaw (radians)
+  if(t<T1) return 0.25*Math.sin(t*3);
+  if(t<T2){const D=T2-T1,s=t-T1,Om=4*2*Math.PI*Math.PI/(2*D);return Om*D/Math.PI*(1-Math.cos(Math.PI*s/D));}
+  if(t<T3){const s=t-T2;return 8*Math.PI+0.7*Math.sin(s*Math.PI/BEAT/2);}
+  return 8*Math.PI+0.7*Math.sin((T3-T2)*Math.PI/BEAT/2)*Math.max(0,1-(t-T3)/BEAT);
+}
+function control(t){ // bar centre, hand anchors (3D), head pitch
+  const BASE=40;let x,y,aL,aR,pitch=0;
+  const u=(t/BEAT)%1, beat=Math.floor(t/BEAT), psi=psiAt(t);
+  if(t<T1){ // five hops travelling in from the left
+    const k=t/BEAT; x=lerp(260,960,ease(Math.min(1,k/5))); y=BASE-95*Math.sin(Math.PI*u);
+    aL=[-150,y+10,40]; aR=[150,y+10,40];
+  }else if(t<T2){ // spin: bar twirls, hand strings swing out wide
+    const s=(t-T1)/(T2-T1); x=960; y=BASE-30*Math.abs(Math.sin(Math.PI*t/BEAT));
+    const r=lerp(120,230,Math.sin(Math.PI*s)); aL=rotY(-r,0,0,psi); aR=rotY(r,0,0,psi); aL[1]=y-60*Math.sin(Math.PI*s); aR[1]=aL[1];
+  }else if(t<T3){ // dance: sway, alternating arms flicked up on the beat, small hops
+    x=960+70*Math.sin(Math.PI*t/BEAT/2); y=BASE-(beat%2?60*Math.sin(Math.PI*u):0);
+    const up=b=>-260*Math.max(0,Math.sin(Math.PI*((t/BEAT+b)%2)/2))**2;
+    aL=rotY(-170,0,30,psi); aR=rotY(170,0,30,psi); aL[1]=y+up(0); aR[1]=y+up(1);
+    pitch=0.15*Math.sin(Math.PI*t/BEAT);
+  }else{ // bow and sink: bar lowers, hands come together in front
+    const s=clamp((t-T3)/(2*BEAT),0,1); x=960; y=BASE+190*ease(s);
+    const r=lerp(150,30,ease(s)); aL=[-r,y+60*ease(s),lerp(40,160,ease(s))]; aR=[r,y+60*ease(s),lerp(40,160,ease(s))];
+    pitch=0.45*ease(clamp((t-T3-BEAT)/BEAT,0,1));
+  }
+  aL=[x+aL[0],aL[1],aL[2]]; aR=[x+aR[0],aR[1],aR[2]];
+  return {bar:[x,y,0],aL,aR,psi,pitch};
+}
+
+// ---------------- puppet model ----------------
+const K=24, RW=34, RM=84, RH=135, HM=105, HH=205, TORSO=112, HEADR=40, SHW=50, UA=72, FA=66;
+let P,cons,shape,simT,ropeB,ropeL,ropeR;
+function pt(x,y,z,pinned=false){return {x,y,z,px:x,py:y,pz:z,pinned};}
+function reset(){
+  simT=0;const c=control(0);
+  const bx=c.bar[0], by=c.bar[1]+700; // waist hangs 700 below the bar: hem just brushes the floor
+  P={B:pt(bx,by,0),veil:[],mid:[],hem:[],elL:null,haL:null,elR:null,haR:null};
+  for(let i=0;i<K;i++){const a=i/K*2*Math.PI;
+    P.mid.push(pt(bx+RM*Math.sin(a),by+HM,RM*Math.cos(a))); P.hem.push(pt(bx+RH*Math.sin(a),by+HH,RH*Math.cos(a)));}
+  const sh=y=>by-TORSO+14;
+  P.elL=pt(bx-SHW-8,sh()+UA,0); P.haL=pt(bx-SHW-12,sh()+UA+FA,10);
+  P.elR=pt(bx+SHW+8,sh()+UA,0); P.haR=pt(bx+SHW+12,sh()+UA+FA,10);
+  for(let i=0;i<11;i++)P.veil.push(pt(bx,by-TORSO-HEADR*1.6+i*26,-HEADR-2*i));
+  ropeB=700; ropeL=dist(c.aL,[P.haL.x,P.haL.y,P.haL.z])+10; ropeR=dist(c.aR,[P.haR.x,P.haR.y,P.haR.z])+10;
+}
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+const V=p=>[p.x,p.y,p.z];
+function frame(t){ // body frame from waist particle B (lean from its velocity)
+  const c=control(t), vx=(P.B.x-P.B.px)/DT, lean=clamp(-vx*0.00035,-0.35,0.35);
+  const up=[Math.sin(lean),-Math.cos(lean),0], B=V(P.B);
+  const neck=[B[0]+up[0]*TORSO,B[1]+up[1]*TORSO,0];
+  const head=[neck[0]+up[0]*(HEADR+8),neck[1]+up[1]*(HEADR+8),0];
+  const sh=s=>{const o=rotY(s*SHW,0,0,c.psi);return [neck[0]+o[0]+up[0]*-14,neck[1]+14,o[2]];};
+  return {c,lean,up,B,neck,head,shL:sh(-1),shR:sh(1)};
+}
+function waistRing(f,i){const a=i/K*2*Math.PI,o=rotY(RW*Math.sin(a),0,RW*Math.cos(a),f.c.psi);return [f.B[0]+o[0],f.B[1],f.B[2]+o[2]];}
+function spinRate(t){return Math.abs(psiAt(t+0.01)-psiAt(t-0.01))/0.02;}
+function restRing(f,i,r,h){const sp=clamp(spinRate(simT)/14,0,1);r*=1+1.4*sp*(h/HH);h*=1-0.5*sp*(h/HH);const a=i/K*2*Math.PI,o=rotY(r*Math.sin(a),0,r*Math.cos(a),f.c.psi);return [f.B[0]+o[0],f.B[1]+h,f.B[2]+o[2]];}
+
+function stick(p,q,L,maxOnly=false){ // q may be a fixed [x,y,z]
+  const qx=q.x??q[0],qy=q.y??q[1],qz=q.z??q[2];
+  let dx=qx-p.x,dy=qy-p.y,dz=qz-p.z,d=Math.hypot(dx,dy,dz)||1e-6;
+  if(maxOnly&&d<=L)return; const k=(d-L)/d;
+  if(q.x===undefined||q.pinned){p.x+=dx*k;p.y+=dy*k;p.z+=dz*k;}
+  else{p.x+=dx*k/2;p.y+=dy*k/2;p.z+=dz*k/2;q.x-=dx*k/2;q.y-=dy*k/2;q.z-=dz*k/2;}
+}
+function integrate(p,damp,gr=G){const vx=(p.x-p.px)*damp,vy=(p.y-p.py)*damp,vz=(p.z-p.pz)*damp;p.px=p.x;p.py=p.y;p.pz=p.z;p.x+=vx;p.y+=vy+gr*DT*DT;p.z+=vz;}
+const floor=(p,y=FLOOR)=>{if(p.y>y){p.y=y;p.px=lerp(p.px,p.x,0.6);p.pz=lerp(p.pz,p.z,0.6);}};
+
+function step(t){
+  const c=control(t);
+  integrate(P.B,0.992); for(const p of [P.elL,P.haL,P.elR,P.haR])integrate(p,0.985);
+  for(const p of P.mid)integrate(p,0.985); for(const p of P.hem)integrate(p,0.985); for(const p of P.veil)integrate(p,0.95,G);
+  for(let it=0;it<ITER;it++){
+    stick(P.B,c.bar,ropeB,true); floor(P.B,FLOOR-70);
+    const f=frame(t);
+    // arms: shoulder fixed to body, elbow/hand on sticks, hand strings to the puppeteer's fingers
+    stick(P.elL,f.shL,UA);stick(P.haL,P.elL,FA);stick(P.haL,c.aL,ropeL,true);
+    stick(P.elR,f.shR,UA);stick(P.haR,P.elR,FA);stick(P.haR,c.aR,ropeR,true);
+    for(const [e,h,s] of [[P.elL,P.haL,f.shL],[P.elR,P.haR,f.shR]]){stick(h,s,UA+FA-6,true);} // no hyper-extension
+    // skirt: waist ring (kinematic) -> mid ring -> hem ring, plus weak pull toward the bell shape
+    for(let i=0;i<K;i++){const j=(i+1)%K,w=waistRing(f,i);
+      stick(P.mid[i],w,Math.hypot(RM-RW,HM));stick(P.hem[i],P.mid[i],Math.hypot(RH-RM,HH-HM));
+      stick(P.mid[i],P.mid[j],2*RM*Math.sin(Math.PI/K),true);stick(P.hem[i],P.hem[j],2*RH*Math.sin(Math.PI/K),true);
+      if(it==0){const rm=restRing(f,i,RM,HM),rh=restRing(f,i,RH,HH);for(const [p,r] of [[P.mid[i],rm],[P.hem[i],rh]]){p.x+=(r[0]-p.x)*.03;p.y+=(r[1]-p.y)*.015;p.z+=(r[2]-p.z)*.03;}}
+      floor(P.mid[i]);floor(P.hem[i]);}
+    // veil: chain hanging from the back of the head
+    const hb=rotY(0,0,-HEADR*0.9,c.psi),top=[f.head[0]+hb[0],f.head[1]-HEADR*0.6,f.head[2]+hb[2]];
+    stick(P.veil[0],top,6);for(let i=1;i<P.veil.length;i++)stick(P.veil[i],P.veil[i-1],26);
+    for(const p of P.veil){floor(p);const d=Math.hypot(p.x-f.head[0],p.z-f.head[2]);if(p.y<f.B[1]&&d<HEADR+4){const k=(HEADR+4)/d;p.x=f.head[0]+(p.x-f.head[0])*k;p.z=f.head[2]+(p.z-f.head[2])*k;}}
+    for(const p of [P.elL,P.haL,P.elR,P.haR])floor(p);
+  }
+}
+function simulate(t){ if(!P||t<simT-1e-9)reset(); while(simT+DT<=t+1e-9){simT+=DT;step(simT);} }
+
+// ---------------- drawing ----------------
+const mirror=(x,y,r=6)=>`<circle cx="${x}" cy="${y}" r="${r+2.5}" fill="none" stroke="#f4d46a" stroke-width="2" stroke-dasharray="2 2"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#mir)"/>`;
+const STRIPES=['#c8161d','#f1b51c','#2f8a4c','#d93a7a','#c8161d','#f1b51c','#2b5fa8','#e0662a'];
+const shade=(hex,k)=>{const n=parseInt(hex.slice(1),16),f=v=>Math.round(clamp(v*k,0,255));return `rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`;};
+function drawPuppet(t){
+  const f=frame(t),c=f.c,items=[]; // [z, svg]
+  // strings
+  let s='';const strL=(a,b)=>s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#fbeed0" stroke-width="1.4" opacity=".7"/>`;
+  strL(c.bar,[f.head[0],f.head[1]-HEADR]);strL([c.bar[0]+8,c.bar[1]],f.B);strL(c.aL,V(P.haL));strL(c.aR,V(P.haR));
+  s+=`<rect x="${c.bar[0]-120}" y="${c.bar[1]-10}" width="240" height="18" rx="6" fill="#7a4a22"/>`;
+  for(const a of [c.aL,c.aR])s+=`<circle cx="${a[0]}" cy="${a[1]}" r="7" fill="#7a4a22"/>`;
+  // skirt panels (two rows), depth-sorted with everything else
+  const rows=[[i=>waistRing(f,i),i=>V(P.mid[i])],[i=>V(P.mid[i]),i=>V(P.hem[i])]];
+  rows.forEach(([A,Bf],row)=>{for(let i=0;i<K;i++){const j=(i+1)%K,a=A(i),b=A(j),cc=Bf(j),d=Bf(i);
+    const z=(a[2]+b[2]+cc[2]+d[2])/4-f.B[2], face=clamp(0.55+0.45*z/RH,0.35,1);
+    const col=shade(STRIPES[Math.floor(i/3)%STRIPES.length],face*(row?1:.92));
+    let o=`<path d="M${a[0]},${a[1]} L${b[0]},${b[1]} L${cc[0]},${cc[1]} L${d[0]},${d[1]}Z" fill="${col}" stroke="${col}" stroke-width="1.2"/>`;
+    if(row==1&&z>-20)o+=`<path d="M${d[0]},${d[1]} L${cc[0]},${cc[1]}" stroke="${GOLD}" stroke-width="9" stroke-linecap="round"/>`;
+    if(row==1&&z>0&&i%2==0){const m=[(a[0]+b[0]+cc[0]+d[0])/4,(a[1]+b[1]+cc[1]+d[1])/4];o+=mirror(m[0],m[1],5);}
+    items.push([z-1,o]);}});
+  // torso: cylinder; decorations ride around it with the yaw
+  {const B=f.B,n=f.neck,wT=48,wB=38;let o=`<path d="M${n[0]-wT},${n[1]+12} Q${n[0]},${n[1]} ${n[0]+wT},${n[1]+12} L${B[0]+wB},${B[1]} L${B[0]-wB},${B[1]} Z" fill="#b5121b"/>`;
+    for(const al of [-1.1,-.55,0,.55,1.1]){const k=Math.cos(al+c.psi);if(k<0.15)continue;const x=lerp(B[0],n[0],.5)+43*Math.sin(al+c.psi),y=lerp(B[1],n[1],.45);o+=mirror(x,y,5*k);}
+    {const k=Math.cos(c.psi);if(k>0)o+=`<path d="M${lerp(B[0],n[0],.5)+0},${n[1]+8} V${B[1]}" stroke="${GOLD}" stroke-width="${7*k}" transform="translate(${40*Math.sin(c.psi)},0)"/>`;}
+    o+=`<rect x="${B[0]-wB-4}" y="${B[1]-10}" width="${2*wB+8}" height="14" fill="${GOLD}"/>`;
+    items.push([0,o]);}
+  // arms (sleeve + forearm with bangles)
+  for(const [sh,el,ha] of [[f.shL,P.elL,P.haL],[f.shR,P.elR,P.haR]]){const z=(sh[2]+el.z+ha.z)/3;
+    items.push([z,`<path d="M${sh[0]},${sh[1]} L${el.x},${el.y}" stroke="#b5121b" stroke-width="22" stroke-linecap="round"/><path d="M${el.x},${el.y} L${ha.x},${ha.y}" stroke="${SKIN}" stroke-width="14" stroke-linecap="round"/>`+
+      [0.55,0.7].map(u=>`<circle cx="${lerp(el.x,ha.x,u)}" cy="${lerp(el.y,ha.y,u)}" r="8.5" fill="none" stroke="${GOLD}" stroke-width="4"/>`).join('')+
+      `<circle cx="${ha.x}" cy="${ha.y}" r="11" fill="${SKIN}"/>`]);}
+  // head: features placed on a sphere and projected, so turns and spins read
+  {const h=f.head,r=HEADR,ps=c.psi,ph=c.pitch,dy=Math.sin(ph)*r*0.5;let o=`<ellipse cx="${h[0]}" cy="${h[1]}" rx="${r}" ry="${r*1.15}" fill="${SKIN}"/>`;
+    o+=`<ellipse cx="${h[0]}" cy="${h[1]}" rx="${r}" ry="${r*1.15}" fill="url(#woodshade)"/>`;
+    const feat=(al,el)=>({x:h[0]+r*0.95*Math.sin(al+ps)*Math.cos(el),y:h[1]-r*Math.sin(el)+dy,k:Math.cos(al+ps)});
+    // hair: dark cap toward the back of the head
+    const hb=Math.sin(ps+Math.PI);o+=`<ellipse cx="${h[0]+r*0.45*hb}" cy="${h[1]-r*0.35}" rx="${r*(0.95-0.25*Math.abs(Math.cos(ps)))}" ry="${r*0.85}" fill="${INK}" opacity="${Math.cos(ps)>0.6?0.0:1}"/>`;
+    o+=`<path d="M${h[0]-r},${h[1]-r*0.2} Q${h[0]},${h[1]-r*1.5} ${h[0]+r},${h[1]-r*0.2} Q${h[0]},${h[1]-r*0.95} ${h[0]-r},${h[1]-r*0.2}Z" fill="${INK}"/>`;
+    for(const al of [-0.4,0.4]){const e=feat(al,0.12);if(e.k<0.12)continue;
+      o+=`<g transform="translate(${e.x},${e.y}) scale(${e.k},1)"><path d="M-13,0 Q0,-11 13,0 Q0,8 -13,0Z" fill="#fff8ea" stroke="${INK}" stroke-width="3.5"/><circle cx="${2*Math.sin(ps)}" r="5" fill="${INK}"/><path d="M-14,-14 Q0,-22 14,-14" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/></g>`;}
+    {const n=feat(0,-0.15);if(n.k>-0.2)o+=`<path d="M${n.x},${n.y-14} L${n.x+10*Math.sin(ps)},${n.y+2} L${n.x},${n.y+4}" fill="none" stroke="#a35a2a" stroke-width="3"/>`;
+     const m=feat(0,-0.5);if(m.k>0.2)o+=`<path d="M${m.x-9*m.k},${m.y} Q${m.x},${m.y+6} ${m.x+9*m.k},${m.y}" fill="#c4161c" stroke="#7a1010" stroke-width="2"/>`;
+     const ti=feat(0,0.62);if(ti.k>0.1)o+=`<circle cx="${ti.x}" cy="${ti.y}" r="6" fill="#c4161c" stroke="${GOLD}" stroke-width="3"/>`;
+     const nr=feat(0.22,-0.22);if(nr.k>0.2)o+=`<circle cx="${nr.x}" cy="${nr.y}" r="7" fill="none" stroke="${GOLD}" stroke-width="2.5"/>`;}
+    for(const al of [-Math.PI/2,Math.PI/2]){const e=feat(al,-0.25);if(e.k>-0.3)o+=`<circle cx="${e.x}" cy="${e.y+10}" r="7" fill="${GOLD}"/><circle cx="${e.x}" cy="${e.y+22}" r="4" fill="${GOLD}"/>`;}
+    const hz=Math.max(5,40*Math.cos(ps));items.push([hz,o]);
+    items.push([hz+1,`<path d="M${h[0]-r*1.12},${h[1]+r*0.35} Q${h[0]-r*1.25},${h[1]-r*1.45} ${h[0]},${h[1]-r*1.42} Q${h[0]+r*1.25},${h[1]-r*1.45} ${h[0]+r*1.12},${h[1]+r*0.35} L${h[0]+r*0.98},${h[1]+r*0.3} Q${h[0]+r*1.0},${h[1]-r*1.12} ${h[0]},${h[1]-r*1.1} Q${h[0]-r*1.0},${h[1]-r*1.12} ${h[0]-r*0.98},${h[1]+r*0.3}Z" fill="url(#bandhani)" stroke="${GOLD}" stroke-width="4"/>`]);}
+  // veil (odhni): ribbon through the chain, bandhani red with gold edge
+  {const v=P.veil,pts=v.map(V);let L=[],R=[];
+    for(let i=0;i<pts.length;i++){const p=pts[i],q=pts[Math.min(i+1,pts.length-1)],pp=pts[Math.max(i-1,0)],dx=q[0]-pp[0],dy=q[1]-pp[1],n=Math.hypot(dx,dy)||1,w=lerp(20,32,i/pts.length);
+      L.push([p[0]-dy/n*w,p[1]+dx/n*w]);R.push([p[0]+dy/n*w,p[1]-dx/n*w]);}
+    const d='M'+L.map(p=>p.join(',')).join(' L')+' L'+R.reverse().map(p=>p.join(',')).join(' L')+'Z';
+    const z=pts.reduce((a,p)=>a+p[2],0)/pts.length;
+    items.push([z-30,`<path d="${d}" fill="url(#bandhani)" stroke="${GOLD}" stroke-width="5" opacity=".96"/>`]);}
+  items.sort((a,b)=>a[0]-b[0]);
+  return s+items.map(i=>i[1]).join('');
+}
+
+// ---------------- stage (like a real Kathputli booth) ----------------
+function court(blur){let o='';for(let i=0;i<7;i++){const x=200+i*255+(i>3?60:0),y=700,col=['#c8161d','#e8b33a','#2f8a4c'][i%3];if(i==3)continue;
+  o+=`<path d="M${x-70},${y+110} Q${x},${y-30} ${x+70},${y+110}Z" fill="${col}"/><ellipse cx="${x}" cy="${y-20}" rx="26" ry="30" fill="#e9b07a"/><path d="M${x-30},${y-38} Q${x},${y-80} ${x+30},${y-38}Z" fill="${['#e8b33a','#c8161d','#d93a7a'][i%3]}"/><path d="M${x-16},${y-8} q16,8 32,0" stroke="${INK}" stroke-width="5" fill="none"/>`+
+       `<circle cx="${x-9}" cy="${y-24}" r="3" fill="${INK}"/><circle cx="${x+9}" cy="${y-24}" r="3" fill="${INK}"/>`;}
+  return `<g filter="${blur?`url(#bl${blur})`:''}">${o}</g>`;}
+function stage(blur){
+  let o=`<rect x="-400" y="-400" width="2720" height="1880" fill="#d9c7a0"/>`;
+  for(let y=-400;y<FLOOR;y+=38)o+=`<rect x="-400" y="${y}" width="2720" height="14" fill="#c9b48a"/>`;
+  o+=`<rect x="-400" y="560" width="2720" height="90" fill="#c99a52"/>`;
+  let sc='';for(let x=-400;x<2320;x+=70)sc+=`<path d="M${x},40 a35,35 0 0,0 70,0Z" fill="${(x/70|0)%2?'#2f8a4c':'#c8161d'}"/>`;
+  o+=`<rect x="-400" y="-400" width="2720" height="440" fill="#5b1410"/>`+sc;
+  o=`<g filter="${blur?`url(#bl${blur})`:''}">${o}</g>`+court(blur);
+  o+=`<rect x="-400" y="${FLOOR}" width="2720" height="600" fill="#4a3324"/><rect x="-400" y="${FLOOR}" width="2720" height="10" fill="#6b4a30"/>`;
+  return o;}
+
+const DEFS=`<defs>
+ <radialGradient id="mir" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#c9d3dd"/><stop offset="1" stop-color="#5f6c7a"/></radialGradient>
+ <radialGradient id="woodshade" cx=".4" cy=".35" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#3a1a05" stop-opacity=".4"/></radialGradient>
+ <pattern id="bandhani" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#c8161d"/><g fill="#fff2d6"><circle cx="5" cy="5" r="2"/><circle cx="9" cy="5" r="2"/><circle cx="7" cy="2.6" r="2"/><circle cx="7" cy="7.4" r="2"/><circle cx="16" cy="16" r="2.2"/></g></pattern>
+ ${[1,2,3,4,5,6,8].map(b=>`<filter id="bl${b}" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="${b}"/></filter>`).join('')}
+</defs>`;
+
+// camera: one shot per section, hard cuts on the beat
+function camera(t){const f=frame(t);
+  if(t<T1)return {s:1.4,fx:clamp(f.B[0],700,1220),fy:640,blur:0};
+  if(t<T2){const u=(t-T1)/(T2-T1);return {s:lerp(1.9,2.15,u),fx:f.B[0],fy:f.B[1]-20,blur:2};}
+  if(t<T3)return {s:3.0,fx:lerp(f.head[0],f.B[0],.35),fy:lerp(f.head[1],f.B[1],.35)+10,blur:6};
+  const u=(t-T3)/(T4-T3);return {s:lerp(1.55,1.8,u),fx:960,fy:lerp(700,760,u),blur:1};}
+
+window.render=function(t){
+  simulate(t);const cam=camera(t);
+  const world=stage(cam.blur)+drawPuppet(t)+`<ellipse cx="${frame(t).B[0]}" cy="${FLOOR+6}" rx="170" ry="16" fill="#000" opacity=".25"/>`;
+  svg.innerHTML=DEFS+`<g transform="translate(960,540) scale(${cam.s}) translate(${-cam.fx},${-cam.fy})">${world}</g>`+
+    `<rect width="${W}" height="${H}" fill="url(#vig)"/>`.replace('url(#vig)','none');
+};
+const tq=+(new URLSearchParams(location.search).get('t')||0); window.render(tq);
+</script>
+</body></html>

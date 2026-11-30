@@ -1,0 +1,130 @@
+<!doctype html>
+<!-- THROWAWAY SPIKE: Sanjhi paper-cut style test frame (Faith scenes). -->
+<html><head><meta charset="utf-8"><title>Faith frame spike</title>
+<style>html,body{margin:0;background:#111}svg{display:block}</style></head>
+<body>
+<svg id="s" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+const W=1920,H=1080, svg=document.getElementById('s');
+let rnd=(()=>{let x=7;return()=>((x=(x*16807)%2147483647)/2147483647)})();
+
+// sawtooth edge from x0..x1 around baseline y(x)
+function ridge(pts, tooth=14, depth=10){ // pts: [[x,y],...] coarse silhouette; adds small sawtooth grass
+  let d=`M${pts[0][0]},${pts[0][1]}`;
+  for(let i=0;i<pts.length-1;i++){
+    const [ax,ay]=pts[i],[bx,by]=pts[i+1], n=Math.max(1,Math.round(Math.hypot(bx-ax,by-ay)/tooth));
+    for(let k=1;k<=n;k++){const t=k/n, tm=(k-.5)/n;
+      d+=` L${ax+(bx-ax)*tm},${ay+(by-ay)*tm-depth*(0.6+rnd()*0.6)} L${ax+(bx-ax)*t},${ay+(by-ay)*t}`;}
+  }
+  return d+` L${W+20},${H+20} L-20,${H+20} Z`;
+}
+function star(x,y,r){return `M${x},${y-r} L${x+r*.25},${y-r*.25} L${x+r},${y} L${x+r*.25},${y+r*.25} L${x},${y+r} L${x-r*.25},${y+r*.25} L${x-r},${y} L${x-r*.25},${y-r*.25}Z`}
+function petal(cx,cy,ang,r0,r1,w){ // teardrop petal from r0 to r1
+  const c=Math.cos(ang),s=Math.sin(ang),px=-s,py=c;
+  const a=[cx+c*r0,cy+s*r0], b=[cx+c*r1,cy+s*r1], m=(r0+r1)/2;
+  return `M${a[0]},${a[1]} Q${cx+c*m+px*w},${cy+s*m+py*w} ${b[0]},${b[1]} Q${cx+c*m-px*w},${cy+s*m-py*w} ${a[0]},${a[1]}Z`;
+}
+// Sanjhi lotus-mandala rosette: returns hole paths
+function rosette(cx,cy,R){
+  let p=[];
+  p.push(`M${cx-R*.12},${cy} a${R*.12},${R*.12} 0 1,0 ${R*.24},0 a${R*.12},${R*.12} 0 1,0 ${-R*.24},0`);
+  for(let i=0;i<8;i++) p.push(petal(cx,cy,i*Math.PI/4,R*.18,R*.5,R*.12));
+  for(let i=0;i<8;i++) p.push(petal(cx,cy,i*Math.PI/4+Math.PI/8,R*.24,R*.42,R*.05));
+  for(let i=0;i<16;i++) p.push(petal(cx,cy,i*Math.PI/8,R*.58,R*.78,R*.07));
+  for(let i=0;i<32;i++){const a=i*Math.PI/16,x=cx+Math.cos(a)*R*.88,y=cy+Math.sin(a)*R*.88;
+    p.push(`M${x-R*.025},${y} a${R*.025},${R*.025} 0 1,0 ${R*.05},0 a${R*.025},${R*.025} 0 1,0 ${-R*.05},0`);}
+  return p;
+}
+// a paper piece: fill + inset contour slit (yin line) + optional holes
+let uid=0;
+function piece(d, fill, {inset=6, slit=2, holes=[], dark='rgba(0,0,0,.55)', filter='paper'}={}){
+  const id='p'+(uid++);
+  const holeMask = holes.length?`<mask id="m${id}"><rect x="-50" y="-50" width="${W+100}" height="${H+100}" fill="#fff"/>${holes.map(h=>`<path d="${h}" fill="#000"/>`).join('')}</mask>`:'';
+  return `<defs><clipPath id="c${id}"><path d="${d}"/></clipPath>${holeMask}</defs>
+  <g filter="url(#${filter})" ${holes.length?`mask="url(#m${id})"`:''}>
+    <path d="${d}" fill="${fill}"/>
+    ${inset?`<g clip-path="url(#c${id})"><path d="${d}" fill="none" stroke="${dark}" stroke-width="${(inset+slit)*2}"/><path d="${d}" fill="none" stroke="${fill}" stroke-width="${inset*2}"/></g>`:''}
+  </g>`;
+}
+
+let out=`<defs>
+ <filter id="paper" x="-5%" y="-5%" width="110%" height="110%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="2" seed="3" result="lo"/>
+  <feDisplacementMap in="SourceGraphic" in2="lo" scale="5" result="cut"/>
+  <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="9" result="fib"/>
+  <feColorMatrix in="fib" type="matrix" values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .5 0" result="g"/>
+  <feComposite in="g" in2="cut" operator="in" result="gi"/>
+  <feBlend in="gi" in2="cut" mode="soft-light" result="tex"/>
+  <feDropShadow in="tex" dx="3" dy="5" stdDeviation="4" flood-color="#000" flood-opacity=".55"/>
+ </filter>
+ <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="40"/></filter>
+ <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+ <radialGradient id="lamp" cx="520" cy="300" r="520" gradientUnits="userSpaceOnUse">
+  <stop offset="0" stop-color="#ffe2a0"/><stop offset=".35" stop-color="#f0a845"/><stop offset="1" stop-color="#7a3d1e"/></radialGradient>
+</defs>`;
+
+// 1. back light sheet (lit paper behind the sky)
+out+=`<rect width="${W}" height="${H}" fill="url(#lamp)"/>`;
+// 2. sky sheet with cut stars + lotus moon (holes are light)
+let holes=rosette(520,300,170);
+for(let i=0;i<70;i++){const x=rnd()*W,y=rnd()*520; if(Math.hypot(x-520,y-300)<230)continue; holes.push(star(x,y,3+rnd()*7));}
+out+=`<circle cx="520" cy="300" r="190" fill="#ffd27a" opacity=".55" filter="url(#glow)"/>`;
+out+=piece(`M-20,-20 H${W+20} V${H+20} H-20Z`,'#1f2650',{inset:0,holes});
+// moon ring outline cut
+out+=`<circle cx="520" cy="300" r="182" fill="none" stroke="#ffcf73" stroke-width="3" opacity=".7"/>`;
+
+// 3. far hills (lighter indigo)
+out+=piece(ridge([[-20,640],[200,560],[420,600],[640,520],[900,590],[1300,540],[1600,600],[1940,550]],18,8),'#3a4680',{inset:5});
+// 4. mid hills + temple shikharas on right
+const shik=(x,b,h,w)=>`M${x-w},${b} L${x-w*.8},${b-h*.55} Q${x-w*.55},${b-h*.9} ${x},${b-h} Q${x+w*.55},${b-h*.9} ${x+w*.8},${b-h*.55} L${x+w},${b} Z M${x-3},${b-h} L${x-3},${b-h-28} L${x+3},${b-h-28} L${x+3},${b-h} Z`;
+out+=piece(shik(1620,640,190,62)+shik(1520,650,120,40)+shik(1730,650,140,46),'#2c376b',{inset:5,holes:[
+  `M1612,600 h16 v40 h-16z`,`M1515,620 h10 v30 h-10z`,`M1724,615 h12 v35 h-12z`]});
+out+=piece(ridge([[-20,720],[300,660],[600,700],[1000,650],[1450,700],[1940,660]],16,9),'#29325f',{inset:5});
+
+// 5. near mountain with peak under the figure
+out+=piece(ridge([[-20,930],[400,860],[800,820],[1000,720],[1150,640],[1300,700],[1500,800],[1940,870]],14,11),'#171c38',{inset:6,dark:'rgba(255,200,120,.25)'});
+
+// 6. Parshuram, jointed cut-out (facing left). pieces: legs, dhoti, torso, arms, head, jata, axe
+out+=`<g transform="translate(1155,648) scale(1.15) translate(-1155,-648)">`;
+const skin='#d9733a', cloth='#b8321f', gold='#e2a93f', hair='#2a1a14';
+out+=piece('M1128,560 L1150,560 L1146,640 L1120,642 L1112,648 L1146,648 Z',skin,{inset:4});
+out+=piece('M1165,560 L1187,560 L1196,642 L1204,648 L1168,648 L1172,640 Z',skin,{inset:4});
+out+=piece('M1118,468 L1190,468 L1206,566 L1160,556 L1106,566 Z',cloth,{inset:6,holes:[
+  petal(1156,512,Math.PI/2,-24,24,8), `M1120,548 l8,-10 l8,10z M1140,546 l8,-10 l8,10z M1162,546 l8,-10 l8,10z M1184,548 l8,-10 l8,10z`]});
+out+=piece('M1122,362 Q1152,352 1186,362 L1180,470 L1126,470 Z',skin,{inset:5,holes:[
+  `M1132,372 Q1156,420 1178,372 L1174,376 Q1156,410 1136,376 Z`]}); // sacred thread / angavastra cut
+out+=piece('M1124,368 L1140,374 L1112,470 L1096,466 Z',skin,{inset:4}); // front arm down
+out+=piece('M1176,366 L1192,358 L1236,256 L1220,248 Z',skin,{inset:4}); // raised arm
+// axe handle + crescent blade (parashu)
+out+=piece('M1236,140 L1246,142 L1214,440 L1204,438 Z','#5a2c17',{inset:0});
+out+=piece('M1236,160 L1262,150 Q1300,96 1334,118 Q1352,180 1330,248 Q1296,250 1262,206 L1234,200 Z',gold,{inset:5,holes:[
+  `M1270,178 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0`, `M1306,130 Q1330,180 1314,232 Q1340,180 1306,130Z`]});
+// head (profile, beard), jata bun
+out+=piece('M1132,330 Q1130,300 1156,296 Q1182,298 1180,330 Q1178,350 1166,358 L1150,384 Q1128,372 1126,352 Z',skin,{inset:4,holes:[
+  `M1140,322 q6,-5 12,0 q-6,3 -12,0z`]});
+out+=piece('M1126,346 Q1124,392 1150,400 Q1164,380 1166,358 Q1150,366 1132,348 Z',hair,{inset:3,dark:'rgba(255,190,120,.45)'});
+out+=piece('M1150,298 Q1150,262 1172,256 Q1196,262 1190,296 Q1176,306 1150,298 Z M1176,300 Q1204,330 1196,380 L1186,380 Q1188,336 1170,304Z',hair,{inset:3,dark:'rgba(255,190,120,.45)',holes:[
+  `M1160,280 Q1172,268 1184,280 Q1172,276 1160,280Z`]});
+
+out+=`</g>`;
+// 7. foreground diyas with flame glow
+function diya(x,y){
+  return `<ellipse cx="${x}" cy="${y-40}" rx="70" ry="70" fill="#ffb347" opacity=".45" filter="url(#soft)"/>`+
+   piece(`M${x-8},${y-20} Q${x},${y-58} ${x+8},${y-20} Q${x},${y-12} ${x-8},${y-20}Z`,'#ffd36b',{inset:0,filter:'none'})+
+   piece(`M${x-46},${y-18} Q${x},${y+26} ${x+46},${y-18} L${x+60},${y-26} Q${x+20},${y-10} ${x-46},${y-18}Z`,'#a4441e',{inset:4,holes:[
+     `M${x-24},${y-6} l6,-6 l6,6 l-6,6z M${x-6},${y-2} l6,-6 l6,6 l-6,6z M${x+12},${y-6} l6,-6 l6,6 l-6,6z`]});
+}
+out+=diya(260,960)+diya(1700,950);
+
+// 8. bottom Sanjhi lotus border strip
+let lot=[]; for(let x=40;x<W;x+=80){lot.push(petal(x,1062,-Math.PI/2,0,30,9),petal(x,1062,-Math.PI/2-0.55,0,24,7),petal(x,1062,-Math.PI/2+0.55,0,24,7));}
+out+=piece(`M-20,1032 H${W+20} V${H+20} H-20Z`,'#7a1e17',{inset:4,holes:lot});
+
+// 9. subtitle: paper banner with swallow-tail ends
+const bx=440,bw=1040,by=880,bh=70;
+out+=piece(`M${bx},${by} H${bx+bw} L${bx+bw+40},${by+bh/2} L${bx+bw},${by+bh} H${bx} L${bx-40},${by+bh/2} Z`,'#5e1512',{inset:5,dark:'rgba(255,200,140,.35)'});
+out+=`<text x="${W/2}" y="${by+46}" text-anchor="middle" font-family="Baskerville, 'Times New Roman', serif" font-size="36" font-weight="600" letter-spacing="3" fill="#f6e7c8">WHY DIDN'T HE CONFRONT RAVAN HIMSELF?</text>`;
+
+svg.innerHTML=out;
+</script>
+</body></html>

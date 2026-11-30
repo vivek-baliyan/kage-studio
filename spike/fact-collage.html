@@ -1,0 +1,66 @@
+<!doctype html>
+<!-- THROWAWAY SPIKE: evidence-collage style test frame (Fact scenes). Test content only. -->
+<html><head><meta charset="utf-8"><title>Fact frame spike</title>
+<style>
+:root{--paper:#efe5cf;--ink:#231a14;--saffron:#ffb21f;--verm:#c7361f;--indigo:#26305e;--leaf:#d6b16f}
+html,body{margin:0}
+body{width:1920px;height:1080px;overflow:hidden;position:relative;background:var(--paper);font-family:Baskerville,'Times New Roman',serif;color:var(--ink)}
+.grain{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.55}
+.abs{position:absolute}
+.shadow{filter:drop-shadow(4px 7px 6px rgba(40,20,5,.35))}
+/* palm-leaf manuscript */
+.leaf{left:110px;top:170px;width:1060px;height:250px;transform:rotate(-2.5deg);border-radius:30px/120px;
+  background:repeating-linear-gradient(0deg,rgba(90,55,15,.09) 0 2px,transparent 2px 9px),linear-gradient(180deg,#e2c07e,#cfa560 55%,#b98a45);
+  box-shadow:inset 0 0 28px rgba(80,45,10,.45)}
+.leaf .hole{position:absolute;top:110px;width:26px;height:26px;border-radius:50%;background:var(--paper);box-shadow:inset 2px 2px 4px rgba(0,0,0,.4)}
+.leaf .txt{position:absolute;left:90px;right:90px;top:46px;font-family:'Kohinoor Devanagari','Devanagari Sangam MN',serif;font-size:50px;line-height:84px;color:#3a2410;text-align:center;font-weight:500}
+.hl{background:linear-gradient(100deg,transparent 0 1%,rgba(255,178,31,.5) 2% 97%,transparent 98%);mix-blend-mode:multiply;padding:0 6px;border-radius:6px 14px 8px 12px}
+.cite{left:150px;top:440px;transform:rotate(-1deg);background:var(--indigo);color:#f3e6c9;font:600 26px/1 'Avenir Next Condensed','Helvetica Neue',sans-serif;letter-spacing:4px;padding:14px 22px}
+.trans{left:160px;top:520px;width:880px;transform:rotate(1deg);background:#faf5ea;padding:30px 38px;font-size:31px;line-height:1.45}
+.trans b{background:linear-gradient(transparent 55%,rgba(255,178,31,.7) 55%)}
+.tape{width:120px;height:38px;background:rgba(240,225,190,.75);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+/* comparison cards */
+.card{width:560px;padding:34px 40px 40px;background:#fbf7ee}
+.card h3{margin:0 0 18px;font:800 30px/1 'Avenir Next Condensed','Helvetica Neue',sans-serif;letter-spacing:5px}
+.card p{margin:0;font-size:38px;line-height:1.3}
+.belief{left:1250px;top:150px;transform:rotate(2deg);background:#e4ddd0;color:#5d554b}
+.belief p{text-decoration:line-through;text-decoration-color:var(--verm);text-decoration-thickness:5px}
+.text{left:1220px;top:520px;transform:rotate(-1.5deg)}
+.text h3{color:var(--verm)}
+.stamp{right:70px;top:60px;transform:rotate(8deg);border:5px solid var(--verm);color:var(--verm);font:800 34px/1 'Avenir Next Condensed',sans-serif;letter-spacing:6px;padding:10px 18px;opacity:.85}
+/* caption strip (same family as the Faith frame) */
+.cap{left:440px;top:930px;width:1040px;height:70px;background:#5e1512;clip-path:polygon(40px 0,1000px 0,1040px 35px,1000px 70px,40px 70px,0 35px);
+  color:#f6e7c8;font:600 36px/70px Baskerville,serif;letter-spacing:3px;text-align:center}
+</style></head><body>
+<svg class="grain" width="1920" height="1080"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .55 0 0 0 0 .45 0 0 0 0 .3 0 0 0 .55 0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
+
+<div class="stamp abs">THE TEXT</div>
+
+<div class="leaf abs shadow">
+  <div class="hole" style="left:38px"></div><div class="hole" style="right:38px"></div>
+  <div class="txt">तपःस्वाध्यायनिरतं तपस्वी वाग्विदां वरम् ।<br><span class="hl">नारदं परिपप्रच्छ</span> वाल्मीकिर्मुनिपुङ्गवम् ॥</div>
+</div>
+<div class="tape abs" style="left:90px;top:175px;transform:rotate(-35deg)"></div>
+<div class="tape abs" style="left:1100px;top:150px;transform:rotate(30deg)"></div>
+
+<div class="cite abs shadow">VĀLMĪKI RĀMĀYAṆA · BĀLA KĀṆḌA 1.1.1</div>
+<div class="trans abs shadow">The ascetic Valmiki <b>questioned Narada</b>, who was devoted to austerity and study, foremost among the eloquent, the best of sages.</div>
+
+<div class="card belief abs shadow"><h3>POPULAR BELIEF</h3><p>Valmiki made up the story of Ram himself.</p></div>
+<div class="card text abs shadow"><h3>WHAT THE TEXT SAYS</h3><p>Valmiki first <span id="k">hears the story from the sage Narada</span>, in the very first chapter.</p></div>
+<!-- hand-drawn vermilion circle carrier -->
+<svg class="abs" style="left:1180px;top:560px;overflow:visible" width="700" height="300">
+  <path d="M80,100 C70,50 300,38 420,44 C580,52 690,76 676,108 C662,146 450,160 300,156 C150,152 60,132 88,90 C104,68 170,56 230,52" fill="none" stroke="#c7361f" stroke-width="7" stroke-linecap="round" opacity=".9"/>
+</svg>
+<!-- small Sanjhi rosette pin tying both halves together -->
+<svg class="abs shadow" style="left:1080px;top:770px" width="150" height="150" viewBox="-75 -75 150 150">
+  <defs><mask id="r"><circle r="70" fill="#fff"/><g fill="#000">
+  <circle r="9"/>
+  <g id="pt"><path d="M0,-16 Q9,-30 0,-44 Q-9,-30 0,-16Z"/></g>
+  <use href="#pt" transform="rotate(45)"/><use href="#pt" transform="rotate(90)"/><use href="#pt" transform="rotate(135)"/><use href="#pt" transform="rotate(180)"/><use href="#pt" transform="rotate(225)"/><use href="#pt" transform="rotate(270)"/><use href="#pt" transform="rotate(315)"/>
+  </g></mask></defs>
+  <circle r="70" fill="#c7361f" mask="url(#r)"/>
+</svg>
+
+<div class="cap abs">SO WHAT DOES THE TEXT ITSELF SAY?</div>
+</body></html>
