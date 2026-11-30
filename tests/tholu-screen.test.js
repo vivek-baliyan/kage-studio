@@ -18,6 +18,6 @@ test('defs define every referenced id', () => {
 });
 test('ink styles both filled and stroked outlines; fills do not multiply', () => {
   assert.match(THOLU_DEFS, /\.ink\{fill:#120a06/);
-  assert.match(THOLU_DEFS, /\.ink\[stroke\],\[data-figure\] \.ink\[fill=none\]\{fill:none;stroke:#120a06\}/);
+  assert.match(THOLU_DEFS, /\.ink\[stroke\]:not\(\[stroke=none\]\),\[data-figure\] \.ink\[fill=none\]\{fill:none;stroke:#120a06\}/);
   assert.ok(!THOLU_DEFS.includes('mix-blend-mode'));
 });
