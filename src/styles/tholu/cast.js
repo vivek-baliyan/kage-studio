@@ -2,8 +2,9 @@
 import { FIGURES } from './figures.gen.js';
 import { makeTholuFigure } from './puppet.js';
 
-const fig = (o) => makeTholuFigure({ ...o, figure: FIGURES[o.id] });
+// SCALE: figures are drawn about 600 tall in pose units; on screen they stand about 70% of frame height.
+const SCALE = 1.25, fig = (o) => makeTholuFigure({ scale: SCALE, ...o, figure: FIGURES[o.id] });
 export const CAST = Object.fromEntries([
-  fig({ id: 'ketigadu', tier: 3, name: 'केतिगाडु', layer: 'front', speaker: true, mark: 230 }),
-  fig({ id: 'bangarakka', tier: 3, name: 'बंगारक्का', layer: 'front', mark: 1690 }),
+  fig({ id: 'ketigadu', tier: 3, name: 'केतिगाडु', layer: 'front', speaker: true, mark: 390 }),
+  fig({ id: 'bangarakka', tier: 3, name: 'बंगारक्का', layer: 'front', mark: 1495 }),
 ].map(c => [c.id, c]));

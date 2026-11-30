@@ -1,6 +1,1 @@
-{ "slug": "_tholu-cast", "style": "tholu", "intro": 0.5, "tail": 3,
-  "scenes": [
-    { "id": "s-jesters", "type": "stage", "lines": [0], "music": "story-calm",
-      "cast": [ { "id": "ketigadu", "mark": 230 }, { "id": "bangarakka", "mark": 1690 } ],
-      "actions": [],
-      "shots": [ { "at": "start", "shot": "wide" } ] } ] }
+{"slug": "_tholu-cast", "style": "tholu", "intro": 0.5, "tail": 3, "scenes": [{"id": "s-jesters", "type": "stage", "lines": [0], "music": "story-calm", "cast": [{"id": "ketigadu", "mark": 390}, {"id": "bangarakka", "mark": 1495}], "actions": [], "shots": [{"at": "start", "shot": "wide"}]}]}
