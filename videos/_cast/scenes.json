@@ -1,0 +1,14 @@
+{ "slug": "_cast", "intro": 0.5, "tail": 3,
+  "scenes": [
+    { "id": "pair1", "type": "stage", "lines": [0], "music": "story-calm",
+      "cast": [ { "id": "ram", "mark": 720 }, { "id": "kartavirya", "mark": 1250 } ],
+      "actions": [ { "who": "ram", "move": "halo-lit", "at": "क", "dur": 0.5 },
+                   { "who": "ram", "move": "draw-bow", "at": "क", "dur": 0.5 },
+                   { "who": "kartavirya", "move": "brandish", "at": "क", "dur": 0.5 } ],
+      "shots": [ { "at": "start", "shot": "locked" } ] },
+    { "id": "pair2", "type": "stage", "lines": [1], "music": "story-calm",
+      "cast": [ { "id": "pulastya", "mark": 720 }, { "id": "jamadagni", "mark": 1200 } ],
+      "actions": [ { "who": "pulastya", "move": "mudra", "args": { "name": "abhaya" }, "at": "ख", "dur": 0.5 },
+                   { "who": "jamadagni", "move": "mudra", "args": { "name": "ashirvad" }, "at": "ख", "dur": 0.5 },
+                   { "who": "jamadagni", "move": "halo-lit", "at": "ख", "dur": 0.5 } ],
+      "shots": [ { "at": "start", "shot": "locked" } ] } ] }
