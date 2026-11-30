@@ -16,3 +16,8 @@ test('defs define every referenced id', () => {
   for (const s of [screen(1), overlay(1)]) for (const [, id] of s.matchAll(/url\(#(\w+)\)/g)) assert.ok(THOLU_DEFS.includes(`id="${id}"`), id);
   for (const id of ['tweave', 'thot', 'tglow', 'tleather', 'tdepth1', 'tdepth2', 'tdepth3', 'tdepth4']) assert.ok(THOLU_DEFS.includes(`id="${id}"`), id);
 });
+test('ink styles both filled and stroked outlines; fills do not multiply', () => {
+  assert.match(THOLU_DEFS, /\.ink\{fill:#120a06/);
+  assert.match(THOLU_DEFS, /\.ink\[stroke\],\[data-figure\] \.ink\[fill=none\]\{fill:none;stroke:#120a06\}/);
+  assert.ok(!THOLU_DEFS.includes('mix-blend-mode'));
+});

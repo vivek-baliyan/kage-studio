@@ -10,7 +10,7 @@ export const THOLU_DEFS = `
 <filter id="tglow" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 <filter id="tleather" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 .25  0 0 0 0 .13  0 0 0 0 .05  0 0 0 .5 -.1"/><feComposite in2="SourceGraphic" operator="in"/></filter>
 ${depth(1, 2, 0.8)}${depth(2, 5, 0.6)}${depth(3, 9, 0.4)}${depth(4, 14, 0.2)}
-<style>[data-figure] .fill{mix-blend-mode:multiply;opacity:.88}[data-figure] .hole{fill:#fff4d6}[data-figure] .ink{fill:#120a06;opacity:1}</style>`;
+<style>[data-figure] .fill{opacity:.88}[data-figure] .hole{fill:#fff4d6}[data-figure] .ink{fill:#120a06;opacity:1}[data-figure] .ink[stroke],[data-figure] .ink[fill=none]{fill:none;stroke:#120a06}</style>`;
 
 export const flicker = t => 0.03 + 0.01 * Math.sin(2 * Math.PI * 2.3 * t + 0.4) + 0.01 * Math.sin(2 * Math.PI * 5.1 * t + 1.9) + 0.01 * Math.sin(2 * Math.PI * 9.7 * t + 4.1);
 
