@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" width="200" height="300" viewBox="0 0 200 300" id="svg1">
+  <sodipodi:namedview id="namedview1" inkscape:zoom="1" inkscape:current-layer="layer1"/>
+  <defs id="defs1"/>
+  <g inkscape:label="Layer 1" inkscape:groupmode="layer" id="layer1" transform="translate(10,20)">
+    <g id="torso" transform="translate(5,0)"><path d="M40 60h20v60H40z" id="path1"/></g>
+    <g id="head" transform="matrix(2,0,0,2,0,-30)"><path d="M45 35h10v10H45z" id="path2"/><circle id="pin-head" cx="50" cy="40" r="2" style="fill:red"/></g>
+    <g id="upper-arm-near"><path d="M55 70h5v30h-5z"/></g>
+    <g id="forearm-near"><path d="M55 100h5v30h-5z"/></g>
+    <g id="upper-arm-far"><path d="M40 70h5v30h-5z"/></g>
+    <g id="forearm-far"><path d="M40 100h5v30h-5z"/></g>
+    <g id="thigh-near"><path d="M50 120h5v40h-5z"/></g>
+    <g id="shin-near"><path d="M50 160h5v40h-5z"/></g>
+    <g id="thigh-far"><path d="M45 120h5v40h-5z"/></g>
+    <g id="shin-far"><path d="M45 160h5v40h-5z"/></g>
+    <g id="pins" inkscape:label="pins">
+      <circle id="pin-torso" cx="50" cy="60" r="2"/>
+      <circle id="pin-upper-arm-near" cx="55" cy="70" r="2"/>
+      <circle id="pin-forearm-near" cx="55" cy="100" r="2"/>
+      <circle id="pin-hand-near" cx="55" cy="130" r="2"/>
+      <circle id="pin-upper-arm-far" cx="45" cy="70" r="2"/>
+      <circle id="pin-forearm-far" cx="45" cy="100" r="2"/>
+      <circle id="pin-thigh-near" cx="52" cy="120" r="2"/>
+      <circle id="pin-shin-near" cx="52" cy="160" r="2"/>
+      <circle id="pin-foot-near" cx="52" cy="200" r="2"/>
+      <circle id="pin-thigh-far" cx="48" cy="120" r="2"/>
+      <circle id="pin-shin-far" cx="48" cy="160" r="2"/>
+    </g>
+  </g>
+</svg>
