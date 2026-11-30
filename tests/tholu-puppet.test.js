@@ -2,8 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseFigure } from '../src/styles/tholu/rig.js';
-import { makeTholuFigure, solveArm, toProfile, restHands, farDx } from '../src/styles/tholu/puppet.js';
+import { makeTholuFigure, solveArm, toProfile, restHands, handTarget } from '../src/styles/tholu/puppet.js';
 import { createSwing } from '../src/styles/tholu/swing.js';
+import { FIGURES } from '../src/styles/tholu/figures.gen.js';
+import { composePose } from '../src/moves.js';
 
 const base = readFileSync(new URL('./fixtures/tholu-inkscape.svg', import.meta.url), 'utf8');
 const svg = base.replace('<g id="pins"', '<g id="forearm-near-fist"><path d="M0 0h1v1z"/></g><g id="pins"');
@@ -54,17 +56,17 @@ test('hand reaches target through the draw path', () => {
   for (const facing of ['right', 'left']) {
     const c = mk(), p = pose(c, { facing, R: { at: [20, 40], kind: 'open' }, L: { at: [-20, 40], kind: 'open' } });
     const [near, far] = sticks(c.draw(p, 0, {})).map(([x, y]) => [facing === 'left' ? 2 * p.x - x : x, y]);  // raw coords sit inside the mirror group
-    const want = (at, dx) => { const g = toProfile(at); const x = p.x + g[0] + dx; return [facing === 'left' ? 2 * p.x - x : x, p.y + g[1]]; };  // mirrored about pose.x
+    const tp = fig.parts.torso.pin, want = (m, at) => { const g = handTarget(fig, m, at); const x = p.x + g[0] - tp[0]; return [facing === 'left' ? 2 * p.x - x : x, p.y + g[1] - tp[1]]; };  // mirrored about pose.x
     const chk = (a, b) => assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1]) < 2, `${facing}: ${a} vs ${b}`);
-    chk(near, want([20, 40], 0));
-    chk(far, want([-20, 40], farDx(fig)));
+    chk(near, want('R', [20, 40]));
+    chk(far, want('L', [-20, 40]));
   }
 });
 
-test('elbow bends forward of the shoulder-hand line', () => {
+test('elbow bends forward of the shoulder-hand line on a steep reach', () => {
   const tp = fig.parts.torso.pin;
   for (const side of ['near', 'far']) {
-    const sh = fig.parts[`upper-arm-${side}`].pin, g = toProfile([70, 20]);
+    const sh = fig.parts[`upper-arm-${side}`].pin, g = toProfile([20, 60]);
     const { elbow, hand } = solveArm(fig, side, [tp[0] + g[0], tp[1] + g[1]]);
     const lineX = sh[0] + (hand[0] - sh[0]) * (elbow[1] - sh[1]) / (hand[1] - sh[1]);
     assert.ok(elbow[0] > lineX + 0.1, `${side} elbow ${elbow} line ${lineX}`);
@@ -84,12 +86,13 @@ test('forearm swing is gated: held hand stays on target, rest hand swings', () =
   };
   assert.ok(run({ at: [20, 40], kind: 'open' }) < 2, 'held hand drifted');
   assert.ok(run({ at: restHands(fig).R, kind: 'open' }) > 2, 'rest hand did not swing');
+  assert.ok(run({ at: [70, -20], kind: 'open' }) > 2, 'shared open rest did not swing');
 });
 
 test('rest arms hang below the shoulder, nearly straight', () => {
-  const c = mk(), p = c.base(500), tp = fig.parts.torso.pin, L = fig.len.upperArm + fig.len.forearm;
-  for (const [side, m, dx] of [['near', 'R', 0], ['far', 'L', farDx(fig)]]) {
-    const g = toProfile(p[m].at), { elbow, hand } = solveArm(fig, side, [tp[0] + g[0] + dx, tp[1] + g[1]]);
+  const c = mk(), p = c.base(500), L = fig.len.upperArm + fig.len.forearm;
+  for (const [side, m] of [['near', 'R'], ['far', 'L']]) {
+    const { elbow, hand } = solveArm(fig, side, handTarget(fig, m, p[m].at));
     const sh = fig.parts[`upper-arm-${side}`].pin;
     assert.ok(hand[1] - sh[1] > 0.85 * L, `${side} hand not hanging: ${hand} from ${sh}`);
     assert.ok(Math.abs(hand[0] - sh[0]) < 0.35 * L, `${side} hand juts forward: ${hand}`);
@@ -120,4 +123,37 @@ test('figure art is lamp-lit and scale grows it about the waist', () => {
 test('arms are drawn over the legs', () => {
   const out = mk().draw(pose(mk()), 0, {});
   assert.ok(out.indexOf('data-part="upper-arm-near"') > out.indexOf('data-part="thigh-near"'));
+});
+
+// Gestures with the real jester rig (frontal torso, shoulders 78 apart, long arms), driven through the shared moves.
+const kt = FIGURES.ketigadu, KT = makeTholuFigure({ id: 'kt', tier: 3, name: 'kt', figure: kt });
+const hands = (p) => { const [n, f] = sticks(KT.draw(p, 9, {})); return { n, f }; };
+const after = (move, args) => composePose(KT.base(500), [{ who: 'kt', move, t0: 0, dur: 1, args: args ?? {} }], 5, 3);
+
+test('namaskar: the two hands meet', () => {
+  const { n, f } = hands(after('mudra', { name: 'namaskar' }));
+  assert.ok(Math.hypot(n[0] - f[0], n[1] - f[1]) < 10, `gap ${n} ${f}`);
+});
+
+test('draw-bow: bow hand and string hand stay spread', () => {
+  const { n, f } = hands(after('draw-bow'));
+  assert.ok(Math.abs(n[0] - f[0]) >= 60, `spread ${n} ${f}`);
+});
+
+test('mudra open returns the hand to the hanging rest', () => {
+  const p = composePose(KT.base(500), [{ who: 'kt', move: 'mudra', t0: 0, dur: 1, args: { name: 'abhaya' } }, { who: 'kt', move: 'mudra', t0: 2, dur: 1, args: { name: 'open' } }], 5, 3);
+  const { n } = hands(p), r = hands(KT.base(500)).n;
+  assert.ok(Math.hypot(n[0] - r[0], n[1] - r[1]) < 2, `open ${n} vs rest ${r}`);
+});
+
+test('tarjani and abhaya: the upper arm stays clear of the head', () => {
+  const sh = kt.parts['upper-arm-near'].pin, tp = kt.parts.torso.pin;
+  for (const name of ['tarjani', 'abhaya', 'ashirvad', 'varada']) {
+    const p = after('mudra', { name }), { elbow } = solveArm(kt, 'near', handTarget(kt, 'R', p.R.at));
+    assert.ok(elbow[1] >= sh[1] - 4, `${name}: elbow ${elbow} above shoulder ${sh}`);
+  }
+  // shallow reach sags the elbow below the shoulder-hand line
+  const { elbow, hand } = solveArm(kt, 'near', [tp[0] + 150, sh[1] - 10]);
+  const lineY = sh[1] + (hand[1] - sh[1]) * (elbow[0] - sh[0]) / (hand[0] - sh[0]);
+  assert.ok(elbow[1] > lineY, `elbow ${elbow} line ${lineY}`);
 });
