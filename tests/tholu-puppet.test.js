@@ -70,3 +70,18 @@ test('elbow bends forward of the shoulder-hand line', () => {
     assert.ok(elbow[0] > lineX + 0.1, `${side} elbow ${elbow} line ${lineX}`);
   }
 });
+
+test('forearm swing is gated: held hand stays on target, rest hand swings', () => {
+  const run = (R) => {
+    const c = mk(3), poseAt = (t) => pose(c, { R, x: 500 + 300 * Math.sin(t * 9) });
+    let worst = 0, p;
+    for (let t = 0; t <= 1.5 + 1e-9; t += 0.05) {
+      p = poseAt(t);
+      const [near] = sticks(c.draw(p, t, { poseAt })), g = toProfile(R.at);
+      worst = Math.max(worst, Math.hypot(near[0] - (p.x + g[0]), near[1] - (p.y + g[1])));
+    }
+    return worst;
+  };
+  assert.ok(run({ at: [20, 40], kind: 'open' }) < 2, 'held hand drifted');
+  assert.ok(run({ at: [70, -20], kind: 'open' }) > 2, 'rest hand did not swing');
+});
