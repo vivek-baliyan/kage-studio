@@ -1,0 +1,23 @@
+[
+ {
+  "id": "story-calm-spike",
+  "mood": "story-calm",
+  "file": "music-library/story-calm/story-calm-spike.wav",
+  "approved": false,
+  "source": "ACE-Step 1.5 turbo (MIT), spike take 'puppetshow'"
+ },
+ {
+  "id": "story-tension-spike",
+  "mood": "story-tension",
+  "file": "music-library/story-tension/story-tension-spike.wav",
+  "approved": false,
+  "source": "ACE-Step 1.5 turbo (MIT), spike take 'dramatic'"
+ },
+ {
+  "id": "reveal-spike",
+  "mood": "reveal",
+  "file": "music-library/reveal/reveal-spike.wav",
+  "approved": false,
+  "source": "ACE-Step 1.5 turbo (MIT), spike take 'manganiyar'"
+ }
+]
