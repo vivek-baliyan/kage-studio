@@ -6,6 +6,7 @@ import { sceneSpans } from './timeline.js';
 import { captionGroups, renderCaptions } from './captions.js';
 import { clothWipe } from './effects.js';
 import { renderStage } from './scene-stage.js';
+import { renderEvidence } from './scene-evidence.js';
 
 const prepared = new WeakMap();
 function prep(data) {
@@ -16,8 +17,6 @@ function prep(data) {
   const p = { spans, groups, wordActive, cuts: spans.slice(1).map(s => s.start), evidence: null };
   prepared.set(data, p); return p;
 }
-export function registerEvidenceRenderer(fn) { evidenceRenderer = fn; }
-let evidenceRenderer = null;
 
 export function renderVideoFrame(data, t) {
   const p = prep(data);
@@ -29,8 +28,7 @@ export function renderVideoFrame(data, t) {
     const { world, cam } = renderStage(scene, ctx, t);
     inner = `<g transform="translate(960,540) scale(${cam.s}) translate(${-cam.fx},${-cam.fy})">${world}</g><rect width="${W}" height="${H}" fill="url(#spot)"/>`;
   } else if (scene.type === 'evidence') {
-    if (!evidenceRenderer) throw new Error(`scene ${scene.id}: evidence renderer not registered`);
-    inner = evidenceRenderer(scene, ctx, t);
+    inner = renderEvidence(scene, ctx, t);
   } else throw new Error(`scene ${scene.id}: unknown scene type '${scene.type}'`);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${DEFS}<defs>${OPENING_CLIP}</defs>${inner}${clothWipe(t, p.cuts)}${renderCaptions(p.groups, t)}</svg>`;
 }
