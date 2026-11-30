@@ -19,5 +19,37 @@
   "file": "music-library/reveal/reveal-spike.wav",
   "approved": false,
   "source": "ACE-Step 1.5 turbo (MIT), spike take 'manganiyar'"
+ },
+ {
+  "id": "wrath-1",
+  "mood": "wrath",
+  "file": "music-library/wrath/wrath-1.wav",
+  "approved": false,
+  "source": "ACE-Step 1.5 turbo (MIT), generated locally",
+  "caption": "Rajasthani folk instrumental, fierce and powerful, fast dholak rolls, khartal clatter, kamaicha and sarangi playing urgent phrases, Manganiyar intensity, acoustic, no vocals"
+ },
+ {
+  "id": "wrath-2",
+  "mood": "wrath",
+  "file": "music-library/wrath/wrath-2.wav",
+  "approved": false,
+  "source": "ACE-Step 1.5 turbo (MIT), generated locally",
+  "caption": "Rajasthani folk instrumental, fierce and powerful, fast dholak rolls, khartal clatter, kamaicha and sarangi playing urgent phrases, Manganiyar intensity, acoustic, no vocals"
+ },
+ {
+  "id": "evidence-1",
+  "mood": "evidence",
+  "file": "music-library/evidence/evidence-1.wav",
+  "approved": false,
+  "source": "ACE-Step 1.5 turbo (MIT), generated locally",
+  "caption": "Quiet Indian instrumental bed, tanpura drone with soft harmonium sustained notes, very sparse and calm, reflective, no percussion, no vocals"
+ },
+ {
+  "id": "story-tension-1",
+  "mood": "story-tension",
+  "file": "music-library/story-tension/story-tension-1.wav",
+  "approved": false,
+  "source": "ACE-Step 1.5 turbo (MIT), generated locally",
+  "caption": "Traditional Rajasthani instrumental, rising tension, kamaicha bowed strings, steady dholak, low tanpura drone, sparse khartal accents, dramatic storytelling, acoustic, no vocals"
  }
 ]

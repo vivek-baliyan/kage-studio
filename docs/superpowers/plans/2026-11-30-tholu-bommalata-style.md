@@ -47,7 +47,7 @@
 **Interfaces:**
 - Produces: `STYLES` and `styleOf(data) -> Style`, where `Style = { name, CAST, renderStage(scene, ctx, t) -> { world, cam }, defs: string, overlay(t) -> string, transition(t, cuts) -> string, unsupportedMoves: Set<string> }`.
   - `styleOf` throws `unknown style '<x>' (known: kathputli, tholu)` for an unknown name.
-  - The Kathputli entry wraps the existing modules: `CAST` from `src/cast/index.js`, `renderStage` from `src/scene-stage.js`, `DEFS` plus `OPENING_CLIP`, the `#spot` rect, `clothWipe`, and `unsupportedMoves = new Set(['press-in', 'pull-away', 'flip'])`.
+  - The Kathputli entry wraps the existing modules: `CAST` from `src/cast/index.js`, `renderStage` from `src/scene-stage.js`, `DEFS` plus `OPENING_CLIP`, `overlay = () =>` the existing `#spot` rect, `clothWipe`, and `unsupportedMoves = new Set(['press-in', 'pull-away', 'flip'])`.
   - The `tholu` key is added in Task 5. Until then the known list is just `kathputli`, and the error message is built from `Object.keys(STYLES)`.
 
 - [ ] **Step 1: Record the golden frame hash before touching anything.** Render `renderVideoFrame(data, 4)` with the data of the existing test "a whole frame renders to one svg…" in `tests/stage.test.js`. Write its sha256 hex to `tests/fixtures/kathputli-frame.sha256`, using a one-off `node -e` with `node:crypto`.
@@ -189,7 +189,6 @@ Drawing rules (from spec §7.2–7.3):
   - Continuity of earlier scenes works as in `scene-stage.js` (copy its `prepare`, using the Tholu `CAST`).
   - Facing comes from the cast entry's `face`; the default is `'right'` if `mark < 960`, else `'left'`.
 - Produces: `STYLES.tholu = { name: 'tholu', CAST, renderStage: renderTholuStage, defs: THOLU_DEFS, overlay, transition: lampDip, unsupportedMoves: new Set(['lower-in', 'twirl', 'turn-back', 'sit']) }`.
-  - Because the overlay depends on `t`, the registry's `overlay` becomes `overlay(t) -> string` for both styles; Kathputli returns its constant `#spot` rect. Update Task 1's `frame.js` call accordingly.
 
 - [ ] **Step 1: Write failing tests:**
   - `press-in starts hidden-deep`: pose depth is 1 at `t0 − 1` and 0 at `t0 + dur`.

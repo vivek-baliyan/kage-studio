@@ -6,7 +6,7 @@ const FPS = 24, DUR = +(process.env.DUR || 17.5), dir = new URL('.', import.meta
 const timings = process.argv[2] && existsSync(process.argv[2]) ? JSON.parse(readFileSync(process.argv[2], 'utf8')) : null;
 rmSync(dir + 'frames', { recursive: true, force: true }); mkdirSync(dir + 'frames');
 
-const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--disable-gpu', '--hide-scrollbars',
+const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', ...(process.env.WEBGL ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--disable-gpu']), '--hide-scrollbars',
   '--remote-debugging-port=9333', `--user-data-dir=${dir}.chrome-profile`, '--window-size=1920,1080', 'about:blank'], { stdio: 'ignore' });
 let target;
 for (let i = 0; i < 50 && !target; i++) { await new Promise(r => setTimeout(r, 200));
@@ -18,7 +18,7 @@ const cdp = (method, params = {}) => new Promise(r => { pending.set(++id, r); ws
 const evalJs = async expr => { const r = await cdp('Runtime.evaluate', { expression: expr, awaitPromise: true }); if (r.result?.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails)); return r; };
 
 await cdp('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
-await cdp('Page.navigate', { url: 'file://' + dir + (process.env.PAGE || 'kathputli-anim.html') + '?t=0' });
+await cdp('Page.navigate', { url: process.env.URL || 'file://' + dir + (process.env.PAGE || 'kathputli-anim.html') + '?t=0' });
 await new Promise(r => setTimeout(r, 1500));
 if (timings) await evalJs(`window.setTimings(${JSON.stringify(timings)})`);
 const t0 = Date.now();
