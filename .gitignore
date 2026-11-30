@@ -18,3 +18,4 @@ tools/
 # per-video generated files (keep script.md, research.md, scenes.json, lines.json, timings.json, sources/)
 videos/*/frames/
 videos/_test/
+videos/*/still/

@@ -54,6 +54,7 @@ def main():
         if not r.success:
             sys.exit(f"{cid}: generation failed: {r.error}")
         dest = out_dir / f"{cid}.wav"; shutil.move(r.audios[0]["path"], dest); shutil.rmtree(tmp, ignore_errors=True)
+        cues = json.loads(cues_f.read_text())          # re-read: approvals may have been saved meanwhile
         cues.append({"id": cid, "mood": a.mood, "file": str(dest.relative_to(ROOT)), "approved": False,
                      "source": "ACE-Step 1.5 turbo (MIT), generated locally", "caption": moods[a.mood]})
         cues_f.write_text(json.dumps(cues, ensure_ascii=False, indent=1))

@@ -40,4 +40,4 @@
         { "who": "parshuram", "move": "effect", "args": { "kind": "petals" }, "at": "रावण-संहार?" },
         { "who": "attendant", "move": "namaskar-bow", "at": "रावण-संहार?", "offset": 0.1, "dur": 0.6 },
         { "who": "ravan", "move": "laugh", "at": "रावण-संहार?", "dur": 2.8 } ],
-      "shots": [ { "at": "start", "shot": "close", "on": "ravan" }, { "at": "न", "offset": -0.1, "shot": "wide" } ] } ] }
+      "shots": [ { "at": "start", "shot": "close", "on": "ravan" }, { "at": "न", "offset": -0.1, "shot": "locked" } ] } ] }
