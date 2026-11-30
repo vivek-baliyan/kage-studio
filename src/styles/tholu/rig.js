@@ -59,10 +59,11 @@ export function parseFigure(svgText, id) {
     } else {
       const self = t[2].trimEnd().endsWith('/');
       const top = stack.length ? stack[stack.length - 1].m : I;
-      let m = null;  // nested art inside a part passes through untouched; only parts and their ancestors must be foldable
-      try { m = top && mul(top, transformOf(t[2], id)); } catch (e) { if (!inPart) throw e; }
+      let m = null;  // null = unfoldable; only a part or pin whose accumulated matrix is null throws
+      try { m = top && mul(top, transformOf(t[2], id)); } catch {}
       const gid = ATTR(t[2], 'id');
       const part = !inPart && gid && known(gid) && !raw[gid] ? gid : null;
+      if (part && !m) fail('unsupported transform');
       if (self) { if (part) raw[part] = { m, inner: '' }; continue; }
       if (part) inPart++;
       stack.push({ m, part, start: TAG.lastIndex });

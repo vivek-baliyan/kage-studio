@@ -70,3 +70,9 @@ test('nested art with rotate/scale passes through untouched', () => {
   assert.deepEqual(f.parts['upper-arm-near'].pin, parseFigure(svg, 'fx').parts['upper-arm-near'].pin);
   assert.throws(() => parseFigure(svg.replace('id="upper-arm-near"', 'id="upper-arm-near" transform="scale(-1,1)"'), 'fx'), /unsupported transform/);
 });
+
+test('decorative top-level group with rotate is ignored', () => {
+  const f = parseFigure(svg.replace('<g id="pins"', '<g id="deco" transform="rotate(20)"><path d="M0 0"/></g><g id="pins"'), 'fx');
+  assert.ok(f.parts.head);
+  assert.throws(() => parseFigure(svg.replace('inkscape:groupmode="layer"', 'inkscape:groupmode="layer" ').replace('id="layer1" transform="translate(10,20)"', 'id="layer1" transform="rotate(5)"'), 'fx'), /unsupported transform/);
+});
