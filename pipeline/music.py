@@ -1,6 +1,7 @@
 """Generate instrumental music cues with ACE-Step 1.5 (MIT) into music-library/<mood>/.
 
-Run: uv run --project tools/ACE-Step-1.5 python pipeline/music.py --mood story-calm --takes 3 [--duration 120]
+Run: uv run --project tools/ACE-Step-1.5 python pipeline/music.py --mood story-calm --takes 3 [--duration 30]
+On a 16 GB Mac keep --duration at 30 and run nothing else GPU-heavy meanwhile (60–90 s takes ran out of MPS memory).
 Each take is appended to music-library/cues.json with approved=false. The owner listens and approves with:
      node src/cli.mjs approve-cue <id>
 """
@@ -27,7 +28,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--mood", required=True)
     ap.add_argument("--takes", type=int, default=3)
-    ap.add_argument("--duration", type=float, default=120)
+    ap.add_argument("--duration", type=float, default=30)   # 16 GB Macs run out of GPU memory above ~30 s; the mix loops cues
     a = ap.parse_args()
     moods = json.loads((LIB / "moods.json").read_text())
     if a.mood not in moods:

@@ -11,15 +11,15 @@ function eyes(cx,cy,sp,fierce){let o='';for(const s of[-1,1]){const x=cx+s*sp;
      `<path d="M${x-s*(-18)},${cy} l${s*10},${-2}" stroke="${INK}" stroke-width="3"/>`+       // kohl wing
      `<path d="M${x-18},${cy-17-(fierce?0:4)} Q${x},${cy-(fierce?30:28)} ${x+18},${cy-17+(fierce?s*-6:0)}" fill="none" stroke="${INK}" stroke-width="${fierce?6:5}" stroke-linecap="round"/>`;}
   return o;}
-export function head(cx,cy,skin,{fierce=false,beard=true,crown=false,s=1}={}){
+export function head(cx,cy,skin,{fierce=false,beard=true,crown=false,moustache=true,hairCol=INK,s=1}={}){
   let o=`<g transform="translate(${cx},${cy}) scale(${s}) translate(${-cx},${-cy})">`;
   o+=`<ellipse cx="${cx}" cy="${cy}" rx="46" ry="58" fill="${skin}"/><ellipse cx="${cx}" cy="${cy}" rx="46" ry="58" fill="url(#woodshade)"/>`;
   o+=`<ellipse cx="${cx-50}" cy="${cy+4}" rx="7" ry="13" fill="${skin}"/><ellipse cx="${cx+50}" cy="${cy+4}" rx="7" ry="13" fill="${skin}"/>`+mirror(cx-52,cy+22,4)+mirror(cx+52,cy+22,4);
   o+=eyes(cx,cy-6,20,fierce);
   o+=`<path d="M${cx},${cy-2} Q${cx-7},${cy+18} ${cx+1},${cy+22}" fill="none" stroke="${INK}" stroke-width="3"/>`;
-  o+=`<path d="M${cx},${cy+32} q-30,-2 -42,-18 q4,14 20,22 M${cx},${cy+32} q30,-2 42,-18 q-4,14 -20,22" fill="${INK}" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`; // curled moustache
+  if(moustache)o+=`<path d="M${cx},${cy+32} q-30,-2 -42,-18 q4,14 20,22 M${cx},${cy+32} q30,-2 42,-18 q-4,14 -20,22" fill="${hairCol}" stroke="${hairCol}" stroke-width="5" stroke-linecap="round"/>`; // curled moustache
   o+=`<path d="M${cx-12},${cy+40} Q${cx},${cy+46} ${cx+12},${cy+40}" fill="none" stroke="#7a1010" stroke-width="5"/>`;
-  if(beard)o+=`<path d="M${cx-40},${cy+20} Q${cx-30},${cy+92} ${cx},${cy+98} Q${cx+30},${cy+92} ${cx+40},${cy+20} Q${cx+28},${cy+60} ${cx},${cy+50} Q${cx-28},${cy+60} ${cx-40},${cy+20}Z" fill="${INK}"/>`;
+  if(beard)o+=`<path d="M${cx-40},${cy+20} Q${cx-30},${cy+92} ${cx},${cy+98} Q${cx+30},${cy+92} ${cx+40},${cy+20} Q${cx+28},${cy+60} ${cx},${cy+50} Q${cx-28},${cy+60} ${cx-40},${cy+20}Z" fill="${hairCol}"/>`;
   o+=`<path d="M${cx},${cy-50} v26" stroke="#c4161c" stroke-width="7" stroke-linecap="round"/><circle cx="${cx}" cy="${cy-18}" r="4" fill="#fff"/>`; // tilak
   if(crown)o+=`<path d="M${cx-40},${cy-44} L${cx-44},${cy-92} L${cx-22},${cy-72} L${cx},${cy-110} L${cx+22},${cy-72} L${cx+44},${cy-92} L${cx+40},${cy-44} Z" fill="${GOLD}" stroke="#7a4a0a" stroke-width="3"/>`+mirror(cx,cy-64,7,'#c4161c');
   return o+`</g>`;}
@@ -92,4 +92,11 @@ export function lids(cx, cy, lid, skin, idPrefix) {
     if (lid >= 1) o += `<path d="M${x - 17},${y} Q${x},${y + 7} ${x + 17},${y}" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`;
   }
   return o;
+}
+
+// A bow held at the left hand; its string is pulled to the right hand (draw-bow) or rests straight.
+export function bowSvg(L, R, drawn) {
+  const top = [L[0] + 10, L[1] - 120], bot = [L[0] + 10, L[1] + 120], mid = drawn ? R : [L[0] + 34, L[1]];
+  return `<g data-part="bow"><path d="M${top[0]},${top[1]} Q${L[0] - 60},${L[1]} ${bot[0]},${bot[1]}" fill="none" stroke="#7a4a22" stroke-width="10" stroke-linecap="round"/>` +
+    `<path d="M${top[0]},${top[1]} L${mid[0]},${mid[1]} L${bot[0]},${bot[1]}" fill="none" stroke="#f6eedb" stroke-width="2.5"/></g>`;
 }

@@ -14,3 +14,7 @@ test('sutradhar opens his mouth only while speaking, on 8 fps', () => {
   assert.doesNotMatch(s.draw(pose, 3.0, ctx(false)), /data-part="mouth-open"/); });
 test('every cast drawing is a non-empty svg fragment', () => {
   for (const c of Object.values(CAST)) assert.ok(c.draw(c.base(800), 5, ctx()).length > 200, c.id); });
+test('new cast tiers', () => assert.deepEqual(['ram','pulastya','jamadagni','kartavirya'].map(tierOf), [1,1,1,2]));
+test('Ram draws a bow once it is drawn', () => { const r = CAST.ram;
+  assert.match(r.draw({ ...r.base(1150), prop:{ kind:'bow', angle:-90 } }, 5, ctx()), /data-part="bow"/); });
+test('Kartavirya has many arms', () => assert.ok((CAST.kartavirya.draw(CAST.kartavirya.base(1150), 5, ctx()).match(/data-part="extra-arm"/g) ?? []).length >= 8));
