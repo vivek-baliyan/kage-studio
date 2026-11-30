@@ -15,3 +15,6 @@ tools/
 # per-video sources fetched at research time stay with the video, media is ignored above
 .superpowers/
 .DS_Store
+# per-video generated files (keep script.md, research.md, scenes.json, lines.json, timings.json, sources/)
+videos/*/frames/
+videos/_test/

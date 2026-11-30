@@ -4,7 +4,7 @@ import { bump } from '../kit/ease.js';
 
 const BEAT = 60 / 112, SKIN = '#d99a5e', CLOTH = '#f3ead6';
 export default {
-  id: 'drummer', tier: 3, name: 'ढोलकिया',
+  id: 'drummer', tier: 3, layer: 'front', name: 'ढोलकिया',
   base: (mark = 1420) => ({ x: mark, y: 806, sway: 0, tilt: 0, expr: 'calm', lid: 0, R: { at: [0, 0], kind: 'open' }, L: { at: [0, 0], kind: 'open' },
     prop: { kind: null, angle: 0 }, halo: 0, fire: 0, calmGlow: 0, shake: 0, visible: true, effects: [], beatMode: 'beat', bigHit: 0 }),
   draw(p, t, ctx) {

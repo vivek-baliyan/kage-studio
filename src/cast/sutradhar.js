@@ -18,7 +18,7 @@ export function control(p, t, speaking) {
 }
 
 export default {
-  id: 'sutradhar', tier: 3, name: 'सूत्रधार',
+  id: 'sutradhar', tier: 3, layer: 'outside', name: 'सूत्रधार',
   base: (mark = 150) => ({ x: mark, y: STAND, sway: 0, tilt: 0, expr: 'calm', lid: 0, R: { at: [0, 0], kind: 'open' }, L: { at: [0, 0], kind: 'open' },
     prop: { kind: null, angle: 0 }, halo: 0, fire: 0, calmGlow: 0, shake: 0, visible: true, effects: [], lift: 0 }),
   draw(p, t, ctx) {

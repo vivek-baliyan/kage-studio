@@ -1,0 +1,18 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>kage frame</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}svg{display:block}</style></head>
+<body><div id="f"></div>
+<script type="module">
+// Capture page: loads a video's data and exposes window.render(t). ?test=1 draws a plain colour that changes with t.
+const q = new URLSearchParams(location.search), el = document.getElementById('f');
+if (q.get('test')) {
+  window.render = t => { el.innerHTML = `<svg width="1920" height="1080"><rect width="1920" height="1080" fill="hsl(${Math.round(t * 900)},60%,50%)"/></svg>`; };
+} else {
+  const { renderVideoFrame } = await import('/src/frame.js');
+  await import('/src/scene-evidence.js').catch(() => null);           // registers itself when present
+  const slug = q.get('slug'), j = p => fetch(`/videos/${slug}/${p}`).then(r => { if (!r.ok) throw new Error(`missing videos/${slug}/${p}`); return r.json(); });
+  const data = await j('scenes.json'); data.lines = await j('lines.json'); data.timings = await j('timings.json');
+  window.render = t => { el.innerHTML = renderVideoFrame(data, t); };
+}
+window.ready = true;
+</script></body></html>
