@@ -152,7 +152,7 @@ Drawing rules (from spec §7.2–7.3):
   - `overlay(t) -> string`: a dark rect with `opacity = flicker(t)`.
   - `lampDip(t, cuts) -> string`: a black rect whose opacity rises to 0.92 over 0.2 s before each cut and falls over 0.2 s after.
 - Leather rule for figure art, also used by Task 6: fills inside a figure group get `style="mix-blend-mode:multiply"` and `opacity: .88`; `.hole` shapes fill `#fff4d6`; outlines are opaque `#120a06`. These are applied by CSS in `THOLU_DEFS` (`<style>` scoped to `[data-figure] .fill`, `.hole` and `.ink`), so the art only needs the classes `fill`, `hole` and `ink`.
-- Render cost (spec §7.4): ship live SVG first. Task 7 measures it, and only if a Tholu frame captures more than 1.5× slower than a Kathputli frame are `screen()`'s weave and hotspot baked into `src/styles/tholu/assets/screen.jpg` (captured once with `cli still` on a screen-only scene) and referenced by `<image>`.
+- Render cost (spec §7.4): ship live SVG first. Task 8 measures it, and only if a Tholu frame captures more than 1.5× slower than a Kathputli frame are `screen()`'s weave and hotspot baked into `src/styles/tholu/assets/screen.jpg` (captured once with `cli still` on a screen-only scene) and referenced by `<image>`.
 
 - [ ] **Step 1: Write failing tests:**
   - `flicker stays in range`: 0 ≤ flicker ≤ 0.06 over t = 0…60 in 0.01 s steps.
