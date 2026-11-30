@@ -17,6 +17,7 @@ export function validateVideo(data, { stage = 'pre-voice', research = '', previo
         if (!CAST[m.id]) errs.push(`${sc.id}: unknown character '${m.id}' (known: ${Object.keys(CAST).join(', ')})`);
         else cast.set(m.id, CAST[m.id].tier);
       }
+      for (const m of sc.set ?? []) if (!CAST[m.id]) errs.push(`${sc.id}: unknown scenery '${m.id}' (known: ${Object.keys(CAST).join(', ')})`);
       for (const a of sc.actions ?? []) {
         if (!cast.has(a.who)) { errs.push(`${sc.id}: action by '${a.who}' who is not in this scene's cast`); continue; }
         const mv = MOVES[a.move];

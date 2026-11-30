@@ -31,17 +31,19 @@ test('validator names moves unavailable in a style', () => {
   const e1 = validateVideo({ scenes: [sc('drummer', 'drummer', 'press-in')] });
   assert.ok(e1.includes("s1: move 'press-in' is not available in the kathputli style"));
   CAST.test = mkc('test');
-  const e2 = validateVideo({ style: 'tholu', scenes: [sc('test', 'test', 'lower-in')] });
-  assert.ok(e2.includes("s1: move 'lower-in' is not available in the tholu style"));
-  delete CAST.test;
+  try {
+    const e2 = validateVideo({ style: 'tholu', scenes: [sc('test', 'test', 'lower-in')] });
+    assert.ok(e2.includes("s1: move 'lower-in' is not available in the tholu style"));
+    const e3 = validateVideo({ style: 'tholu', scenes: [{ ...sc('test', 'test', 'blink'), set: [{ id: 'typo', x: 1 }] }] });
+    assert.ok(e3.some(e => e.startsWith("s1: unknown scenery 'typo' (known: test")));
+  } finally { delete CAST.test; }
 });
 test('a tholu frame renders', () => {
   CAST.test = mkc('test'); CAST.jest = mkc('jest', 'front');
   const data = { style: 'tholu', lines: [{ i: 0, section: 'story', text: 'क' }], timings: [{ text: 'क', line: 0, start: 2.6, end: 3 }],
     scenes: [{ id: 's1', type: 'stage', lines: [0], cast: [{ id: 'test', mark: 700 }, { id: 'jest', mark: 1500 }], set: [{ id: 'test', x: 300 }],
       actions: [{ who: 'test', move: 'press-in', at: 'start', dur: 1 }], shots: [{ at: 'start', shot: 'wide' }] }] };
-  const out = renderVideoFrame(data, 4);
-  delete CAST.test; delete CAST.jest;
+  let out; try { out = renderVideoFrame(data, 4); } finally { delete CAST.test; delete CAST.jest; }
   assert.ok(out.includes('data-figure="test"') && out.includes('url(#thot)'));
   assert.ok(!out.includes('clip-path="url(#opening)"') && !out.includes('#bandhani'));
   assert.ok(out.indexOf('data-figure="jest"') > out.lastIndexOf('data-figure="test"'));
