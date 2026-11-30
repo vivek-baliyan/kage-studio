@@ -49,6 +49,11 @@ export const MOVES = {
   'aura-fire': { tiers: ALL, apply: (p, t, a) => ({ ...p, fire: a.args.off ? p.fire * (1 - u(t, a)) : u(t, a) }) },
   'calm-glow': { tiers: ALL, apply: (p, t, a) => { const k = u(t, a); return { ...p, calmGlow: k, fire: p.fire * (1 - k) }; } },
 
+  // ---- Tholu: pressed against the screen (depth 1 = far from the lamp) ----
+  'press-in': { tiers: ALL, pre: true, apply: (p, t, a) => ({ ...p, depth: 1 - u(t, a) }) },
+  'pull-away': { tiers: ALL, apply: (p, t, a) => ({ ...p, depth: u(t, a) }) },
+  flip: { tiers: MAJOR, apply: (p, t, a) => t >= a.t0 + a.dur ? { ...p, flipT: 0, facing: p.facing === 'left' ? 'right' : 'left' } : { ...p, flipT: u(t, a) } },
+
   // ---- major figures and side cast ----
   glide: { tiers: MAJOR, apply: (p, t, a) => ({ ...p, x: lerp(p.x, a.args.to ?? p.x, u(t, a)) }) },
   advance: { tiers: MAJOR, apply: (p, t, a) => ({ ...p, x: lerp(p.x, a.args.to ?? p.x, u(t, a)), y: p.y - 3 * Math.abs(Math.sin(Math.PI * (t - a.t0) * 2)) * (t < a.t0 + a.dur ? 1 : 0) }) },

@@ -5,6 +5,9 @@ import { renderStage } from '../scene-stage.js';
 import { DEFS, W, H } from '../kit/draw.js';
 import { OPENING_CLIP } from '../kit/stage-set.js';
 import { clothWipe } from '../effects.js';
+import { CAST as THOLU_CAST } from './tholu/cast.js';
+import { renderTholuStage } from './tholu/scene.js';
+import { THOLU_DEFS, overlay as tholuOverlay, lampDip } from './tholu/screen.js';
 
 export const STYLES = {
   kathputli: {
@@ -13,6 +16,10 @@ export const STYLES = {
     overlay: () => `<rect width="${W}" height="${H}" fill="url(#spot)"/>`,
     transition: clothWipe,
     unsupportedMoves: new Set(['press-in', 'pull-away', 'flip']),
+  },
+  tholu: {
+    name: 'tholu', CAST: THOLU_CAST, renderStage: renderTholuStage, defs: THOLU_DEFS, overlay: tholuOverlay, transition: lampDip,
+    unsupportedMoves: new Set(['lower-in', 'twirl', 'turn-back', 'sit']),
   },
 };
 
