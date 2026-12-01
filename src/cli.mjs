@@ -2,7 +2,7 @@
 // kage pipeline CLI. Stages 3–6 of the spec; stages 1–2 (research, script, scenes) are done by the make-video skill.
 //   lines <slug>            script.md -> lines.json
 //   validate <slug> [--post] structure/tiers/citations (+ anchors, caption holds, length with --post)
-//   voice <slug>            Kokoro narration -> voice.wav + timings.json
+//   voice <slug>            narration (Kokoro, or the scenes.json "voice" profile) -> voice.wav + timings.json
 //   render <slug>           frames -> video-silent.mp4
 //   mix <slug>              music cues + voice -> mix.wav (-14 LUFS)
 //   package <slug>          video.mp4, captions.srt, description.md, CREDITS, contact.jpg; fails if loudness is off
@@ -56,7 +56,14 @@ const cmds = {
   },
   voice(slug) {
     need(slug, 'lines.json');
-    const r = spawnSync('uv', ['run', '--python', '3.12', '--with', 'kokoro>=0.9', '--with', 'soundfile', 'python', join(ROOT, 'pipeline', 'voice.py'), slug], { stdio: 'inherit', cwd: ROOT });
+    // scenes.json "voice" names a profile in pipeline/voices.json; no profile = Kokoro defaults (Kathputli)
+    const sf = join(vdir(slug), 'scenes.json'), name = existsSync(sf) ? readJ(sf).voice : null;
+    const profiles = readJ(join(ROOT, 'pipeline', 'voices.json')), p = name ? profiles[name] : null;
+    if (name && !p) die(`unknown voice profile '${name}' (known: ${Object.keys(profiles).join(', ')})`);
+    const args = p?.engine === 'elevenlabs'
+      ? ['--with', 'numpy', '--with', 'soundfile', '--with', 'certifi', 'python', join(ROOT, 'pipeline', 'voice_elevenlabs.py'), slug, name]
+      : ['--with', 'kokoro>=0.9', '--with', 'soundfile', 'python', join(ROOT, 'pipeline', 'voice.py'), slug, ...(p ? [p.voice, String(p.speed)] : [])];
+    const r = spawnSync('uv', ['run', '--python', '3.12', ...args], { stdio: 'inherit', cwd: ROOT });
     if (r.error) die('uv not found — install uv: https://docs.astral.sh/uv/');
     if (r.status !== 0) process.exit(r.status);
   },

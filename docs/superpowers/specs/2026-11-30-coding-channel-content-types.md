@@ -118,7 +118,7 @@ Every content type is a mix of a small set of scene pages. Each page exposes `re
 
 ## 6. Voice and music
 
-- **Voice:** Kokoro, English voices (pick one by ear from the `am_*` and `bm_*` voices). Same phrase-level timing pipeline as the Hindi channel.
+- **Voice:** ElevenLabs, voice "Wyatt - Seasoned Mentor" (decided 2026-12-01, replaces Kokoro `am_*`/`bm_*`: stock voices read as a factory channel). Profile `thecodeshinobi` in `pipeline/voices.json`; set `"voice": "thecodeshinobi"` in a video's scenes.json. `pipeline/voice_elevenlabs.py` keeps the same phrase-by-phrase pipeline and gaps, and takes word timings from the API's character alignment. Key and voice ID come from the environment or the repo-root `.env`.
 - **Pronunciation lexicon:** tech terms such as kubectl, nginx, PostgreSQL, Wasm, SQL and GPT.
 - **Music:** ACE-Step cue library by mood:
   - noir jazz (A)
