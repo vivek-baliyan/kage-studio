@@ -277,7 +277,6 @@ def avatar():
     return '\n'.join(o)
 
 if __name__ == '__main__':
-    (HERE / 'banner.svg').write_text(banner())
-    (HERE / 'avatar.svg').write_text(avatar())
-    for f in ['banner.svg', 'avatar.svg']:
-        print(f, (HERE / f).stat().st_size // 1024, 'KB')
+    # the odhni banner is now a concept; the channel art comes from pothi.py
+    (HERE / 'concepts/odhni.svg').write_text(banner())
+    (HERE / 'concepts/odhni-avatar.svg').write_text(avatar())
