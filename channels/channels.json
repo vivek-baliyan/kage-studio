@@ -11,12 +11,12 @@
       "status": "live"
     },
     {
-      "id": "anant-katha",
-      "name": "Anant Katha",
+      "id": "katha-shankh",
+      "name": "Katha Shankh",
       "handle": null,
       "url": null,
       "language": "hi",
-      "niche": "Hindu scripture explainers with cited sources, drawn in folk-art styles from states across India (Kathputli first)",
+      "niche": "Stories of gods and the divine from across the world, checked against the original texts. Hindu scripture first in Indian state folk-art styles (Kathputli first), world art styles later",
       "engine": "kage (/make-video skill)",
       "status": "pre-launch"
     }
