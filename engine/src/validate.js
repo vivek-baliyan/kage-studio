@@ -1,7 +1,7 @@
 // Video validator: one human-readable line per problem ("warn:" lines don't fail the run).
 // pre-voice: structure, tiers (spec §6), citations, camera variety, opening novelty.
 // post-voice: also anchors, caption hold times, total length 8–12 min.
-import { CAST } from './cast/index.js';
+import { styleOf } from './styles/index.js';
 import { MOVES } from './moves.js';
 import { sceneSpans, resolveActions, resolveAnchor } from './timeline.js';
 import { captionGroups } from './captions.js';
@@ -61,6 +61,8 @@ export function validateShort(data, { stage = 'pre-voice' } = {}) {
 
 function validateLong(data, { stage = 'pre-voice', research = '', previousOpening = null } = {}) {
   const errs = [], kinds = new Set(), scenes = data.scenes ?? [];
+  let style; try { style = styleOf(data); } catch (e) { return [e.message]; }
+  const { CAST } = style;
   for (const sc of scenes) {
     if (sc.type === 'stage') {
       const cast = new Map();
@@ -68,10 +70,12 @@ function validateLong(data, { stage = 'pre-voice', research = '', previousOpenin
         if (!CAST[m.id]) errs.push(`${sc.id}: unknown character '${m.id}' (known: ${Object.keys(CAST).join(', ')})`);
         else cast.set(m.id, CAST[m.id].tier);
       }
+      for (const m of sc.set ?? []) if (!CAST[m.id]) errs.push(`${sc.id}: unknown scenery '${m.id}' (known: ${Object.keys(CAST).join(', ')})`);
       for (const a of sc.actions ?? []) {
         if (!cast.has(a.who)) { errs.push(`${sc.id}: action by '${a.who}' who is not in this scene's cast`); continue; }
         const mv = MOVES[a.move];
         if (!mv) { errs.push(`${sc.id}: unknown move '${a.move}'`); continue; }
+        if (style.unsupportedMoves.has(a.move)) { errs.push(`${sc.id}: move '${a.move}' is not available in the ${style.name} style`); continue; }
         if (!mv.tiers.includes(cast.get(a.who))) errs.push(`${sc.id}: ${a.who} (tier ${cast.get(a.who)}) cannot use move '${a.move}'`);
       }
       for (const s of sc.shots ?? []) kinds.add(s.shot);
