@@ -1,5 +1,5 @@
 // Ketigadu and Bangarakka. Run: node src/styles/tholu/figure-gen/jesters.mjs && node src/styles/tholu/build-figures.mjs
-// Studied (not traced) from the ACM Andhra clown 1930-60, ACM Rama, Horniman Rama and Sita: see docs/reference/tholu-bommalata.md.
+// Studied (not traced) from the ACM Andhra clown 1930-60, ACM Rama, Horniman Rama and Sita: see engine/docs/reference/tholu-bommalata.md.
 import { Part, T, figure, dark, light, circle, C } from './lib.mjs';
 
 const { Y, RED, CRIM, GRN, IND, BLK } = C;
