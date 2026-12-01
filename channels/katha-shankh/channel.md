@@ -35,7 +35,7 @@ Matching the style to the story (Madhubani for Sita, Pichwai for Krishna, Mata n
 ## Launch checklist (`engine/docs/reference/new-channel-manual-steps.md`, step 7)
 - [x] Name: Katha Shankh (chosen 1 Dec 2026). Each episode opens on a conch note, the sound logo
 - [x] Handle: @KathaShankh (claimed 1 Dec 2026)
-- [x] Banner and avatar: `art/banner.png` (2560×1440) and `art/avatar.png` (800×800), made by `art/make_art.py` (1 Dec 2026). The banner is the bandhani drop curtain that opens every episode, in three layers: conch and name in front, two gold-dot elephants facing the name, and gada, bow, parashu and Sudarshan chakra as darker second-dye silhouettes behind (no Ashoka Chakra: national symbol, not from the stories). Upload by hand
+- [x] Banner and avatar: `art/banner.png` (2560×1440) and `art/avatar.png` (800×800), made by `art/make_art.py` (1 Dec 2026). The banner is the bandhani drop curtain that opens every episode, laid out like an odhni: a red body with the conch, the name and two gold-dot elephants facing it, and maroon borders (TV area) where gada, bow, parashu and a central Sudarshan chakra run as a mirrored frieze (no Ashoka Chakra: national symbol, not from the stories). Upload by hand
 - [ ] About page with links
 - [ ] First title and thumbnail
 - [ ] Pinned comment

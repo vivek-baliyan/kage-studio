@@ -139,7 +139,8 @@ def elephant(cx, cy, scale, flip, spacing, r, seed):
             if not any(inside(p, sh) for sh in shapes): continue
             if any(near(p, sm, spacing*.6) for sm in seams): continue
             if any(near(p, sh + [sh[0]], spacing*.7) for sh in shapes): continue
-            o.append(dot(*p, r*.8, rnd, GOLD, DEEP))
+            if rnd.random() < .55: continue
+            o.append(dot(*p, r*.6, rnd, GOLD, None))
     for sh in shapes:
         for q in resample(sh, spacing*1.05):
             o.append(dot(q[0]+rnd.uniform(-1, 1), q[1]+rnd.uniform(-1, 1), r*1.15, rnd, GOLD, DEEP))
@@ -190,37 +191,74 @@ def weapon_rows(W, H, seed):
 
 FONT_HI = "'Kohinoor Devanagari','Devanagari Sangam MN',sans-serif"
 
+def kinar_pattern(seed, tile=96, step=32):
+    """Border field: sparse single dots on the darker dye."""
+    rnd = random.Random(seed); o = [f'<pattern id="kinar" width="{tile}" height="{tile}" patternUnits="userSpaceOnUse">']
+    for gy in range(0, tile, step):
+        for gx in range(0, tile, step):
+            o.append(dot(gx + 8 + rnd.uniform(-2, 2) + (step/2 if (gy//step) % 2 else 0), gy + 8 + rnd.uniform(-2, 2), 2.1, rnd, CREAM, None))
+    o.append('</pattern>'); return ''.join(o)
+
+def dot_line(x0, x1, y, step, r, rnd, fill):
+    o = []; x = x0
+    while x <= x1:
+        o.append(dot(x + rnd.uniform(-1, 1), y + rnd.uniform(-1.2, 1.2), r, rnd, fill, None)); x += step
+    return ''.join(o)
+
+def frieze(W, y, seed, flip=False):
+    """Weapons in a steady row, upright, mirrored about a central chakra, a rosette between each."""
+    rnd = random.Random(seed); o = []
+    order = [GADA, BOW, PARASHU]
+    gap = 300; n = 4
+    xs = [W/2 + k*gap for k in range(-n, n + 1)]
+    for k, x in zip(range(-n, n + 1), xs):
+        if k == 0: kind, sc = CHAKRA, .78
+        else:
+            kind = order[(abs(k) - 1) % 3]; sc = .78 if kind is not BOW else .74
+        rot = 180 if flip else 0
+        path = silhouette(kind, x, y, sc, rot, fill='#a41c18')
+        o.append(path if k >= 0 or kind is CHAKRA else f'<g transform="translate({2*x:.0f},0) scale(-1,1)">{path}</g>')
+        if k < n:   # rosette between motifs
+            rx = x + gap/2
+            for dx, dy in [(-7, 0), (7, 0), (0, -7), (0, 7)]:
+                o.append(dot(rx + dx, y + dy, 3.4, rnd, CREAM, None))
+            o.append(f'<circle cx="{rx:.0f}" cy="{y}" r="2.2" fill="{GOLD}"/>')
+    return ''.join(o)
+
 def banner():
     W, H = 2560, 1440
-    # YouTube safe area (all devices): 1546 x 423 centred
+    # YouTube safe area (all devices): 1546 x 423 centred; desktop shows the full-width 423 band
     sx, sy, sw, sh = (W-1546)//2, (H-423)//2, 1546, 423
+    B0, B1 = 452, 988                      # red body; maroon kinar above and below (TV only)
     ccx, ccy = sx + 262, sy + sh//2 + 2
     tx = sx + 500
     cx0, cy0, cw, ch = sx - 20, sy + 8, sw + 40, sh - 16
     EL, ES = 258, 1.42
+    rr = random.Random(8)
     clear = (f'<mask id="clear"><rect width="{W}" height="{H}" fill="#fff"/>'
              f'<rect x="{cx0}" y="{cy0}" width="{cw}" height="{ch}" rx="{ch//2}" fill="#000"/>'
-             + elephant_reserve(EL, H//2 + 6, ES, False, 34) + elephant_reserve(W - EL, H//2 + 6, ES, True, 34) + '</mask>')
-    import random as _r; rr = _r.Random(8)
-    frame = [(cx0 + ch//2 + (cw - ch) * t, cy0) for t in [i/150 for i in range(151)]]
-    frame += [(cx0 + cw - ch//2 + ch//2*math.cos(a), cy0 + ch//2 - ch//2*math.cos(a+math.pi/2)*0 + ch//2*math.sin(a)) for a in [-math.pi/2 + math.pi*i/40 for i in range(41)]]
-    frame += [(cx0 + cw - ch//2 - (cw - ch) * t, cy0 + ch) for t in [i/150 for i in range(151)]]
-    frame += [(cx0 + ch//2 - ch//2*math.cos(a - math.pi/2 + math.pi/2), cy0 + ch//2 - ch//2*math.sin(a)) for a in [-math.pi/2 + math.pi*i/40 for i in range(41)]]
+             + elephant_reserve(EL, H//2 + 6, ES, False, 40) + elephant_reserve(W - EL, H//2 + 6, ES, True, 40) + '</mask>')
+    frame = [(cx0 + ch/2 + (cw - ch) * i/150, cy0) for i in range(151)]
+    frame += [(cx0 + cw - ch/2 + ch/2*math.cos(a), cy0 + ch/2 + ch/2*math.sin(a)) for a in [-math.pi/2 + math.pi*i/40 for i in range(41)]]
+    frame += [(cx0 + cw - ch/2 - (cw - ch) * i/150, cy0 + ch) for i in range(151)]
+    frame += [(cx0 + ch/2 - ch/2*math.cos(a), cy0 + ch/2 - ch/2*math.sin(a)) for a in [-math.pi/2 + math.pi*i/40 for i in range(41)]]
     border = ''.join(dot(x + rr.uniform(-1.5, 1.5), y + rr.uniform(-1.5, 1.5), 4.2, rr, GOLD, DEEP) for x, y in frame)
-    inner = ''.join(dot(x + (cw/2 + cx0 - x)*0.0, y + (18 if y < cy0 + ch/2 else -18) if abs(y-cy0) < 1 or abs(y-cy0-ch) < 1 else y, 2.4, rr, CREAM, None) for x, y in frame if (abs(y-cy0) < 1 or abs(y-cy0-ch) < 1))
+    KIN = '#5c100d'
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">',
-         '<defs>', DYE, BLEED, field_pattern(11), clear, '</defs>',
-         f'<rect width="{W}" height="{H}" fill="{RED}"/>',
+         '<defs>', DYE, BLEED, field_pattern(11), kinar_pattern(12), clear,
+         f'<clipPath id="body"><rect x="0" y="{B0}" width="{W}" height="{B1-B0}"/></clipPath></defs>',
+         f'<rect width="{W}" height="{H}" fill="{KIN}"/>',
+         f'<rect width="{W}" height="{H}" fill="url(#kinar)" opacity=".55"/>',
+         frieze(W, (46 + B0)//2 + 4, 17), frieze(W, (B1 + H - 46)//2 - 4, 18, flip=True),
+         f'<g clip-path="url(#body)"><rect width="{W}" height="{H}" fill="{RED}"/>',
          f'<rect width="{W}" height="{H}" fill="{RED}" filter="url(#dye)"/>',
-         weapon_rows(W, H, 17),
-         f'<rect width="{W}" height="{H}" fill="url(#field)" mask="url(#clear)" opacity=".9"/>',
-         creases(W, H, 9, 4),
-         border, inner,
+         f'<rect width="{W}" height="{H}" fill="url(#field)" mask="url(#clear)" opacity=".7"/></g>',
+         dot_line(10, W, B0 + 14, 14, 3.0, rr, GOLD), dot_line(10, W, B1 - 14, 14, 3.0, rr, GOLD),
+         border,
          elephant(EL, H//2 + 6, ES, False, 9, 3.4, 41), elephant(W - EL, H//2 + 6, ES, True, 9, 3.4, 42),
          conch(ccx, ccy, .58, -14, 8, 2.9, 21),
          f'<text x="{tx}" y="{sy+118}" font-family="Inter,Helvetica,sans-serif" font-weight="600" font-size="34" letter-spacing="14" fill="{GOLD}">KATHA SHANKH</text>',
          f'<text x="{tx-8}" y="{sy+300}" font-family="{FONT_HI}" font-weight="700" font-size="196" fill="{GOLD}" stroke="{DEEP}" stroke-width="3" paint-order="stroke">कथा शंख</text>',
-         f'<text x="{tx-8}" y="{sy+300}" font-family="{FONT_HI}" font-weight="700" font-size="196" fill="none" stroke="#fff2c0" stroke-width="1.6" stroke-dasharray="5 6" opacity=".55" transform="translate(0,-3)">कथा शंख</text>',
          f'<text x="{tx}" y="{sy+372}" font-family="{FONT_HI}" font-weight="600" font-size="46" fill="{CREAM}">हर कथा, मूल ग्रंथ से</text>',
          hem(W, 0, False, 5), hem(W, H, True, 6),
          f'<rect width="{W}" height="{H}" filter="url(#weave)" fill="#000"/>',
