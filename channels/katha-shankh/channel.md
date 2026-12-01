@@ -35,7 +35,7 @@ Matching the style to the story (Madhubani for Sita, Pichwai for Krishna, Mata n
 ## Launch checklist (`engine/docs/reference/new-channel-manual-steps.md`, step 7)
 - [x] Name: Katha Shankh (chosen 1 Dec 2026). Each episode opens on a conch note, the sound logo
 - [x] Handle: @KathaShankh (claimed 1 Dec 2026)
-- [ ] Banner and avatar
+- [x] Banner and avatar: `art/banner.png` (2560×1440) and `art/avatar.png` (800×800), made by `art/make_art.py` (1 Dec 2026). The banner is the bandhani drop curtain that opens every episode, with a conch tied in dots. Upload by hand
 - [ ] About page with links
 - [ ] First title and thumbnail
 - [ ] Pinned comment
