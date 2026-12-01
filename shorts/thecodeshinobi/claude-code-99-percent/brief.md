@@ -3,7 +3,7 @@
 - Channel: thecodeshinobi
 - Slug: claude-code-99-percent
 - Created: 2026-12-01
-- Status: v1 frozen in `videos/claude-code-99-percent/v1/`, v2 in `v2/` (owner verdict 2026-12-01: confusing). v3 script (`script-v3.md`) APPROVED by owner 2026-12-01; v3 picture plan (`v3-plan.md`) approved. Voice v3 done at default speed (46.3 s, 2.75 words/s). Silent v3 render built: one `console` scene, 0 cuts (`video-v3-voice.mp4` = picture + raw voice for review). Owner said v3 picture was boring; v5 comic-page look (src/short/comic.js) approved 2026-12-01. Music cue code-pulse-envision approved by owner 2026-12-01. Packaged: video.mp4 (49.0 s, -14.4 LUFS), captions.srt, description.md, CREDITS. Not uploaded (owner does that).
+- Status: v1 frozen in `drafts/v1/`, v2 in `drafts/v2/` (owner verdict 2026-12-01: confusing). v3 script (`drafts/script-v3.md`) APPROVED by owner 2026-12-01; v3 picture plan (`drafts/v3-plan.md`) approved. Voice v3 done at default speed (46.3 s, 2.75 words/s). Silent v3 render built: one `console` scene, 0 cuts (`out/video-v3-voice.mp4` = picture + raw voice for review). Owner said v3 picture was boring; v5 comic-page look (engine/src/short/comic.js) approved 2026-12-01. Music cue code-pulse-envision approved by owner 2026-12-01. Packaged: video.mp4 (49.0 s, -14.4 LUFS), captions.srt, description.md, CREDITS. Thumbnail (assets/thumb/thumb.html → out/thumbnail.jpg, 99% claim vs ~5% per session) approved by owner 2026-12-01. Not uploaded (owner does that).
 - Format: Short, Hype vs. Code (B) style
 - Target length: 35–45 s, vertical 1080×1920
 - Title pattern: 4, claim vs. reality
@@ -44,7 +44,7 @@ Second hook around 10 s: "Here's the one line that explains the gap."
 ## Optional run (our own footage, recommended)
 1. Same task, same repo, one background subagent running for 5 minutes.
 2. Run A with `CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES=1`, run B without it, both on the current Claude Code version. Record each with VHS and note `/cost` (or the token log) at the end.
-3. Save tapes, outputs, version and date under `videos/claude-code-99-percent/`.
+3. Save tapes, outputs, version and date under this folder (`assets/`).
 4. Show whatever we get. If our gap differs from 5%, say so and say why (one run, one task).
 
 ## Sources

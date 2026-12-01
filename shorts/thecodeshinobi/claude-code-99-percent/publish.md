@@ -2,7 +2,7 @@
 
 - Video ID:
 - Published:
-- File: `videos/claude-code-99-percent/video.mp4` (Short, 1080×1920, 49.0 s, −14.4 LUFS)
+- File: `out/video.mp4` (Short, 1080×1920, 49.0 s, −14.4 LUFS)
 
 ## Title options
 Pattern 4, claim vs. reality (the two long videos used patterns 1 and 2). Under 60 characters, so nothing is cut on the Shorts feed.
@@ -11,13 +11,14 @@ Pattern 4, claim vs. reality (the two long videos used patterns 1 and 2). Under 
 3. Claude Code's 99% Cut Is One Small Line
 
 ## Description
-Paste from `videos/claude-code-99-percent/description.md` (summary, five dated sources, the music credit). The Kevin MacLeod credit is required by the CC BY 4.0 licence.
+Paste from `out/description.md` (summary, five dated sources, the music credit). The Kevin MacLeod credit is required by the CC BY 4.0 licence.
 
 ## Tags
 claude code, claude code update, anthropic, claude, ai coding, background agents, subagents, token usage, usage limit, ai agents, the code shinobi
 
 ## Thumbnail
-Shorts use a frame from the video. Pick the frame at about 2.9 s: the headline clipping with `99%` in red and the THE CLAIM stamp. A copy is at `videos/claude-code-99-percent/thumbnail.jpg`.
+`out/thumbnail.jpg` (1080×1920), built from `assets/thumb/thumb.html`. Comic page: the red `99%` claim panel with THE CLAIM stamp, then the yellow `~5% less per session` panel (ClaudeDevs on X, 2026-11-04), then `$ claude update`. Readable at 300 px tall. Approved by the owner 2026-12-01.
+Upload it as the custom Short thumbnail if the upload screen offers that. If it only offers a frame, use the frame at about 2.9 s (the headline clipping).
 
 ## Pinned comment
 The 99% is real, but it's per status-line update. Per session, Anthropic says about 5% less (ClaudeDevs on X, 2026-11-04). Worth updating anyway: `claude update`. Sources are in the description.
