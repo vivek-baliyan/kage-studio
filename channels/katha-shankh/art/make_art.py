@@ -113,6 +113,81 @@ def hem(w, y, flip, seed):
     o.append(f'<polyline points="{" ".join(pts)}" fill="none" stroke="{GOLD}" stroke-width="4"/>')
     return ''.join(o)
 
+
+# ---- middle layer: elephants tied in gold dots (the haathi is a classic bandhani motif) ----
+_E = [(20,60),(34,30),(70,14),(115,10),(150,18),(165,14),(185,18),(200,32),(208,52),(212,80),(214,110),
+      (216,138),(222,152),(232,156),(236,148),(242,152),(238,164),(222,168),(206,158),(199,134),(195,108),(191,92),
+      (184,96),(178,100),(172,112),(174,170),(152,170),(150,130),(128,134),(100,136),(76,132),(72,170),(50,170),
+      (46,124),(30,112),(20,88)]
+_TAIL = [(22,68),(10,84),(8,114),(14,114),(16,88),(24,78)]
+_EAR = [(168,30),(148,50),(150,82),(170,96)]
+_JHOOL = [(66,18),(146,20),(144,84),(124,104),(104,110),(84,104),(66,84)]
+_TUSK = [(190,98),(204,110),(216,108)]
+ELEPHANT = dict(shapes=[[(x-120, y-90) for x, y in _E], [(x-120, y-90) for x, y in _TAIL]],
+                seams=[[(x-120, y-90) for x, y in _EAR], [(x-120, y-90) for x, y in _JHOOL + _JHOOL[:1]]],
+                tusk=[(x-120, y-90) for x, y in _TUSK], eye=(180-120, 46-90))
+
+def elephant(cx, cy, scale, flip, spacing, r, seed):
+    rnd = random.Random(seed); T = lambda p: (p[0]*scale, p[1]*scale)
+    shapes = [[T(q) for q in sh] for sh in ELEPHANT['shapes']]
+    seams = [[T(q) for q in sm] for sm in ELEPHANT['seams']]
+    o = [f'<g transform="translate({cx},{cy}) scale({-1 if flip else 1},1)">']
+    ys = int(spacing*.87)
+    for j, y in enumerate(range(int(-100*scale), int(100*scale), ys)):
+        for x in range(int(-130*scale), int(130*scale), spacing):
+            p = (x + (spacing/2 if j % 2 else 0) + rnd.uniform(-1.2, 1.2), y + rnd.uniform(-1.2, 1.2))
+            if not any(inside(p, sh) for sh in shapes): continue
+            if any(near(p, sm, spacing*.6) for sm in seams): continue
+            if any(near(p, sh + [sh[0]], spacing*.7) for sh in shapes): continue
+            o.append(dot(*p, r*.8, rnd, GOLD, DEEP))
+    for sh in shapes:
+        for q in resample(sh, spacing*1.05):
+            o.append(dot(q[0]+rnd.uniform(-1, 1), q[1]+rnd.uniform(-1, 1), r*1.15, rnd, GOLD, DEEP))
+    for sm in seams:
+        for q in resample(sm, spacing*.8, closed=False):
+            o.append(dot(q[0], q[1], r*.5, rnd, GOLD, None))
+    for q in resample([T(q) for q in ELEPHANT['tusk']], spacing*.7, closed=False):
+        o.append(dot(q[0], q[1], r*.9, rnd, CREAM, None))
+    ex, ey = T(ELEPHANT['eye']); o.append(f'<circle cx="{ex:.1f}" cy="{ey:.1f}" r="{r*1.1:.1f}" fill="{DEEP}"/>')
+    o.append('</g>'); return ''.join(o)
+
+def elephant_reserve(cx, cy, scale, flip, pad):
+    """Mask shape: keeps the field dots off the elephant, the way a tied motif sits in clear cloth."""
+    pts = ' '.join(f'{x*scale:.0f},{y*scale:.0f}' for x, y in ELEPHANT['shapes'][0])
+    return (f'<g transform="translate({cx},{cy}) scale({-1 if flip else 1},1)"><polygon points="{pts}" fill="#000" '
+            f'stroke="#000" stroke-width="{pad}" stroke-linejoin="round"/></g>')
+
+# ---- back layer: weapons from the stories as second-dye-bath silhouettes ----
+def _circle(cx, cy, r, n=48):
+    return [(cx + r*math.cos(2*math.pi*k/n), cy + r*math.sin(2*math.pi*k/n)) for k in range(n)]
+GADA = [_circle(0, -80, 64), _circle(0, -152, 16), [(-10,-24),(10,-24),(10,150),(-10,150)], _circle(0, 160, 18)]
+BOW = [quad((0,-165),(-190,0),(0,165), 40) + list(reversed(quad((10,-150),(-120,0),(10,150), 40))), [(-74,-22),(-52,-22),(-52,22),(-74,22)],
+       [(-2,-160),(3,-160),(3,160),(-2,160)]]
+PARASHU = [[(-9,-160),(9,-160),(9,165),(-9,165)],
+           [(9,-128),(52,-142),(100,-156)] + quad((100,-156),(142,-70),(100,14), 24)[1:] + [(52,-6),(9,-26)],
+           [(-9,-108),(-48,-86),(-9,-62)]]
+_teeth = [(130 if k % 2 == 0 else 100) for k in range(40)]
+CHAKRA = [[(t*math.cos(2*math.pi*k/40), t*math.sin(2*math.pi*k/40)) for k, t in enumerate(_teeth)],
+          list(reversed(_circle(0, 0, 66))), _circle(0, 0, 26)]   # evenodd: rim, hole, hub
+
+BLEED = ('<filter id="bleed" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" '
+         'baseFrequency=".035" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter>')
+
+def silhouette(shapes, cx, cy, scale, rot, fill='#7e1411'):
+    d = ' '.join('M' + ' L'.join(f'{x*scale:.1f},{y*scale:.1f}' for x, y in sh) + ' Z' for sh in shapes)
+    return f'<path d="{d}" transform="translate({cx},{cy}) rotate({rot})" fill="{fill}" fill-rule="evenodd" opacity=".9" filter="url(#bleed)"/>'
+
+def weapon_rows(W, H, seed):
+    rnd = random.Random(seed); kinds = [GADA, BOW, PARASHU, CHAKRA]; o = []
+    for row, (y, off) in enumerate([(282, 0), (1158, 180)]):
+        for i in range(8):
+            x = 130 + off + i*360
+            if x > W - 60: continue
+            k = kinds[(i + row*2) % 4]
+            sc = (.95 if k is CHAKRA else 1.12) * rnd.uniform(.94, 1.04)
+            o.append(silhouette(k, x, y, sc, rnd.uniform(-9, 9) + (0 if k is CHAKRA else (12 if i % 2 else -12))))
+    return ''.join(o)
+
 FONT_HI = "'Kohinoor Devanagari','Devanagari Sangam MN',sans-serif"
 
 def banner():
@@ -122,8 +197,10 @@ def banner():
     ccx, ccy = sx + 262, sy + sh//2 + 2
     tx = sx + 500
     cx0, cy0, cw, ch = sx - 20, sy + 8, sw + 40, sh - 16
+    EL, ES = 258, 1.42
     clear = (f'<mask id="clear"><rect width="{W}" height="{H}" fill="#fff"/>'
-             f'<rect x="{cx0}" y="{cy0}" width="{cw}" height="{ch}" rx="{ch//2}" fill="#000"/></mask>')
+             f'<rect x="{cx0}" y="{cy0}" width="{cw}" height="{ch}" rx="{ch//2}" fill="#000"/>'
+             + elephant_reserve(EL, H//2 + 6, ES, False, 34) + elephant_reserve(W - EL, H//2 + 6, ES, True, 34) + '</mask>')
     import random as _r; rr = _r.Random(8)
     frame = [(cx0 + ch//2 + (cw - ch) * t, cy0) for t in [i/150 for i in range(151)]]
     frame += [(cx0 + cw - ch//2 + ch//2*math.cos(a), cy0 + ch//2 - ch//2*math.cos(a+math.pi/2)*0 + ch//2*math.sin(a)) for a in [-math.pi/2 + math.pi*i/40 for i in range(41)]]
@@ -132,12 +209,14 @@ def banner():
     border = ''.join(dot(x + rr.uniform(-1.5, 1.5), y + rr.uniform(-1.5, 1.5), 4.2, rr, GOLD, DEEP) for x, y in frame)
     inner = ''.join(dot(x + (cw/2 + cx0 - x)*0.0, y + (18 if y < cy0 + ch/2 else -18) if abs(y-cy0) < 1 or abs(y-cy0-ch) < 1 else y, 2.4, rr, CREAM, None) for x, y in frame if (abs(y-cy0) < 1 or abs(y-cy0-ch) < 1))
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">',
-         '<defs>', DYE, field_pattern(11), clear, '</defs>',
+         '<defs>', DYE, BLEED, field_pattern(11), clear, '</defs>',
          f'<rect width="{W}" height="{H}" fill="{RED}"/>',
          f'<rect width="{W}" height="{H}" fill="{RED}" filter="url(#dye)"/>',
+         weapon_rows(W, H, 17),
          f'<rect width="{W}" height="{H}" fill="url(#field)" mask="url(#clear)" opacity=".9"/>',
          creases(W, H, 9, 4),
          border, inner,
+         elephant(EL, H//2 + 6, ES, False, 9, 3.4, 41), elephant(W - EL, H//2 + 6, ES, True, 9, 3.4, 42),
          conch(ccx, ccy, .58, -14, 8, 2.9, 21),
          f'<text x="{tx}" y="{sy+118}" font-family="Inter,Helvetica,sans-serif" font-weight="600" font-size="34" letter-spacing="14" fill="{GOLD}">KATHA SHANKH</text>',
          f'<text x="{tx-8}" y="{sy+300}" font-family="{FONT_HI}" font-weight="700" font-size="196" fill="{GOLD}" stroke="{DEEP}" stroke-width="3" paint-order="stroke">कथा शंख</text>',
