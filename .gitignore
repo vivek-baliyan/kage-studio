@@ -10,22 +10,30 @@ frames/
 node_modules/
 .chrome-profile/
 __pycache__/
-# big local tools (ACE-Step clone + model checkpoints)
-/tools/
-# per-video sources fetched at research time stay with the video, media is ignored above
 .superpowers/
 .DS_Store
-# per-video generated files (keep script.md, research.md, scenes.json, lines.json, timings.json, sources/)
-videos/*/frames/
-videos/*/frames-preview/
-videos/_test/
-videos/*/still/
+.cache/
+
+# big local tools (ACE-Step clone + model checkpoints)
+/engine/tools/
+# old spikes and conversation logs, kept locally only
+/engine/archive/
+
+# per-video generated files live in out/; the text outputs (captions, description, CREDITS) are kept
+/films/*/*/out/*
+/shorts/*/*/out/*
+!/films/*/*/out/captions.srt
+!/films/*/*/out/description.md
+!/films/*/*/out/CREDITS
+!/shorts/*/*/out/captions.srt
+!/shorts/*/*/out/description.md
+!/shorts/*/*/out/CREDITS
+
+# third-party reference videos and their analysis (never commit)
+/films/*/*/assets/refs/
+/shorts/*/*/assets/refs/
+
 # secrets (ElevenLabs key etc.)
 .env
 .env.*
 !.env.example
-# runtime caches
-.cache/
-
-# third-party reference videos and their analysis (never commit)
-videos/*/refs/

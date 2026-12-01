@@ -1,26 +1,25 @@
 # Kage
 
-One repo for the owner's YouTube system: the video engine (rendering, voice, music, packaging) and the studio (channels, ideas, episodes, publishing metadata, stats).
+One repo for the owner's YouTube system: the video engine (rendering, voice, music, packaging) and the studio (channels, ideas, films and shorts, publishing metadata, stats).
 
 ## Layout
-- `src/`, `pipeline/`, `tests/`: the engine. `node src/cli.mjs <cmd> <slug>` runs voice, render, mix and package.
-- `videos/<slug>/`: per-video engine files (script, scenes, timings, renders).
-- `docs/`: specs, plans and reference notes.
-- `.claude/skills/make-video/`: the `/make-video` skill (Hindi scripture episodes, every state style).
-- `studio/channels.json`: the channel registry (id, handle, URL, language, engine, status). Add a channel here first.
-- `studio/channels/<id>/channel.md`: identity, promise, formats, hard rules, fingerprint (voice, opinion, look, title patterns)
-- `studio/channels/<id>/ideas.md`: backlog
-- `studio/channels/<id>/episodes/<date>-<slug>/`: `brief.md`, `script.md`, `publish.md`
-- `studio/channels/_template/`: copy this to start a new channel
-- `studio/templates/episode/`: what `studio/tools/new-episode.sh` copies
-- `studio/stats/<id>/<date>.tsv`: snapshots written by `studio/tools/stats.py`
-- `pipeline/voices.json`: voice profile per channel. A video picks one with `"voice"` in its `scenes.json`.
+Four top-level folders, plus the channel registry:
+- `channels/`: `channels.json` (the registry: id, handle, URL, language, engine, status; add a channel here first), then per channel `<id>/channel.md` (identity, promise, formats, hard rules, fingerprint), `<id>/ideas.md` (backlog) and `<id>/stats/<date>.tsv`. Copy `channels/_template/` to start a channel.
+- `films/<channel>/<slug>/` and `shorts/<channel>/<slug>/`: one folder per video holding everything for it:
+  - top level: `brief.md`, `script.md`, `publish.md`, `research.md`, `scenes.json`, `lines.json`, `timings.json`
+  - `assets/`: inputs for this video only (sources, evidence, refs, thumbnail work)
+  - `drafts/`: old scripts, plans and versions
+  - `out/`: generated media (voice, mix, frames, `video.mp4`, captions, description, CREDITS). Mostly not committed.
+- `assets/`: global assets shared by every video: `music/` (cues.json, moods.json, takes), `fonts/`, `voices/` (voices.json profiles, lexicons). A video picks a voice with `"voice"` in its `scenes.json`. Assets used by one video belong in that video's `assets/`; move them here once they are reused.
+- `engine/`: `src/` (render engine and CLI), `pipeline/` (Python voice and music), `tests/`, `fixtures/` (test videos `_spike`, `_cast`, `_evidence`), `templates/` (what `new.sh` copies), `docs/` (specs, plans, reference), `bin/` (scripts), and the untracked `archive/` (old spikes and conversation logs).
+- `.claude/skills/make-video/`: the `/make-video` skill (Hindi scripture videos, every state style).
 - `.env` (not committed): `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID_<CHANNEL>`. `.env.example` lists the names.
 
 ## Commands
-- `npm test`: engine tests. `cd pipeline && python3 -m unittest test_voice`: voice tests.
-- `studio/tools/stats.py [id ...]`: pull public stats with yt-dlp (installed at /opt/homebrew/bin/yt-dlp)
-- `studio/tools/new-episode.sh <id> <slug> "<title>"`: start an episode
+- `node engine/src/cli.mjs <cmd> <slug>`: lines, validate, voice, evidence, render, mix, package, all, still. The slug is found in `films/` or `shorts/`.
+- `npm test`: engine tests. `cd engine/pipeline && python3 -m unittest test_voice`: voice tests.
+- `engine/bin/new.sh <channel> <film|short> <slug> "<title>"`: start a video
+- `engine/bin/stats.py [id ...]`: pull public stats with yt-dlp (installed at /opt/homebrew/bin/yt-dlp)
 
 ## Rules
 - Owner approves every script before voice or render. Mark it `AWAITING APPROVAL` in `brief.md` and stop.

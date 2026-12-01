@@ -5,13 +5,13 @@ description: Make a Kathputli-style Hindi scripture-explainer video for the chan
 
 # Make a video
 
-Read first: `docs/superpowers/specs/2026-11-30-kathputli-video-pipeline-design.md`. Its §6 motion tiers and §11 answers are hard rules. Run every command from the repo root.
+Read first: `engine/docs/specs/2026-11-30-kathputli-video-pipeline-design.md`. Its §6 motion tiers and §11 answers are hard rules. Run every command from the repo root.
 
-Pick a short ASCII slug for the topic (for example `parshuram-ravan`). Everything goes in `videos/<slug>/`.
+Pick a short ASCII slug for the topic (for example `parshuram-ravan`). Start it with `engine/bin/new.sh hindi-scripture film <slug> "<title>"`. Everything goes in `films/hindi-scripture/<slug>/` (written `<video>/` below).
 
-## 1. Research → `videos/<slug>/research.md`
+## 1. Research → `<video>/research.md`
 
-- **Fetch the real texts** with WebFetch: Sanskrit originals and public-domain translations (Griffith's Valmiki Ramayana, Ganguli's Mahabharata). Save every excerpt you quote under `videos/<slug>/sources/<name>.txt`, with its URL as the first line. Modern copyrighted translations may be read to cross-check, but never copied into the video.
+- **Fetch the real texts** with WebFetch: Sanskrit originals and public-domain translations (Griffith's Valmiki Ramayana, Ganguli's Mahabharata). Save every excerpt you quote under `<video>/assets/sources/<name>.txt`, with its URL as the first line. Modern copyrighted translations may be read to cross-check, but never copied into the video.
 - **Never put a verse on screen unless it's in a saved source file.** If you can't find and save it, drop the claim. Never quote from memory.
 - **Citation format, exactly:** `[[वाल्मीकि रामायण (गीता प्रेस) K.S.Sh]]`.
   - Gita Press (Southern recension) numbering.
@@ -22,7 +22,7 @@ Pick a short ASCII slug for the topic (for example `parshuram-ravan`). Everythin
   - `## Claims`: one bullet per claim, each tagged **textual** (the verse says it) or **interpretive/popular** (commentary or later retellings), each with its citation.
   - `## Sources`: one bullet per citation used, with its URL.
 
-## 2. Script → `videos/<slug>/script.md`
+## 2. Script → `<video>/script.md`
 
 - **Length:** 8–12 minutes of narration, about 850–1,250 Hindi words (Kokoro with the phrase pauses runs about 100 words a minute at speed 0.92).
 - **Format:** first line `# <Hindi title>`. Sections are `## [question]`, `## [story]`, `## [evidence]`, `## [verdict]`, then a closing `## [story]`. Each narration line starts with `> `.
@@ -30,11 +30,11 @@ Pick a short ASCII slug for the topic (for example `parshuram-ravan`). Everythin
 - **`[evidence]` is plain prose,** one evidence scene per cited verse.
 - **Captions:** keep each line under about 12 words, so it fits the caption ribbon.
 
-## 3. Scenes → `videos/<slug>/scenes.json`
+## 3. Scenes → `<video>/scenes.json`
 
-Use the format in `docs/superpowers/plans/2026-11-30-kathputli-video-pipeline.md` ("Data formats"), and `videos/_spike/scenes.json` as a worked example.
+Use the format in `engine/docs/plans/2026-11-30-kathputli-video-pipeline.md` ("Data formats"), and `engine/fixtures/_spike/scenes.json` as a worked example.
 
-**Moves:** see `src/moves.js` for the move names and tiers, and `src/cast/index.js` for who exists.
+**Moves:** see `engine/src/moves.js` for the move names and tiers, and `engine/src/cast/index.js` for who exists.
 
 **Tier rules:**
 - **Tier 1** (revered: Parshuram, Ram, Vishnu, Shiva, Valmiki, Narada, Sita, Lakshman, Hanuman, Bharat): only `lower-in`, `glide-slow`, `mudra`, `expression`, `tilt`, `nod`, `blink`, `close-eyes`, `open-eyes`, `raise-prop`, `set-down-prop`, `draw-bow`, `release-arrow`, `effect`, `halo-lit`, `aura-fire`, `calm-glow`. Each tier-1 entrance is `lower-in` (or the curtain rise in scene 1).
@@ -49,17 +49,17 @@ Use the format in `docs/superpowers/plans/2026-11-30-kathputli-video-pipeline.md
 
 **Music:** each scene names a `music` mood: `story-calm`, `story-tension`, `wrath`, `evidence`, `reveal` or `outro`.
 
-**New characters:** if the script needs someone not in `src/cast/`, add a module (copy the nearest one, and set `tier` by the rules above). Then render one approval frame:
+**New characters:** if the script needs someone not in `engine/src/cast/`, add a module (copy the nearest one, and set `tier` by the rules above). Then render one approval frame:
 
-`node src/cli.mjs still <slug> <sceneId>`
+`node engine/src/cli.mjs still <slug> <sceneId>`
 
-Show `videos/<slug>/still.jpg` and **wait for the owner's yes** before using the character.
+Show `<video>/out/still.jpg` and **wait for the owner's yes** before using the character.
 
 ## 4. Check, then STOP for approval
 
 ```bash
-node src/cli.mjs lines <slug>
-node src/cli.mjs validate <slug>
+node engine/src/cli.mjs lines <slug>
+node engine/src/cli.mjs validate <slug>
 ```
 
 Fix until `validate` prints `ok`. Then **stop**: show the owner `script.md` and the Claims list from `research.md`, and ask them to approve or edit.
@@ -69,11 +69,11 @@ Fix until `validate` prints `ok`. Then **stop**: show the owner `script.md` and 
 ## 5. After approval: produce
 
 ```bash
-node src/cli.mjs all <slug>
+node engine/src/cli.mjs all <slug>
 ```
 
 This runs voice → `validate --post` → render → mix → package.
-- **Caption errors:** if `validate --post` reports a caption shown too briefly, shorten or merge those lines (that's a script change, so ask the owner), or adjust pauses in `pipeline/voice.py`.
-- **Missing music:** if mix says no approved cue exists for a mood, generate takes with `uv run --project tools/ACE-Step-1.5 python pipeline/music.py --mood <mood> --takes 3`, ask the owner to listen, then run `node src/cli.mjs approve-cue <id>`.
+- **Caption errors:** if `validate --post` reports a caption shown too briefly, shorten or merge those lines (that's a script change, so ask the owner), or adjust pauses in `engine/pipeline/voice.py`.
+- **Missing music:** if mix says no approved cue exists for a mood, generate takes with `uv run --project engine/tools/ACE-Step-1.5 python engine/pipeline/music.py --mood <mood> --takes 3`, ask the owner to listen, then run `node engine/src/cli.mjs approve-cue <id>`.
 
-Finally, show `videos/<slug>/contact.jpg` and give the path to `video.mp4`, along with `description.md` and `captions.srt`.
+Finally, show `<video>/out/contact.jpg` and give the path to `out/video.mp4`, along with `out/description.md` and `out/captions.srt`.
