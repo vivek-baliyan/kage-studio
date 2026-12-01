@@ -29,6 +29,7 @@ Pick a short ASCII slug for the topic (for example `parshuram-ravan`). Start it 
 - **`[story]` lines are short rhymed couplets.** Each pair of lines rhymes on its last word, and the rhyme words are shown in gold. Don't put a fact in a couplet that isn't in `research.md`.
 - **`[evidence]` is plain prose,** one evidence scene per cited verse.
 - **Captions:** keep each line under about 12 words, so it fits the caption ribbon.
+- **Hold attention with the story loop** (`/story-loop`, guide in `engine/docs/reference/story-loop/`): stakes and one big question in the opening `[question]`, at least one true head fake, and a new question opened each time one closes. Check the draft against `Checklist.md` before asking for approval.
 
 ## 3. Scenes → `<video>/scenes.json`
 

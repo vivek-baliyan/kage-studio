@@ -13,6 +13,7 @@ Four top-level folders, plus the channel registry:
 - `assets/`: global assets shared by every video: `music/` (cues.json, moods.json, takes), `fonts/`, `voices/` (voices.json profiles, lexicons). A video picks a voice with `"voice"` in its `scenes.json`. Assets used by one video belong in that video's `assets/`; move them here once they are reused.
 - `engine/`: `src/` (render engine and CLI), `pipeline/` (Python voice and music), `tests/`, `fixtures/` (test videos `_spike`, `_cast`, `_evidence`), `templates/` (what `new.sh` copies), `docs/` (specs, plans, reference), `bin/` (scripts), and the untracked `archive/` (old spikes and conversation logs).
 - `.claude/skills/make-video/`: the `/make-video` skill (Hindi scripture videos, every state style).
+- `.claude/skills/story-loop/`: the `/story-loop` skill, used on every script (stakes, big question, head fake, re-hooks). Guide and checklist in `engine/docs/reference/story-loop/`.
 - `.env` (not committed): `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID_<CHANNEL>`. `.env.example` lists the names.
 
 ## Commands
