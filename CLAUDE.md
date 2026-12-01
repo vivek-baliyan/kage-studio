@@ -1,4 +1,4 @@
-# Kage
+# Kage Studio
 
 One repo for the owner's YouTube system: the video engine (rendering, voice, music, packaging) and the studio (channels, ideas, films and shorts, publishing metadata, stats).
 
