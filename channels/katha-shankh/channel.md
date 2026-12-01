@@ -35,7 +35,6 @@ Matching the style to the story (Madhubani for Sita, Pichwai for Krishna, Mata n
 ## Launch checklist (`engine/docs/reference/new-channel-manual-steps.md`, step 7)
 - [x] Name: Katha Shankh (chosen 1 Dec 2026). Each episode opens on a conch note, the sound logo
 - [x] Handle: @KathaShankh (claimed 1 Dec 2026)
-- [ ] Also claim @KathaSankh for the common misspelling
 - [ ] Banner and avatar
 - [ ] About page with links
 - [ ] First title and thumbnail
