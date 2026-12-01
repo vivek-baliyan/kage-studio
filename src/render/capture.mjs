@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, readdirSync, rmSync, readFileSync, writeFileSync
 import { join, extname, resolve } from 'node:path';
 
 export const DEFAULT_CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg' };
+const MIME = { '.css': 'text/css', '.woff2': 'font/woff2', '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg' };
 
 function serve(root) {
   const server = createServer((req, res) => {
@@ -17,10 +17,10 @@ function serve(root) {
   return new Promise(r => server.listen(0, '127.0.0.1', () => r(server)));
 }
 
-async function openChrome(chrome, profileDir) {
+async function openChrome(chrome, profileDir, width, height) {
   const port = 9300 + Math.floor(Math.random() * 500);
   const proc = spawn(chrome, ['--headless=new', '--disable-gpu', '--hide-scrollbars', `--remote-debugging-port=${port}`,
-    `--user-data-dir=${profileDir}`, '--window-size=1920,1080', 'about:blank'], { stdio: 'ignore' });
+    `--user-data-dir=${profileDir}`, `--window-size=${width},${height}`, 'about:blank'], { stdio: 'ignore' });
   let target;
   for (let i = 0; i < 75 && !target; i++) {
     await new Promise(r => setTimeout(r, 200));
@@ -39,15 +39,16 @@ async function openChrome(chrome, profileDir) {
   return { cdp, evaluate, close: () => { ws.close(); proc.kill(); } };
 }
 
-// Renders frames for [from, to) at fps into outDir as 0000.jpg ... (outDir is emptied first). Returns the count.
-export async function captureFrames({ root = process.cwd(), slug, fps = 24, from = 0, to, outDir, chrome = DEFAULT_CHROME, test = false, quality = 92, onProgress, stats }) {
+// Renders frames for [from, to) at fps (width x height; 1080x1920 for Shorts) into outDir as 0000.jpg ... (outDir is emptied first). Returns the count.
+// timings: another timings file in the video folder, e.g. a placeholder for a silent preview.
+export async function captureFrames({ root = process.cwd(), slug, width = 1920, height = 1080, timings, fps = 24, from = 0, to, outDir, chrome = DEFAULT_CHROME, test = false, quality = 92, onProgress, stats }) {
   if (!existsSync(chrome)) throw new Error(`Chrome not found at ${chrome} — install Google Chrome or pass --chrome <path>`);
   rmSync(outDir, { recursive: true, force: true }); mkdirSync(outDir, { recursive: true });
   const server = await serve(root), port = server.address().port;
-  const browser = await openChrome(chrome, join(resolve(root), '.chrome-profile'));
+  const browser = await openChrome(chrome, join(resolve(root), '.chrome-profile'), width, height);
   try {
-    await browser.cdp('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
-    await browser.cdp('Page.navigate', { url: `http://127.0.0.1:${port}/src/render/page.html?slug=${encodeURIComponent(slug)}${test ? '&test=1' : ''}` });
+    await browser.cdp('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+    await browser.cdp('Page.navigate', { url: `http://127.0.0.1:${port}/src/render/page.html?slug=${encodeURIComponent(slug)}${test ? '&test=1' : ''}${timings ? `&timings=${encodeURIComponent(timings)}` : ''}` });
     for (let i = 0; i < 100; i++) { if (await browser.evaluate('window.ready === true').catch(() => false)) break; await new Promise(r => setTimeout(r, 100)); }
     if (!(await browser.evaluate('window.ready === true'))) throw new Error(`page for '${slug}' never became ready (check videos/${slug}/scenes.json, lines.json, timings.json)`);
     const n = Math.round((to - from) * fps);

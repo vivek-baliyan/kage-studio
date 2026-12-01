@@ -5,6 +5,7 @@ One line per idea: `- [format] working title (why now / source)`. Move an idea i
 ## Next up
 - [Short] Cut 2–3 Shorts from "Loop Engineering Explained" to send viewers to the long video
 - [D · Agent Lab] Three agents, one bug: who fixes it and how
+- [Short · Agent Lab] "Make the tests pass" vs. "don't touch the tests": two real runs (parked 2026-12-01; draft in episodes/2026-12-01-make-the-tests-pass/)
 
 ## Backlog (seeded from the kage spec examples)
 - [A · Incident File] One config push that took down a global service

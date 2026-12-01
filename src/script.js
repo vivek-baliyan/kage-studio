@@ -7,7 +7,11 @@ export function parseScript(md) {
     if (h) { section = h[1]; continue; }
     if (line.startsWith('> ')) {
       if (!section) throw new Error(`script.md: narration line before any "## [section]": ${line}`);
-      out.push({ i: out.length, section, text: line.slice(2).trim() });
+      // *word* marks a caption emphasis: the asterisks are dropped from the spoken text, word indices go in emph
+      const words = splitWords(line.slice(2)), emph = [];
+      words.forEach((w, j) => { if (/^\*.+\*\W*$/.test(w)) emph.push(j); });
+      const text = words.map(w => w.replace(/^\*(.+)\*(\W*)$/, '$1$2')).join(' ');
+      out.push({ i: out.length, section, text, ...(emph.length ? { emph } : {}) });
     }
   }
   return out;

@@ -17,6 +17,7 @@ __pycache__/
 .DS_Store
 # per-video generated files (keep script.md, research.md, scenes.json, lines.json, timings.json, sources/)
 videos/*/frames/
+videos/*/frames-preview/
 videos/_test/
 videos/*/still/
 # secrets (ElevenLabs key etc.)
@@ -25,3 +26,6 @@ videos/*/still/
 !.env.example
 # runtime caches
 .cache/
+
+# third-party reference videos and their analysis (never commit)
+videos/*/refs/

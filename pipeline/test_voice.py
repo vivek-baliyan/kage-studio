@@ -12,4 +12,13 @@ class T(unittest.TestCase):
         self.assertEqual(phrases("सुनो सुनो, कथा पुरानी, आज सुनाएँ"), ["सुनो सुनो,", "कथा पुरानी,", "आज सुनाएँ"])
     def test_phrases_keep_a_line_without_commas_whole(self):
         self.assertEqual(phrases("न हुआ रावण-संहार?"), ["न हुआ रावण-संहार?"])
+class Pace(unittest.TestCase):
+    def test_cuts_only_long_gaps_and_shifts_later_words(self):
+        from pace import cut_plan, shift
+        words = [{"start": 1.0, "end": 1.5}, {"start": 1.6, "end": 2.0}, {"start": 3.0, "end": 3.5}]
+        cuts = cut_plan(words, 0.5, 0.2)
+        self.assertEqual(len(cuts), 1)  # only the 1.0 s gap
+        self.assertAlmostEqual(cuts[0][1] - cuts[0][0], 0.8)
+        self.assertAlmostEqual(shift(3.0 - 0.5, cuts), 2.5 - 0.8)  # after the cut: moved back by 0.8
+        self.assertAlmostEqual(shift(1.0 - 0.5, cuts), 0.5)        # before the cut: unchanged
 if __name__ == "__main__": unittest.main()

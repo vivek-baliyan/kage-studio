@@ -1,5 +1,6 @@
 // Music cue selection and the final mix (voice over ducked music, limited and normalised to -14 LUFS).
 import { spawnSync } from 'node:child_process';
+import { renameSync } from 'node:fs';
 
 // Consecutive scenes with the same mood share one cue. Picks approved cues only, prefers ones the previous video
 // did not use, prefers cues not yet used in this video, and never repeats the previous segment's cue. Returns [{id, file, start, end}].
@@ -53,5 +54,14 @@ export function runMix(opts) {
   const r = spawnSync('ffmpeg', buildMixArgs(opts), { encoding: 'utf8' });
   if (r.error) throw new Error('ffmpeg not found — brew install ffmpeg');
   if (r.status !== 0) throw new Error(`mix failed: ${r.stderr}`);
+  // One-pass loudnorm undershoots on short clips (a 49 s Short came out at -15.2). Trim the gain until it is within 0.5 LU.
+  for (let i = 0; i < 3; i++) {
+    const gain = -14 - measureLoudness(opts.out);
+    if (Math.abs(gain) <= 0.5) break;
+    const tmp = opts.out.replace(/(\.\w+)$/, '.gain$1');
+    const g = spawnSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', opts.out, '-af', `volume=${gain.toFixed(2)}dB,alimiter=limit=0.84:level=false`, tmp], { encoding: 'utf8' });
+    if (g.status !== 0) throw new Error(`mix gain trim failed: ${g.stderr}`);
+    renameSync(tmp, opts.out);
+  }
   return opts.out;
 }

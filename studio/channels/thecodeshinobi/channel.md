@@ -42,7 +42,18 @@ A faceless channel needs something other than a face that makes it recognizable.
 
 ### 3. Look
 - Decided in kage (coding-channel spec): comic story layer (Noir, Ligne claire, Manga ink), with a fixed look for each format. The rule is to change at least two of opening scene type, comic look and music mood from one video to the next.
-- Still open: test frames approved for each look; one fixed palette, one title font and one caption style across all looks, so a frame is recognizable with the sound off.
+- **Palette: locked by owner 2026-12-01.** Taken from the approved round-2 comic spikes (`spike/code-comic.html`). Every look and format uses these five colours, each for one job only:
+
+  | Colour | Hex | Job |
+  |---|---|---|
+  | Ink | `#050506` | Outlines, hatching, night. Every look is drawn in it. |
+  | Paper | `#fbf8f1` | Page and panel gutters, case files, caption boxes, evidence documents |
+  | Screen green | `#7cff6b` | Light from a screen only, inside an ink drawing. Never a whole green-on-black terminal world (the CRT look was rejected in round 1). |
+  | Red | `#e63946` | The claim: the hype number, "THE CLAIM" stamp, the circled line |
+  | Yellow | `#f6d55c` | What the evidence shows: narration boxes, the repo's real result, the one focus on screen |
+
+  Out: blueprint cyan, riso pink/blue, CRT phosphor green-on-black (all rejected in round 1), and green as a "pass" colour.
+- Still open: test frames approved for each look; one title font and one caption style across all looks, so a frame is recognizable with the sound off.
 - *Proposal:* add a single recurring channel mark (for example a shinobi glyph in one corner and a fixed end card) that appears in every format.
 - B-roll: no stock footage, and no logos or likenesses (hard rules). Real terminal and repo footage counts as evidence, not decoration.
 
@@ -64,6 +75,16 @@ Rotate these. No two videos in a row use the same pattern. *Proposal:*
 6. How it really works: "How an Agent Loop Actually Works"
 
 Every title makes a promise the video keeps. Tags still go on every upload (hard rule), but sources say they matter little, so don't spend time on them.
+
+### 7. Shorts hook
+**Decided (2026-12-01).** Every Short opens with the same hook: two real results, side by side.
+
+> "Ask [AI] to [task], you get this. [real bad result] Change one thing, you get this."
+
+- Both results must be real runs from our own footage (hard rule). The gap between them carries the channel's verdict.
+- Say the payoff in the first sentence, about 3 seconds. Add a second hook around 10 s ("here's the one line that did it").
+- Any number in the hook needs a source and a date before it goes on screen.
+- Why this one: of the watchlist Shorts/Reels we studied, it beat its channel's average by the most (54×, a winkguys Claude 3D reel, 2026-11-05). We also pulled the spoken openings of 8 top watchlist videos (Sandcastles labels for the last 30 days, transcribed locally, 2026-12-01). It works faceless and fits every format. These are short-form results, so they don't prove anything for long-form intros.
 
 ### Before publishing
 1. Swap test: if this channel's name were swapped with another AI-coding channel, would anyone notice?

@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+html,body{width:1600px;height:1000px}body{background:#121212;color:#f3efe6;font-family:Inter;padding:56px 64px}
+h1{font:400 64px Anton;letter-spacing:.02em;margin-bottom:8px}h1 span{color:#ffd43b}
+p.sub{font:500 24px Inter;color:#9aa3ad;margin-bottom:40px}
+.row{display:flex;gap:20px}.sw{flex:1;border:4px solid #f3efe6;border-radius:6px;overflow:hidden;background:#1b1b1b}
+.chip{height:200px;position:relative}.chip b{position:absolute;left:16px;bottom:12px;font:700 22px Mono}
+.meta{padding:18px 16px 22px}.meta h3{font:900 28px Inter;margin-bottom:8px}.meta p{font:500 20px/1.35 Inter;color:#c9cfd6}
+.rule{margin-top:36px;font:700 26px/1.45 Inter}.rule i{font-style:normal;color:#ffd43b}.rule u{text-decoration:none;color:#e23a2e}
+.no{margin-top:18px;font:500 21px/1.4 Mono;color:#9aa3ad}
+</style></head><body>
+<h1>THE CODE SHINOBI · <span>ONE PALETTE</span></h1>
+<p class="sub">Five colours, each with one job. Hex values are the ones already in src/short/short.css.</p>
+<div class="row">
+<div class="sw"><div class="chip" style="background:#121212"><b style="color:#f3efe6">#121212</b></div><div class="meta"><h3>Ink</h3><p>Ground and outlines. Every frame sits on it.</p></div></div>
+<div class="sw"><div class="chip" style="background:#0d1014;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 2px,transparent 2px 6px)"><b style="color:#d7dde4">#0d1014</b></div><div class="meta"><h3>Screen</h3><p>Terminal and code only. Text on it: #d7dde4.</p></div></div>
+<div class="sw"><div class="chip" style="background:#f3efe6"><b style="color:#121212">#f3efe6</b></div><div class="meta"><h3>Paper</h3><p>Evidence: headlines, changelogs, docs, source cards. Also caption text.</p></div></div>
+<div class="sw"><div class="chip" style="background:#e23a2e"><b style="color:#121212">#e23a2e</b></div><div class="meta"><h3>Red</h3><p>The claim and the cost: hype numbers, the sweep, the drain, big words.</p></div></div>
+<div class="sw"><div class="chip" style="background:#ffd43b"><b style="color:#121212">#ffd43b</b></div><div class="meta"><h3>Yellow</h3><p>The focus. Where to look right now. One yellow thing per frame.</p></div></div>
+</div>
+<div class="rule">Rule: <i>yellow = what the narration is pointing at</i>, so it appears once per frame and moves with the focus. <u>Red = the hype or the cost</u>. Everything else is ink, screen or paper.</div>
+<div class="no">Out: the blue glow on B's text, the yellow ground of C, any green "pass" colour (a verdict is a word, not a colour).</div>
+</body></html>

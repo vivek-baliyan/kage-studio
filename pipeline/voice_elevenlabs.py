@@ -16,6 +16,7 @@ from voice import GAP_COMMA, GAP_LINE, GAP_SECTION, SR, apply_lexicon, phrases, 
 
 ROOT = Path(__file__).resolve().parent.parent
 API = "https://api.elevenlabs.io/v1/text-to-speech/{vid}/with-timestamps?output_format=pcm_24000"
+SETTINGS = "https://api.elevenlabs.io/v1/voices/{vid}/settings"
 
 
 def load_env(names):
@@ -53,15 +54,34 @@ def word_times(text, chars, starts, ends):
     return out if len(out) == len(text.split()) else None
 
 
-def synth(text, vid, key, model, prev_text, next_text):
-    body = {"text": text, "model_id": model, "previous_text": prev_text or None, "next_text": next_text or None}
-    req = urllib.request.Request(API.format(vid=vid), data=json.dumps(body).encode(),
-                                 headers={"xi-api-key": key, "Content-Type": "application/json"})
+def _ctx():
     try:
         import certifi  # python.org builds ship without CA certs
-        ctx = ssl.create_default_context(cafile=certifi.where())
+        return ssl.create_default_context(cafile=certifi.where())
     except ImportError:
-        ctx = ssl.create_default_context()
+        return ssl.create_default_context()
+
+
+def voice_settings(vid, key, overrides):
+    """The voice's saved settings with `overrides` (e.g. speed) on top, so a partial override never resets the rest."""
+    if not overrides:
+        return None
+    req = urllib.request.Request(SETTINGS.format(vid=vid), headers={"xi-api-key": key})
+    try:
+        with urllib.request.urlopen(req, timeout=60, context=_ctx()) as r:
+            base = json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        sys.exit(f"ElevenLabs {e.code} reading voice settings: {e.read().decode()[:300]}")
+    return {**base, **overrides}
+
+
+def synth(text, vid, key, model, prev_text, next_text, settings=None):
+    body = {"text": text, "model_id": model, "previous_text": prev_text or None, "next_text": next_text or None}
+    if settings:
+        body["voice_settings"] = settings
+    req = urllib.request.Request(API.format(vid=vid), data=json.dumps(body).encode(),
+                                 headers={"xi-api-key": key, "Content-Type": "application/json"})
+    ctx = _ctx()
     try:
         with urllib.request.urlopen(req, timeout=120, context=ctx) as r:
             return json.loads(r.read())
@@ -78,7 +98,12 @@ def main(slug, profile_name):
     key, vid = env["ELEVENLABS_API_KEY"], env[profile["voice_id_env"]]
     vdir = ROOT / "videos" / slug
     lines = json.loads((vdir / "lines.json").read_text())
-    intro = json.loads((vdir / "scenes.json").read_text()).get("intro", 2.6) if (vdir / "scenes.json").exists() else 2.6
+    scenes = json.loads((vdir / "scenes.json").read_text()) if (vdir / "scenes.json").exists() else {}
+    intro = scenes.get("intro", 2.6)
+    # optional per-video pacing: {"speed": 1.15, "gaps": [comma, line, section]} in scenes.json "voiceSettings"
+    vs = scenes.get("voiceSettings", {})
+    gap_comma, gap_line, gap_section = vs.get("gaps", [GAP_COMMA, GAP_LINE, GAP_SECTION])
+    settings = voice_settings(vid, key, {"speed": vs["speed"]} if "speed" in vs else None)
     lexf = ROOT / "pipeline" / profile.get("lexicon", "lexicon-en.json")
     lex = json.loads(lexf.read_text()) if lexf.exists() else {}
 
@@ -89,7 +114,7 @@ def main(slug, profile_name):
         spoken = apply_lexicon(ph, lex)
         prev_t = apply_lexicon(flat[n - 1][2], lex) if n else ""
         next_t = apply_lexicon(flat[n + 1][2], lex) if n + 1 < len(flat) else ""
-        r = synth(spoken, vid, key, profile.get("model", "eleven_multilingual_v2"), prev_t, next_t)
+        r = synth(spoken, vid, key, profile.get("model", "eleven_multilingual_v2"), prev_t, next_t, settings)
         a = np.frombuffer(base64.b64decode(r["audio_base64"]), dtype="<i2").astype(np.float32) / 32768
         loud = np.where(np.abs(a) > 0.01)[0]
         lo, hi = (max(0, loud[0] - 240), loud[-1] + 480) if len(loud) else (0, len(a))
@@ -109,7 +134,7 @@ def main(slug, profile_name):
         out.append(a); t += dur
         last_of_line = n + 1 == len(flat) or flat[n + 1][0] != k
         nxt = lines[k + 1]["section"] if k + 1 < len(lines) else None
-        gap = GAP_COMMA if not last_of_line else (GAP_SECTION if nxt and nxt != ln["section"] else GAP_LINE)
+        gap = gap_comma if not last_of_line else (gap_section if nxt and nxt != ln["section"] else gap_line)
         out.append(np.zeros(int(gap * SR), dtype=np.float32)); t += gap
         print(f"  phrase {n + 1}/{len(flat)}")
 

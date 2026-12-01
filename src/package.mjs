@@ -11,6 +11,15 @@ export function toSrt(groups) {
 }
 
 const section = (md, name) => { const m = md.match(new RegExp(`^## ${name}\\s*\\n([\\s\\S]*?)(?=^## |(?![\\s\\S]))`, 'm')); return m ? m[1].trim() : null; };
+// Shorts (English, coding channel): summary, sources, then the music credits the licences require.
+export function buildShortDescription(researchMd, title, cues = []) {
+  const sources = section(researchMd, 'Sources');
+  if (sources == null) throw new Error("research.md has no '## Sources' section — every video description must list its sources");
+  const summary = section(researchMd, 'Summary');
+  const music = cues.length ? `\n\nMusic:\n${cues.map(c => c.source).join('\n')}` : '';
+  return `${title}\n\n${summary ? summary + '\n\n' : ''}Sources:\n${sources}${music}\n`;
+}
+
 export function buildDescription(researchMd, title) {
   const sources = section(researchMd, 'Sources');
   if (sources == null) throw new Error("research.md has no '## Sources' section — every video description must list its sources");
@@ -18,8 +27,12 @@ export function buildDescription(researchMd, title) {
   return `${title}\n\n${summary ? summary + '\n\n' : ''}## Sources\n${sources}\n\nसंगीत और आवाज़: ओपन-सोर्स मॉडल (देखें CREDITS)।\n`;
 }
 
-export function writeCredits(path, cues) {
-  const lines = [
+export function writeCredits(path, cues, { format, voiceName } = {}) {
+  const lines = format === 'short' ? [
+    `Narration voice: ElevenLabs${voiceName ? ` (${voiceName})` : ''}, generated for this channel`,
+    ...cues.map(c => `Music, cue ${c.id}: ${c.source}`),
+    'Fonts: Anton, Inter, JetBrains Mono, SIL Open Font License 1.1 (see src/short/fonts/README.md)',
+  ] : [
     'Narration voice: Kokoro-82M (hexgrad), Apache-2.0 — https://huggingface.co/hexgrad/Kokoro-82M',
     'Music: ACE-Step 1.5 (ace-step), MIT — https://github.com/ace-step/ACE-Step-1.5',
     ...cues.map(c => `  cue ${c.id}: ${c.source ?? 'ACE-Step 1.5'}`),
