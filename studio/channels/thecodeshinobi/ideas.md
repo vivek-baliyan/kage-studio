@@ -1,0 +1,16 @@
+# TheCodeShinobi: idea backlog
+
+One line per idea: `- [format] working title (why now / source)`. Move an idea into `episodes/` with `tools/new-episode.sh`.
+
+## Next up
+- [Short] Cut 2–3 Shorts from "Loop Engineering Explained" to send viewers to the long video
+- [D · Agent Lab] Three agents, one bug: who fixes it and how
+
+## Backlog (seeded from the kage spec examples)
+- [A · Incident File] One config push that took down a global service
+- [A · Incident File] The backdoor hidden in a compression library
+- [B · Hype vs. Code] "This agent builds a full app in 5 minutes": we try it
+- [C · How It Works] How an agent loop actually works
+- [C · How It Works] What MCP is, from the wire up
+- [D · Agent Lab] Can an agent keep a project green for 7 days?
+- [D · Agent Lab] Two agents, one repo: what breaks

@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "spike",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "8123", "--directory", "spike"],
+      "port": 8123
+    },
+    {
+      "name": "libcheck",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--prefix", "spike/libcheck/web"],
+      "port": 8124
+    }
+  ]
+}

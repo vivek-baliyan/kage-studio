@@ -11,7 +11,7 @@ node_modules/
 .chrome-profile/
 __pycache__/
 # big local tools (ACE-Step clone + model checkpoints)
-tools/
+/tools/
 # per-video sources fetched at research time stay with the video, media is ignored above
 .superpowers/
 .DS_Store
@@ -19,3 +19,9 @@ tools/
 videos/*/frames/
 videos/_test/
 videos/*/still/
+# secrets (ElevenLabs key etc.)
+.env
+.env.*
+!.env.example
+# runtime caches
+.cache/

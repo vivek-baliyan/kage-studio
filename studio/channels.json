@@ -1,0 +1,24 @@
+{
+  "channels": [
+    {
+      "id": "thecodeshinobi",
+      "name": "TheCodeShinobi",
+      "handle": "@TheCodeShinobi",
+      "url": "https://www.youtube.com/@TheCodeShinobi",
+      "language": "en",
+      "niche": "AI coding, AI agents, Claude Code, software development",
+      "engine": "kage (coding-channel formats, see docs/superpowers/specs/2026-11-30-coding-channel-content-types.md)",
+      "status": "live"
+    },
+    {
+      "id": "hindi-scripture",
+      "name": "TBD",
+      "handle": null,
+      "url": null,
+      "language": "hi",
+      "niche": "Hindu scripture explainers with cited sources, drawn in folk-art styles from states across India (Kathputli first)",
+      "engine": "kage (/make-video skill)",
+      "status": "pre-launch"
+    }
+  ]
+}
