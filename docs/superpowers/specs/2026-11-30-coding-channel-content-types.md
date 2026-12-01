@@ -176,7 +176,7 @@ Every content type is a mix of a small set of scene pages. Each page exposes `re
 
 **Setup notes**
 - Homebrew: `cairo`, `pkg-config`, `vhs` (with `ttyd`), and the `blender` cask.
-- Manim lives in `spike/libcheck/.venv`. The web tests live in `spike/libcheck/web` (Vite, preview server `libcheck` on port 8124); the lab is served by preview server `spike` on 8123. Both are in `.claude/launch.json`.
+- The `spike/` lab (including `spike/libcheck`, its Manim venv and Vite web tests) was removed on 2026-12-01. `.claude/launch.json` now has one preview server, `frame` (port 8123, repo root): open `/src/render/page.html?slug=<slug>` and call `render(t)` in the console to inspect a frame.
 - npm only works here with `NPM_CONFIG_USERCONFIG=/dev/null`, because `~/.npmrc` holds an expired token (`npm login` fixes it for good).
 - `spike/render.mjs` gained `URL=` and `WEBGL=1` (software WebGL) options. It clears `spike/frames/` on every run.
 - three.js r170, GSAP 3.12.5 and Rough.js 4.6.6 are saved in `spike/vendor/`.
