@@ -1,10 +1,10 @@
 # Katha Shankh (कथा शंख)
 
-- Handle: not claimed yet. Claim @KathaShankh (free on 1 Dec 2026 per yt-dlp), and @KathaSankh for the common misspelling
+- Handle: [@KathaShankh](https://www.youtube.com/@KathaShankh) (channel id `UCE6-pyA_vpzRz15ryBRrGdw`, created 1 Dec 2026)
 - Language: Hindi
 - Niche: stories of gods and the divine from across the world, checked against the original texts. Hindu scripture first, each told in a folk-art style from a state of India; world art styles later
 - Engine: kage `/make-video` skill (`.claude/skills/make-video/SKILL.md`)
-- Status: pre-launch. First episode `parshuram-ravan` (Kathputli) is scripted and waiting for owner approval in `films/katha-shankh/parshuram-ravan/`
+- Status: pre-launch, channel created with no uploads yet. First episode `parshuram-ravan` (Kathputli) is scripted and waiting for owner approval in `films/katha-shankh/parshuram-ravan/`
 
 ## Promise to the viewer
 Accuracy is the product. Every verse on screen comes from a saved, cited source, and India's own art traditions tell the story.
@@ -34,7 +34,8 @@ Matching the style to the story (Madhubani for Sita, Pichwai for Krishna, Mata n
 
 ## Launch checklist (`engine/docs/reference/new-channel-manual-steps.md`, step 7)
 - [x] Name: Katha Shankh (chosen 1 Dec 2026). Each episode opens on a conch note, the sound logo
-- [ ] Handle: claim @KathaShankh and @KathaSankh
+- [x] Handle: @KathaShankh (claimed 1 Dec 2026)
+- [ ] Also claim @KathaSankh for the common misspelling
 - [ ] Banner and avatar
 - [ ] About page with links
 - [ ] First title and thumbnail
