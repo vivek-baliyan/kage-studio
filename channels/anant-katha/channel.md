@@ -1,10 +1,10 @@
-# Hindi scripture channel
+# Anant Katha
 
-- Handle: TBD (the name and branding are still an open question in the kage spec)
+- Handle: not claimed yet (check @AnantKatha on YouTube)
 - Language: Hindi
 - Niche: Hindu scripture stories and claims, checked against the original texts, each told in a folk-art style from a state of India
 - Engine: kage `/make-video` skill (`.claude/skills/make-video/SKILL.md`)
-- Status: pre-launch. First episode `parshuram-ravan` (Kathputli) is scripted and waiting for owner approval in `films/hindi-scripture/parshuram-ravan/`
+- Status: pre-launch. First episode `parshuram-ravan` (Kathputli) is scripted and waiting for owner approval in `films/anant-katha/parshuram-ravan/`
 
 ## Promise to the viewer
 Accuracy is the product. Every verse on screen comes from a saved, cited source, and India's own art traditions tell the story.
@@ -17,8 +17,8 @@ The full catalogue (19 shortlisted styles plus caveats) is in `engine/docs/refer
 
 | Style | State | Build | Status | Where |
 |---|---|---|---|---|
-| Kathputli | Rajasthan | — | in use, taste kit largely done | `kage` (branch `kathputli-pipeline`) |
-| Tholu Bommalata | Andhra Pradesh | S | spec approved, plan written | `kage-tholu` (branch `tholu-style`) |
+| Kathputli | Rajasthan | — | in use, taste kit largely done | `engine/` on `main` |
+| Tholu Bommalata | Andhra Pradesh | S | spec approved, plan written | `engine/src/styles/tholu/` on `main` |
 | Pattachitra | Odisha | M | candidate | — |
 | Madhubani / Mithila | Bihar | M | candidate (Ram–Sita episodes) | — |
 | Phad | Rajasthan | M | candidate | — |
@@ -33,7 +33,8 @@ Matching the style to the story (Madhubani for Sita, Pichwai for Krishna, Mata n
 - Does each video credit its art form and state on screen and in the description? (recommended)
 
 ## Launch checklist (`engine/docs/reference/new-channel-manual-steps.md`, step 7)
-- [ ] Name and handle (should cover many styles, not just "Kathputli")
+- [x] Name: Anant Katha (chosen 1 Dec 2026)
+- [ ] Handle: claim @AnantKatha or the closest free one
 - [ ] Banner and avatar
 - [ ] About page with links
 - [ ] First title and thumbnail

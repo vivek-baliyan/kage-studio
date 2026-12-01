@@ -7,7 +7,7 @@ description: Make a Kathputli-style Hindi scripture-explainer video for the chan
 
 Read first: `engine/docs/specs/2026-11-30-kathputli-video-pipeline-design.md`. Its §6 motion tiers and §11 answers are hard rules. Run every command from the repo root.
 
-Pick a short ASCII slug for the topic (for example `parshuram-ravan`). Start it with `engine/bin/new.sh hindi-scripture film <slug> "<title>"`. Everything goes in `films/hindi-scripture/<slug>/` (written `<video>/` below).
+Pick a short ASCII slug for the topic (for example `parshuram-ravan`). Start it with `engine/bin/new.sh anant-katha film <slug> "<title>"`. Everything goes in `films/anant-katha/<slug>/` (written `<video>/` below).
 
 ## 1. Research → `<video>/research.md`
 
