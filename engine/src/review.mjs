@@ -59,10 +59,15 @@ export function videoInfo(video) {
   return { fps: a / (b || 1), duration: Number(j.format.duration) };
 }
 
+// signalstats prints tiny values in exponent form (3.85802e-05); read the whole number, not just its digits.
+export function parseDiffs(out) {
+  return [...out.matchAll(/YAVG=([-+\d.eE]+)/g)].map(m => Number(m[1]));
+}
+
 // Per-frame change, measured on a small grey copy so a 10-minute film stays quick.
 export function measureDiffs(video) {
   const out = run(['-i', video, '-vf', 'scale=270:-2,format=gray,tblend=all_mode=difference,signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-', '-f', 'null', '-']);
-  return [...out.matchAll(/YAVG=([\d.]+)/g)].map(m => Number(m[1]));
+  return parseDiffs(out);
 }
 
 // 8 frames spread over the video, the last one 0.1 s from the end, tiled 4x2.

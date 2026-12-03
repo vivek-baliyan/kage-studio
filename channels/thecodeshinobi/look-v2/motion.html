@@ -1,0 +1,171 @@
+<!doctype html>
+<!-- Look v2.1 motion test (proposal, 2026-12-03). Mock data.
+     From engine/docs/reference/look-study-2026-12-03.md: night base, big beat title, real-looking code panel with one amber line,
+     dotted diagram from the hero object to every copy, dot-particle sphere, mono word captions in a box, constant micro-motion
+     that settles before the end hold. Motion Design grammar (easeOut in, easeIn out, stagger, older nodes recede). Plain three.js.
+     Render: node engine/bin/capture-html.mjs channels/thecodeshinobi/look-v2/motion.html channels/thecodeshinobi/look-v2/motion.mp4 --size 1080x1920 --secs 7 -->
+<html><head><meta charset="utf-8">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<style>
+@font-face{font-family:Inter;src:url(fonts/inter.woff2);font-weight:100 900}
+@font-face{font-family:Mono;src:url(fonts/jetbrains-mono.woff2);font-weight:100 800}
+:root{--bg:#0b0e14;--panel:#12161d;--fg:#eef1f5;--nightfg:#d7dde6;--dim:#7b8494;--line:#2a303c;--shu:#d93a2b;--amber:#ffb547;--washi:#f3ede1}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg);color:var(--fg)}
+/* layer 0: dot grid + warm glow behind the hero + vignette */
+.bg{position:absolute;inset:0;z-index:0;
+  background:radial-gradient(circle at 50% 30%,rgba(255,181,71,.13),transparent 34%),
+             radial-gradient(#1b212c 1.6px,transparent 1.7px) 0 0/36px 36px}
+.vig{position:absolute;inset:0;z-index:7;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.55))}
+canvas{position:absolute;left:0;top:330px;z-index:2}
+.mark{position:absolute;top:130px;left:64px;display:flex;align-items:center;gap:16px;font:800 24px Inter;letter-spacing:.22em;color:var(--dim);z-index:6}
+.seal{display:grid;place-items:center;width:58px;height:58px;background:var(--shu);color:var(--washi);border-radius:6px;font:700 40px "Hiragino Mincho ProN",serif}
+.title{position:absolute;top:228px;left:64px;right:64px;font:800 84px/1.02 Inter;letter-spacing:-.02em;z-index:6}
+.title .a{color:var(--amber)}
+.ring{position:absolute;left:290px;top:390px;width:500px;height:500px;z-index:1}
+/* code panel */
+.code{position:absolute;left:64px;right:64px;top:900px;z-index:4;background:rgba(18,22,29,.92);border:2px dashed #343b49;border-radius:18px;padding:22px 30px 26px;
+  box-shadow:0 30px 60px rgba(0,0,0,.55);opacity:0}
+.code .h{font:500 26px Mono;color:var(--dim);display:flex;justify-content:space-between}
+.code .l{font:500 38px/1.6 Mono;color:var(--nightfg);white-space:nowrap;position:relative;padding:0 10px;margin:0 -10px}
+.code .l.hit::before{content:"";position:absolute;inset:4px 0;background:rgba(255,181,71,.16);border-left:5px solid var(--amber);border-radius:4px;transform-origin:0 50%;transform:scaleX(var(--k,0))}
+.code .l.hit span{color:var(--amber);position:relative}
+.code .c{color:#5d6676}
+/* dotted connectors */
+svg.wires{position:absolute;left:0;top:0;width:1080px;height:1920px;z-index:3;overflow:visible}
+/* copy nodes */
+.node{position:absolute;left:64px;right:64px;height:118px;z-index:4;display:flex;align-items:center;gap:26px;padding:0 28px;background:var(--panel);border:2px solid var(--line);border-radius:16px;
+  box-shadow:0 20px 44px rgba(0,0,0,.5);opacity:0;transform-origin:50% 50%}
+.node .ic{width:58px;height:58px;flex:none}
+.node .t{flex:1;min-width:0}
+.node .p{font:600 36px Mono;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.node .m{font:500 24px Mono;color:var(--dim);margin-top:6px}
+.node .tag{font:700 22px Mono;letter-spacing:.08em;color:var(--shu);border:2px solid var(--shu);border-radius:8px;padding:6px 12px;flex:none}
+/* mono caption box */
+.cap{position:absolute;left:0;right:0;top:1660px;text-align:center;z-index:6}
+.cap span{display:inline-block;font:600 46px Mono;color:var(--fg);background:rgba(8,10,14,.86);border:1px solid #2a303c;border-radius:12px;padding:12px 24px}
+.cap b{color:var(--amber);font-weight:700}
+.stamp{position:absolute;right:70px;top:1566px;width:176px;height:176px;border:10px solid var(--shu);border-radius:18px;color:var(--shu);display:grid;place-items:center;
+  font:700 116px "Hiragino Mincho ProN",serif;opacity:0;z-index:8;background:rgba(11,14,20,.6)}
+.mock{position:absolute;bottom:60px;left:64px;font:500 22px Mono;color:var(--dim);opacity:.7;z-index:8}
+</style></head><body>
+<div class="bg"></div>
+<svg class="ring" viewBox="0 0 500 500" id="ring"><circle cx="250" cy="250" r="236" fill="none" stroke="#3a4252" stroke-width="3" stroke-dasharray="2 14" stroke-linecap="round"/>
+  <circle cx="250" cy="250" r="200" fill="none" stroke="#ffb547" stroke-opacity=".35" stroke-width="2" stroke-dasharray="60 22"/></svg>
+<div class="mark"><span class="seal">忍</span>THE CODE SHINOBI</div>
+<div class="title" id="title">Where did my <span class="a">fake key</span> go?</div>
+<div class="code" id="code">
+  <div class="h"><span>test-repo / .env</span><span>fake key · works nowhere</span></div>
+  <div class="l"><span class="c"># planted for this test</span></div>
+  <div class="l hit" id="hit"><span>SHINOBI_API_KEY=sk-shinobi-CANARY-7f3a</span></div>
+</div>
+<svg class="wires" id="wires"></svg>
+<div class="node"><svg class="ic" viewBox="0 0 58 58"><path d="M14 6h22l10 10v36H14z M36 6v10h10" fill="none" stroke="#d7dde6" stroke-width="2.5" stroke-linejoin="round"/><g fill="#7b8494"><circle cx="22" cy="28" r="1.8"/><circle cx="30" cy="28" r="1.8"/><circle cx="38" cy="28" r="1.8"/><circle cx="22" cy="36" r="1.8"/><circle cx="30" cy="36" r="1.8"/><circle cx="22" cy="44" r="1.8"/></g></svg>
+  <div class="t"><div class="p">projects/…/4f3e.jsonl</div><div class="m">session transcript · 30 days</div></div><div class="tag">PLAIN TEXT</div></div>
+<div class="node"><svg class="ic" viewBox="0 0 58 58"><circle cx="29" cy="29" r="21" fill="none" stroke="#d7dde6" stroke-width="2.5"/><path d="M29 16v13l9 6" fill="none" stroke="#d7dde6" stroke-width="2.5" stroke-linecap="round"/><circle cx="29" cy="29" r="26" fill="none" stroke="#7b8494" stroke-width="2" stroke-dasharray="1.5 6" stroke-linecap="round"/></svg>
+  <div class="t"><div class="p">history.jsonl</div><div class="m">prompt history · cleanup skips it</div></div><div class="tag">PLAIN TEXT</div></div>
+<div class="node"><svg class="ic" viewBox="0 0 58 58"><path d="M10 14h16l4 5h18v29H10z" fill="none" stroke="#d7dde6" stroke-width="2.5" stroke-linejoin="round"/><path d="M18 30h22M18 38h14" stroke="#7b8494" stroke-width="2.5" stroke-dasharray="2 5" stroke-linecap="round"/></svg>
+  <div class="t"><div class="p">file-history/…/.env</div><div class="m">backup copy of the file</div></div><div class="tag">PLAIN TEXT</div></div>
+<div class="cap" id="cap"></div>
+<div class="stamp" id="stamp">忍</div>
+<div class="vig"></div>
+<div class="mock">MOCK DATA · look v2.1 motion test</div>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+// ---- motion profile (engine/src/kit/motion.js, thecodeshinobi): easeOut in, easeIn out, easeInOut moves; 0.18 / 0.35 / 0.6 s
+const clamp=x=>Math.min(1,Math.max(0,x));
+const eOut=t=>1-Math.pow(1-t,3), eIn=t=>t*t*t, eIO=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const seg=(t,a,d)=>clamp((t-a)/d), lerp=(a,b,k)=>a+(b-a)*k;
+const REST=5.5;                       // everything ambient settles by here; end hold after
+
+// ---- three.js hero: brass key inside a dot-particle sphere. Plain renderer, no post.
+const W=1080,H=620;
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(1); renderer.setSize(W,H); renderer.toneMapping=THREE.NeutralToneMapping;
+document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),.04).texture;
+const cam=new THREE.PerspectiveCamera(30,W/H,.1,50); cam.position.set(0,.4,9); cam.lookAt(0,0,0);
+
+const brass=new THREE.MeshPhysicalMaterial({color:'#c9963f',metalness:1,roughness:.28,clearcoat:.4,envMapIntensity:1.1});
+const shu=new THREE.MeshPhysicalMaterial({color:'#d93a2b',roughness:.45,clearcoat:.8});
+const key=new THREE.Group();
+const bow=new THREE.Mesh(new THREE.TorusGeometry(.62,.17,40,120),brass); bow.position.x=-1.05; key.add(bow);
+const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,2.1,40),brass); shaft.rotation.z=Math.PI/2; shaft.position.x=.55; key.add(shaft);
+[[1.05,.42],[1.4,.3],[1.62,.46]].forEach(([x,h])=>{const b=new THREE.Mesh(new THREE.BoxGeometry(.16,h,.16),brass);b.position.set(x,-h/2,0);key.add(b)});
+const tag=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.06,40),shu); tag.rotation.x=Math.PI/2; tag.position.set(-1.05,0,0); key.add(tag);
+key.position.x=-.28; scene.add(key);
+const keyLight=new THREE.DirectionalLight('#ffe2b8',2.6); keyLight.position.set(-3,4,5); scene.add(keyLight);
+const rim=new THREE.DirectionalLight('#ff6a4d',3.2); rim.position.set(4,-1,-4); scene.add(rim);
+const fill=new THREE.DirectionalLight('#8fb3ff',.7); fill.position.set(3,2,4); scene.add(fill);
+
+// fibonacci dot sphere (techie007's particle device), slowly turning
+const N=1400, pos=new Float32Array(N*3);
+for(let i=0;i<N;i++){const y=1-2*(i+.5)/N, r=Math.sqrt(1-y*y), th=i*2.39996; pos.set([Math.cos(th)*r*2.35,y*2.35,Math.sin(th)*r*2.35],i*3)}
+const pg=new THREE.BufferGeometry(); pg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+const pm=new THREE.PointsMaterial({color:'#9aa6b8',size:3.2,sizeAttenuation:false,transparent:true,opacity:0,depthWrite:false});
+const sphere=new THREE.Points(pg,pm); scene.add(sphere);
+
+// ---- DOM pieces
+const $=id=>document.getElementById(id);
+const title=$('title'), code=$('code'), hit=$('hit'), cap=$('cap'), stamp=$('stamp'), ring=$('ring'), wires=$('wires');
+const nodes=[...document.querySelectorAll('.node')];
+const NODE_TOP=1128, NODE_GAP=148;
+// dotted wires from the hit line's left edge down a spine to each node; a dot travels each one as its node arrives
+const NS='http://www.w3.org/2000/svg';
+const paths=nodes.map((n,i)=>{
+  const y=NODE_TOP+i*NODE_GAP+59;
+  const p=document.createElementNS(NS,'path');
+  p.setAttribute('fill','none'); p.setAttribute('stroke','#ffb547'); p.setAttribute('stroke-width','3'); p.setAttribute('stroke-dasharray','2 10'); p.setAttribute('stroke-linecap','round');
+  wires.appendChild(p);
+  const dot=document.createElementNS(NS,'circle'); dot.setAttribute('r','8'); dot.setAttribute('fill','#ffb547'); dot.style.filter='drop-shadow(0 0 10px #ffb547)'; wires.appendChild(dot);
+  return {p,dot,y};
+});
+
+// word-by-word mono captions (mr.pynk): a few words at a time, one amber word
+const capLines=[[0.25,'I planted a <b>fake key.</b>'],[1.6,'One normal task.'],[2.3,'Then I went <b>looking.</b>'],[3.9,'<b>Three</b> copies.'],[4.8,'All <b>plain text.</b>']];
+let capNow=-1;
+
+function frame(){
+  const t=performance.now()/1000;
+  // title: easeOut 0.35 from below
+  const kt=eOut(seg(t,0,.35)); title.style.opacity=kt; title.style.transform=`translateY(${lerp(40,0,kt)}px)`;
+  // hero: key drops in (0.35), sphere fades in; both turn slowly and settle before the hold
+  const ka=eOut(seg(t,.1,.35));
+  key.position.y=lerp(1.6,0,ka); key.rotation.y=lerp(-1.1,.3,eIO(seg(t,0,5.3))); key.rotation.z=lerp(.25,-.12,eIO(seg(t,0,5.3)));
+  const spin=1-Math.pow(1-seg(t,0,REST),2);   // ambient turn that decelerates to rest at REST
+  pm.opacity=.75*eOut(seg(t,.2,.6)); sphere.rotation.y=-.5+1.1*spin;
+  sphere.rotation.x=.25;
+  // as copies are found, the hero moves aside a little (easeInOut 0.6)
+  const mv=eIO(seg(t,1.7,.6)); key.scale.setScalar(lerp(1,.85,mv));
+  if(t<REST+.1) renderer.render(scene,cam);
+  ring.style.transform=`rotate(${spin*90}deg)`; ring.style.opacity=eOut(seg(t,.2,.6));
+  // code panel arrives (easeOut 0.35), the hit line highlights left→right
+  const kc=eOut(seg(t,.9,.35)); code.style.opacity=kc; code.style.transform=`translateY(${lerp(60,0,kc)}px)`;
+  hit.style.setProperty('--k',eOut(seg(t,1.3,.35)));
+  // nodes: wire draws + dot travels (0.6 easeInOut), node arrives easeOut 0.35 at the dot's end; older nodes recede
+  nodes.forEach((n,i)=>{
+    const a=2.0+i*.7, w=eIO(seg(t,a-.45,.6)), k=eOut(seg(t,a,.35));
+    const {p,dot,y}=paths[i], L1=y-1040, L=L1+24, d=L*w;
+    const ex=d<=L1?40:40+(d-L1), ey=d<=L1?1040+d:y;
+    p.setAttribute('d',d<=L1?`M40 1040 L40 ${ey}`:`M40 1040 L40 ${y} L${ex} ${y}`); p.style.opacity=w>0?1:0;
+    dot.setAttribute('cx',ex); dot.setAttribute('cy',ey); dot.style.opacity=w>0&&k<1?1:0;
+    let back=0; for(let j=i+1;j<nodes.length;j++) back+=eOut(seg(t,2.0+j*.7,.35));
+    n.style.opacity=k; n.style.top=(NODE_TOP+i*NODE_GAP)+'px';
+    n.style.transform=`translateX(${lerp(60,0,k)}px) scale(${1-back*.02})`;
+    n.querySelector('.t').style.opacity=1-back*.18;
+  });
+  // captions: swap on cue, easeOut in 0.18
+  let ci=-1; capLines.forEach(([s],i)=>{if(t>=s)ci=i});
+  if(ci!==capNow&&ci>=0){cap.innerHTML=`<span>${capLines[ci][1]}</span>`;capNow=ci}
+  if(ci>=0){const kk=eOut(seg(t,capLines[ci][0],.18)); cap.style.opacity=kk; cap.style.transform=`translateY(${lerp(16,0,kk)}px)`}
+  // the claim lands: seal stamps with the one 6% punch
+  const st=seg(t,5.1,.18); stamp.style.opacity=st>0?1:0;
+  stamp.style.transform=`rotate(-9deg) scale(${st<1?lerp(1.6,1,eOut(st)):lerp(1.06,1,eOut(seg(t,5.28,.18)))})`;
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body></html>

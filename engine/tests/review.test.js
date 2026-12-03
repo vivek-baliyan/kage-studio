@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { motionReport, LIMITS } from '../src/review.mjs';
+import { motionReport, parseDiffs, LIMITS } from '../src/review.mjs';
 
 const fps = 24, sec = (n, v) => Array(Math.round(n * fps)).fill(v);
 
@@ -52,4 +52,9 @@ test('a hold one frame short of the limit passes (frame rounding)', () => {
 test('a final pop after a pause is not flicker', () => {
   const r = motionReport([...sec(3, 2), ...sec(1, 0), ...sec(0.5, 3)], fps);
   assert.doesNotMatch(r.problems[0], /flickers/);
+});
+
+test('parseDiffs reads exponent values as tiny numbers, not their digits', () => {
+  const out = 'lavfi.signalstats.YAVG=0.463611\nlavfi.signalstats.YAVG=3.85802e-05\nlavfi.signalstats.YAVG=0\n';
+  assert.deepEqual(parseDiffs(out), [0.463611, 3.85802e-05, 0]);
 });
