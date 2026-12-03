@@ -7,7 +7,8 @@
 //   render <slug> [--preview] frames -> out/video-silent.mp4 (--preview: placeholder timings, no voice -> out/video-preview.mp4)
 //   mix <slug>              music cues + voice -> out/mix.wav (-14 LUFS)
 //   package <slug>          out/: video.mp4, captions.srt, description.md, CREDITS, contact.jpg; fails if loudness is off
-//   all <slug>              voice -> validate --post -> render -> mix -> package
+//   all <slug>              voice -> validate --post -> render -> mix -> package -> review
+//   review <slug|file.mp4>  motion check (opening, dead air, end hold) + out/review.jpg, 8 frames to look at
 //   still <slug> <scene> <t> [--preview] one frame -> out/still.jpg (approval frames for new characters)
 //   approve-cue <id>        mark an assets/music cue approved after listening
 // <slug> is found in films/<channel>/<slug>/ or shorts/<channel>/<slug>/ (fixtures: engine/fixtures/_<name>/).
@@ -23,6 +24,7 @@ import { shortCaptionGroups, placeholderTimings } from './short/frame.js';
 import { captureFrames, encodeVideo, requireFfmpeg } from './render/capture.mjs';
 import { pickCues, runMix, measureLoudness } from './audio.mjs';
 import { toSrt, buildDescription, buildShortDescription, writeCredits, contactSheet } from './package.mjs';
+import { LIMITS, motionReport, measureDiffs, videoInfo, reviewSheet } from './review.mjs';
 
 const readJ = p => JSON.parse(readFileSync(p, 'utf8'));
 const die = msg => { console.error(msg); process.exit(1); };
@@ -148,7 +150,27 @@ const cmds = {
     console.log(`package: out/video.mp4 (${data.format === 'short' ? `${dur.toFixed(1)} s` : `${(dur / 60).toFixed(1)} min`}, ${lufs} LUFS), captions.srt, description.md, CREDITS, contact.jpg`);
   },
   async all(slug) {
-    cmds.voice(slug); cmds.validate(slug, '--post'); await cmds.render(slug); cmds.mix(slug); cmds.package(slug);
+    cmds.voice(slug); cmds.validate(slug, '--post'); await cmds.render(slug); cmds.mix(slug); cmds.package(slug); cmds.review(slug);
+  },
+  // Measures; never fails the run. The newest of video.mp4 / video-silent.mp4 / video-preview.mp4, or any mp4 path.
+  review(slug, flag) {
+    requireFfmpeg();
+    let video, sheet, short;
+    if (slug.endsWith('.mp4')) {
+      if (!existsSync(slug)) die(`no file ${slug}`);
+      video = slug; sheet = slug.replace(/\.mp4$/, '-review.jpg'); short = flag === '--short';
+    } else {
+      const d = vdir(slug), found = ['video.mp4', 'video-silent.mp4', 'video-preview.mp4'].map(f => join(d, 'out', f)).filter(existsSync);
+      if (!found.length) die(`no rendered video in ${rel(slug, 'out')}; run render first`);
+      video = found.sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0]; sheet = out(slug, 'review.jpg');
+      short = readJ(need(slug, 'scenes.json')).format === 'short';
+    }
+    const { fps, duration } = videoInfo(video), r = motionReport(measureDiffs(video), fps, short ? LIMITS.short : LIMITS.film);
+    reviewSheet(video, sheet, duration);
+    console.log(`review: ${relative(ROOT, video)} (${short ? 'short' : 'film'}, ${duration.toFixed(1)} s): first move ${r.firstMove == null ? 'never' : `${r.firstMove.toFixed(2)} s`}, end hold ${r.endHold.toFixed(1)} s, ${r.deadAir.length} dead-air stretch(es)`);
+    for (const p of r.problems) console.log(`  warn: ${p}`);
+    console.log(`  look at ${relative(ROOT, sheet)} before showing anyone (8 frames, the last one 0.1 s from the end)`);
+    return r;
   },
   async still(slug, sceneId, t, flag) {
     if (t === '--preview') [t, flag] = [undefined, t];

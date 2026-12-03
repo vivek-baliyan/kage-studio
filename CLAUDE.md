@@ -17,7 +17,8 @@ Four top-level folders, plus the channel registry:
 - `.env` (not committed): `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID_<CHANNEL>`. `.env.example` lists the names.
 
 ## Commands
-- `node engine/src/cli.mjs <cmd> <slug>`: lines, validate, voice, evidence, render, mix, package, all, still. The slug is found in `films/` or `shorts/`.
+- `node engine/src/cli.mjs <cmd> <slug>`: lines, validate, voice, evidence, render, mix, package, review, all, still. The slug is found in `films/` or `shorts/`.
+- `node engine/src/cli.mjs review <slug|file.mp4> [--short]`: motion check (opening, dead air, end hold) and `out/review.jpg`. Look at the sheet before showing a render. Motion rules for every channel: `engine/docs/reference/skill-test-2026-12-03.md`; shared easings and channel profiles: `engine/src/kit/motion.js`.
 - `npm test`: engine tests. `cd engine/pipeline && python3 -m unittest test_voice`: voice tests.
 - `engine/bin/new.sh <channel> <film|short> <slug> "<title>"`: start a video
 - `engine/bin/stats.py [id ...]`: pull public stats with yt-dlp (installed at /opt/homebrew/bin/yt-dlp)

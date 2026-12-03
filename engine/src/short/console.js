@@ -5,11 +5,9 @@
 //   headline: {kicker, text, hl, at, hlAt, outAt},  chip: {text, at (shows where the headline was), flyAt (slides to the status line), stickAt},
 //   drainAt, glowAt, sweepAt, sweepEnd, notes: {text, at}, zoomAt, zoomTo, label, typeAt, cmd, unzoomAt }
 import { at } from './beats.js';
+import { clamp01, easeOut, easeInOut } from '../kit/motion.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const clamp01 = x => Math.max(0, Math.min(1, x));
-const easeOut = x => 1 - Math.pow(1 - clamp01(x), 3);
-const easeInOut = x => { x = clamp01(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
 const lerp = (a, b, p) => a + (b - a) * p;
 const f1 = x => x.toFixed(1);
 

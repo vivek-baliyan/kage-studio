@@ -1,10 +1,9 @@
 // v2 explainer pieces for Shorts (look approved 2026-12-01): the usage meter spine, word-by-word captions, top labels,
 // big-word pops, and the card, agent, words and session scene types. Times come from word anchors, like frame.js.
 import { resolveAnchor } from '../timeline.js';
+import { clamp01, easeOut } from '../kit/motion.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const clamp01 = x => Math.max(0, Math.min(1, x));
-const easeOut = x => 1 - Math.pow(1 - clamp01(x), 3);
 const lerp = (a, b, p) => a + (b - a) * p;
 const ms = x => Math.round(x * 1000) / 1000;
 const lines = s => esc(s).replace(/\n/g, '<br>');

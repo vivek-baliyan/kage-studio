@@ -86,12 +86,20 @@ Every title makes a promise the video keeps. Tags still go on every upload (hard
 - Any number in the hook needs a source and a date before it goes on screen.
 - Why this one: of the watchlist Shorts/Reels we studied, it beat its channel's average by the most (54×, a winkguys Claude 3D reel, 2026-11-05). We also pulled the spoken openings of 8 top watchlist videos (Sandcastles labels for the last 30 days, transcribed locally, 2026-12-01). It works faceless and fits every format. These are short-form results, so they don't prove anything for long-form intros.
 
+### 8. Motion (from the skill test, 2026-12-03; `engine/docs/reference/skill-test-2026-12-03.md`)
+- **Personality: snappy and decisive.** `profile('thecodeshinobi')` in `engine/src/kit/motion.js`: `easeOut`, durations 0.18 / 0.35 / 0.6 s, slide-and-scale entrances, no overshoot on UI. One punch (about 6 % scale) on the claim only.
+- **Phone-first.** The line that matters fills the frame: zoom into the terminal instead of showing the whole session small. No text under 28 px at 1080 wide.
+- **One clear moment per beat.** Show the tool doing its one job (a test turning from red to passing, a line struck out), not a log scrolling past.
+- **End on the verdict,** biggest on screen, the last frame held still 1–1.5 s. The "99 % cheaper" Short ends with no hold (measured 2026-12-03).
+- **3D:** plain three.js. The three.js skill made the hero shot worse in our test.
+
 ### Before publishing
 1. Swap test: if this channel's name were swapped with another AI-coding channel, would anyone notice?
 2. Rewatched a day later, start to finish, as a stranger.
 3. The video keeps the title's promise.
 4. Checked on a TV or the biggest screen at hand.
 5. AI label on if anything looks like a real event or person and isn't.
+6. `node engine/src/cli.mjs review <slug>` shows no warnings, and `out/review.jpg` has no frame with unreadable text.
 
 ## Published so far (snapshot 2026-12-01, via yt-dlp)
 | Date | Title | Type | Views |

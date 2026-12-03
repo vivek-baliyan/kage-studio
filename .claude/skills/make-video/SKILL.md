@@ -73,8 +73,10 @@ Fix until `validate` prints `ok`. Then **stop**: show the owner `script.md` and 
 node engine/src/cli.mjs all <slug>
 ```
 
-This runs voice → `validate --post` → render → mix → package.
+This runs voice → `validate --post` → render → mix → package → review.
 - **Caption errors:** if `validate --post` reports a caption shown too briefly, shorten or merge those lines (that's a script change, so ask the owner), or adjust pauses in `engine/pipeline/voice.py`.
 - **Missing music:** if mix says no approved cue exists for a mood, generate takes with `uv run --project engine/tools/ACE-Step-1.5 python engine/pipeline/music.py --mood <mood> --takes 3`, ask the owner to listen, then run `node engine/src/cli.mjs approve-cue <id>`.
+
+- **Review warnings:** `review` checks that something moves within 3 s, nothing sits still for over 4 s, and writes `out/review.jpg` (8 frames). Read that sheet yourself before the owner sees anything: text readable, the focal figure big enough, strokes drawn rather than faded (motion rules in `channels/katha-shankh/channel.md`). Fix what you see in the scenes, then render again.
 
 Finally, show `<video>/out/contact.jpg` and give the path to `out/video.mp4`, along with `out/description.md` and `out/captions.srt`.

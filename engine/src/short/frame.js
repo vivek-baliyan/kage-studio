@@ -5,14 +5,13 @@ import { sceneSpans, resolveAnchor } from '../timeline.js';
 import { BEAT_TYPES, renderBeatScene, renderBig, renderMeter, meterKeys, meterAt, wordCaptionGroups } from './beats.js';
 import { consoleScene, consoleCamera } from './console.js';
 import { comicPage, comicShake } from './comic.js';
+import { clamp01, easeOut } from '../kit/motion.js';
 
 export const SW = 1080, SH = 1920;
 export const SHORT_TYPES = ['panels', 'terminal', 'bars', 'verdict', ...BEAT_TYPES, 'console'];
 export const RATINGS = ['holds up', 'partly holds up', "doesn't hold up"];
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const clamp01 = x => Math.max(0, Math.min(1, x));
-const easeOut = x => 1 - Math.pow(1 - clamp01(x), 3);
 const lerp = (a, b, p) => a + (b - a) * p;
 const ms = x => Math.round(x * 1000) / 1000;
 // *word* in a panel or verdict text is underlined. A panel's size (px) overrides its big text's font size.

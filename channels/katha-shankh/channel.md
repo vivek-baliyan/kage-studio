@@ -28,6 +28,13 @@ The full catalogue (19 shortlisted styles plus caveats) is in `engine/docs/refer
 
 Matching the style to the story (Madhubani for Sita, Pichwai for Krishna, Mata ni Pachedi for Devi) is a strong default.
 
+## Motion (from the skill test, 2026-12-03; `engine/docs/reference/skill-test-2026-12-03.md`)
+- **Personality: calm and weighted.** `profile('katha-shankh')` in `engine/src/kit/motion.js`: `sine` easing, durations 0.4 / 0.8 / 1.4 s, a 4 % settle on puppets and paper. No pops, no punches.
+- **Draw, don't fade.** Borders, kolam lines and outlines are drawn on in the order an artist of that tradition would draw them. Puppets are lowered on strings or step in from the wings; they never fade up.
+- **Each style's spec names its mark-making,** next to its palette: the medium (lampblack, natural pigment, dyed leather), the edge (double outline, dotted fill, perforations) and the stroke order. The same shapes in new colours aren't a new style.
+- **Ambient layer always on:** a puppet's sway, the lamp flickering behind the screen, dust in the light, a slow camera push.
+- **Open within 3 s:** the conch note and the first stroke land together. Run `node engine/src/cli.mjs review <slug>` and look at `out/review.jpg` before the owner sees a render.
+
 ## Open decisions
 - Rotation pace: a new style every video, or every few videos? Redrawing the cast is the main cost, so staying on a style for a few videos spreads it.
 - Does each video credit its art form and state on screen and in the description? (recommended)
