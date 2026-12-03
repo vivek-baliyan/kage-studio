@@ -22,6 +22,7 @@ Four top-level folders, plus the channel registry:
 - `npm test`: engine tests. `cd engine/pipeline && python3 -m unittest test_voice`: voice tests.
 - `engine/bin/new.sh <channel> <film|short> <slug> "<title>"`: start a video
 - `engine/bin/stats.py [id ...]`: pull public stats with yt-dlp (installed at /opt/homebrew/bin/yt-dlp)
+- `engine/bin/outliers.py search "q1" "q2" | channels @h ...`: free Sandcastles-style outlier search (views ÷ channel median). Method and last results: `engine/docs/reference/outliers-2026-12-03.md`
 
 ## Rules
 - Owner approves every script before voice or render. Mark it `AWAITING APPROVAL` in `brief.md` and stop.

@@ -2,6 +2,8 @@
 
 Five Instagram reels the owner picked for visuals and script ideas. Downloaded with yt-dlp, transcribed locally with whisper-cpp (small), contact sheets at one frame per 2 s. Media stayed in the session scratchpad and is not in the repo. Like and comment counts are from yt-dlp on 2026-12-03. View counts were not available.
 
+The separate slide-led explainer “Going Viral ≠ Luck” and its outlier-finding lesson are documented in [outlier-video-study-2026-12-03.md](outlier-video-study-2026-12-03.md); it is not one of the five reels below.
+
 | Reel | Creator | Length | Likes | Comments | Face? | Format |
 |---|---|---|---|---|---|---|
 | [DgYVCyDI5q6](https://www.instagram.com/reel/DgYVCyDI5q6/) | Ibrahim Shareef | 88 s | 2,087 | 710 | yes, selfie | "S-tier": 3 talks to watch |
