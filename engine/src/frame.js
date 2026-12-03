@@ -5,6 +5,7 @@ import { styleOf } from './styles/index.js';
 import { sceneSpans } from './timeline.js';
 import { captionGroups, renderCaptions } from './captions.js';
 import { renderEvidence } from './scene-evidence.js';
+import { renderCinema, CINEMA_DEFS } from './scene-cinema.js';
 
 const prepared = new WeakMap();
 function prep(data) {
@@ -22,11 +23,14 @@ export function renderVideoFrame(data, t) {
   const scene = data.scenes[k], span = p.spans[k];
   const ctx = { scenes: data.scenes, index: k, timings: data.timings, spans: p.spans, lines: data.lines, isFirst: k === 0, wordActive: p.wordActive, start: span.start, end: span.end };
   let inner;
-  if (scene.type === 'stage') {
+  const cinema = scene.type === 'stage' && scene.beats;
+  if (cinema) {
+    inner = renderCinema(scene, ctx, t);
+  } else if (scene.type === 'stage') {
     const { world, cam } = style.renderStage(scene, ctx, t);
     inner = `<g transform="translate(960,540) scale(${cam.s}) translate(${-cam.fx},${-cam.fy})">${world}</g>${style.overlay(t)}`;
   } else if (scene.type === 'evidence') {
     inner = renderEvidence(scene, ctx, t);
   } else throw new Error(`scene ${scene.id}: unknown scene type '${scene.type}'`);
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${style.defs}${inner}${style.transition(t, p.cuts)}${renderCaptions(p.groups, t)}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${style.defs}${cinema ? CINEMA_DEFS : ''}${inner}${cinema ? '' : style.transition(t, p.cuts)}${renderCaptions(p.groups, t)}</svg>`;
 }

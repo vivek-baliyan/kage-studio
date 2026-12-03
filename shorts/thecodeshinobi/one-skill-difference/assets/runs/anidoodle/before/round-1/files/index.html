@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Crane in Shallow Water</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1c1a17; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; }
+  canvas { width: min(100vw, 100vh); height: min(100vw, 100vh); display: block; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1080"></canvas>
+<script src="crane.js"></script>
+<script>
+(() => {
+  const cv = document.getElementById('c');
+  const art = createCraneArt({ ctx: cv.getContext('2d'), Path2D, canvas: (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; } });
+  // ?t=<seconds> shows a single still frame
+  const still = new URLSearchParams(location.search).get('t');
+  if (still !== null) { art.render(Math.max(0, Math.min(art.END, +still))); return; }
+  let t0 = null;
+  const tick = now => {
+    if (t0 === null) t0 = now;
+    const t = Math.min(art.END, (now - t0) / 1000);
+    art.render(t);
+    if (t < art.END) requestAnimationFrame(tick);
+  };
+  art.render(0);
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

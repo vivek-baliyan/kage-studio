@@ -38,3 +38,7 @@ __pycache__/
 .env.*
 !.env.example
 /.serena/
+
+# agent run caches and conversation logs from skill tests (kept locally only)
+.npm-cache/
+/shorts/*/*/assets/runs/**/log.jsonl

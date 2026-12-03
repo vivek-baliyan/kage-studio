@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kage CI — notifications</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #2c3290; overflow: hidden; }
+  body { display: grid; place-items: center; }
+  canvas { width: min(100vw, 100vh); height: min(100vw, 100vh); display: block; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1080"></canvas>
+
+<!-- The whole piece is one pure function of time: drawScene(ctx, ms). No DOM inside. -->
+<script id="scene">
+var drawScene = (function () {
+  const W = 1080, H = 1080;
+  const F = { // font families (registered by the host page / renderer), with fallbacks
+    b: 'KI700, Inter, "Helvetica Neue", Arial, sans-serif',
+    s: 'KI600, Inter, "Helvetica Neue", Arial, sans-serif',
+    m: 'KM500, "JetBrains Mono", Menlo, monospace',
+  };
+
+  // ---------- physics: analytic damped spring (step response, optional initial velocity) ----------
+  function spring(t, zeta, omega, v0) {
+    if (t <= 0) return 0;
+    const a = zeta * omega, wd = omega * Math.sqrt(1 - zeta * zeta);
+    return 1 + Math.exp(-a * t) * (-Math.cos(wd * t) + (((v0 || 0) - a) / wd) * Math.sin(wd * t));
+  }
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const prog = (t, s, d) => clamp((t - s) / d);
+  const easeOut = p => 1 - Math.pow(1 - p, 3);
+  const easeInOut = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+  const lerp = (a, b, p) => a + (b - a) * p;
+
+  // springs: [damping ratio, angular frequency]
+  const DROP = [0.62, 11.5];   // heavy card falling in, ~7% overshoot
+  const PUSH = [0.5, 13];      // stack absorbing the impact
+  const SETTLE_S = [0.7, 9];   // whole stack easing into its final place
+  const POP = [0.42, 22];      // light elements (icons, pill), bouncier
+
+  // ---------- timeline (s) ----------
+  const ARRIVE = [0.25, 1.45, 2.65];
+  const SETTLE = 3.9;
+  const PULSE = 4.65;
+
+  // ---------- layout ----------
+  const CX = 54, CW = 972, CH = 214, GAP = 24, STEP = CH + GAP, R = 38;
+  const START_Y = -250;                         // fully above the frame
+  const LAND = [540 - CH / 2, 540 - CH / 2 - STEP / 2, 540 - CH / 2 - STEP]; // where each card lands (group centred)
+  const SHIFT = STEP / 2;                       // each arrival pushes older cards down half a step (group stays centred)
+  const HEADER_H = 92;
+  const SETTLE_DY = HEADER_H / 2;               // final: make room for the header, group stays centred
+
+  const CARDS = [
+    { title: 'Build passed', meta: 'main · 342 tests · 1m 48s', c1: '#22c55e', c2: '#059669', ring: '34,197,94',
+      glyph: [[[5, 12.5], [9.5, 17], [19, 7.5]]] },
+    { title: 'PR #128 approved', meta: 'feat/edge-cache · 2 approvals', c1: '#a78bfa', c2: '#6d28d9', ring: '139,92,246',
+      glyph: (() => {
+        const circ = (cx, cy, r) => Array.from({ length: 33 }, (_, i) => [cx + r * Math.sin(i / 32 * 2 * Math.PI), cy - r * Math.cos(i / 32 * 2 * Math.PI)]);
+        const arc = [[18, 16.2], [18, 11]];
+        for (let i = 1; i <= 12; i++) { const th = -i / 12 * Math.PI / 2; arc.push([14 + 4 * Math.cos(th), 11 + 4 * Math.sin(th)]); }
+        arc.push([10.6, 7]);
+        return [circ(6, 5.5, 2.4), [[6, 8], [6, 16]], circ(6, 18.5, 2.4), arc, [[12.8, 4.8], [10.6, 7], [12.8, 9.2]], circ(18, 18.6, 2.4)];
+      })() },
+    { title: 'Deployed to production', meta: 'v2.8.0 · 3 regions · healthy', c1: '#38bdf8', c2: '#2563eb', ring: '56,189,248',
+      glyph: [[[12, 18], [12, 5]], [[6.5, 10.5], [12, 5], [17.5, 10.5]]] },
+  ];
+  const plen = pts => pts.reduce((s, p, i) => i ? s + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0, 0);
+
+  // contact time: when the falling card's bottom edge meets the top of the card below
+  const dropY = (k, t) => lerp(START_Y, LAND[k], spring(t - ARRIVE[k], DROP[0], DROP[1]));
+  const CONTACT = [null];
+  const IMPACT_V = [null];
+  for (let k = 1; k < 3; k++) {
+    let t = ARRIVE[k];
+    while (dropY(k, t) + CH < LAND[k - 1] + 2 && t < ARRIVE[k] + 1) t += 0.001;
+    CONTACT[k] = t;
+    IMPACT_V[k] = (dropY(k, t + 0.001) - dropY(k, t)) / 0.001; // px/s
+  }
+
+  function springY(k, t) {
+    let y = dropY(k, t);
+    for (let j = k + 1; j < 3; j++) {
+      // momentum transfer: the older card is shoved by the new one's impact
+      const v0 = Math.min(IMPACT_V[j] * 0.3, 1400) / SHIFT;
+      y += SHIFT * spring(t - CONTACT[j], PUSH[0], PUSH[1], v0);
+    }
+    y += SETTLE_DY * spring(t - SETTLE, SETTLE_S[0], SETTLE_S[1]);
+    return y;
+  }
+  // rigid contact: a card can never pass through the newer card resting on it (6px soft gap)
+  function cardY(k, t) {
+    let y = springY(k, t);
+    if (k < 2 && t >= ARRIVE[k + 1]) y = Math.max(y, cardY(k + 1, t) + CH + 6);
+    return y;
+  }
+
+  function rrect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+
+  function drawGlyph(ctx, glyph, p) {
+    const n = glyph.length;
+    glyph.forEach((pts, j) => {
+      const pj = easeInOut(clamp(p * (1 + 0.35 * (n - 1)) - j * 0.35));
+      if (pj <= 0) return;
+      let left = plen(pts) * pj;
+      ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length && left > 0; i++) {
+        const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], L = Math.hypot(x1 - x0, y1 - y0);
+        const f = Math.min(1, left / L); ctx.lineTo(x0 + (x1 - x0) * f, y0 + (y1 - y0) * f); left -= L;
+      }
+      ctx.stroke();
+    });
+  }
+
+  function background(ctx, t) {
+    const g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#5a55e6'); g.addColorStop(0.5, '#3d42b8'); g.addColorStop(1, '#2a3290');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // ambient light pools, slow sine drift
+    const blobs = [
+      [180 + Math.sin(t * 0.5) * 40, 960 + Math.cos(t * 0.4) * 30, 560, '45,212,191', 0.38],
+      [930 + Math.cos(t * 0.45) * 40, 120 + Math.sin(t * 0.35) * 30, 520, '244,114,182', 0.30],
+      [560 + Math.sin(t * 0.3 + 1) * 50, 520 + Math.cos(t * 0.37) * 40, 520, '129,140,248', 0.30],
+    ];
+    for (const [x, y, r, c, a] of blobs) {
+      const rg = ctx.createRadialGradient(x, y, 0, x, y, r);
+      rg.addColorStop(0, `rgba(${c},${a})`); rg.addColorStop(1, `rgba(${c},0)`);
+      ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+    }
+    // dot grid
+    ctx.fillStyle = 'rgba(255,255,255,0.09)';
+    for (let y = 18; y < H; y += 40) for (let x = 18; x < W; x += 40) { ctx.beginPath(); ctx.arc(x, y, 1.6, 0, 6.2832); ctx.fill(); }
+  }
+
+  function header(ctx, t) {
+    const p = spring(t - SETTLE - 0.12, 0.6, 12);
+    if (p <= 0) return;
+    const finalTop = LAND[2] + SETTLE_DY - HEADER_H;   // top of the header band
+    const y = finalTop + 26 + (1 - p) * -36;
+    ctx.save();
+    ctx.globalAlpha = clamp(p * 1.4);
+    // live dot
+    ctx.fillStyle = '#4ade80';
+    ctx.beginPath(); ctx.arc(CX + 22, y + 18, 11, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.font = `38px ${F.b}`; ctx.textBaseline = 'middle';
+    ctx.fillText('Kage CI', CX + 48, y + 20);
+    // pill pops in a beat later
+    const pp = spring(t - SETTLE - 0.38, POP[0], POP[1]);
+    if (pp > 0) {
+      ctx.font = `30px ${F.s}`;
+      const label = '3 new', tw = ctx.measureText(label).width, pw = tw + 44, ph = 50;
+      const px = CX + CW - pw, py = y + 20 - ph / 2;
+      ctx.translate(px + pw / 2, py + ph / 2); ctx.scale(pp, pp); ctx.translate(-(px + pw / 2), -(py + ph / 2));
+      ctx.fillStyle = 'rgba(255,255,255,0.95)'; rrect(ctx, px, py, pw, ph, ph / 2); ctx.fill();
+      ctx.fillStyle = '#2f35a0'; ctx.fillText(label, px + 22, y + 21);
+    }
+    ctx.restore();
+  }
+
+  function card(ctx, k, t) {
+    const a = ARRIVE[k];
+    if (t < a) return;
+    const d = CARDS[k];
+    const y = cardY(k, t);
+    const v = (cardY(k, t + 0.004) - cardY(k, t - 0.004)) / 0.008;          // px/s
+    const rest = cardY(k, 99);
+    const lift = clamp((rest - y) / 500);                                       // how high it is above where it lands
+
+    // focus: older cards step back while a newer one arrives, come forward again on settle
+    let depth = 0;
+    for (let j = k + 1; j < 3; j++) depth += easeOut(prog(t, CONTACT[j] - 0.1, 0.45));
+    depth *= 1 - easeOut(prog(t, SETTLE, 0.6));
+    const stretch = clamp(Math.abs(v) / 60000, 0, 0.035);                       // motion stretch at speed
+    const sx = (1 - 0.028 * depth) * (1 - stretch * 0.5), sy = (1 - 0.028 * depth) * (1 + stretch);
+    const rot = clamp(v * 0.0000028, -0.012, 0.012);                            // tiny tilt while moving
+
+    ctx.save();
+    ctx.translate(CX + CW / 2, y + CH / 2); ctx.rotate(rot); ctx.scale(sx, sy); ctx.translate(-(CX + CW / 2), -(y + CH / 2));
+
+    // shadow grows softer and further away the higher the card is
+    ctx.save();
+    ctx.shadowColor = `rgba(16,14,70,${0.42 - 0.12 * lift})`;
+    ctx.shadowBlur = 44 + 60 * lift; ctx.shadowOffsetY = 18 + 46 * lift;
+    ctx.fillStyle = '#ffffff'; rrect(ctx, CX, y, CW, CH, R); ctx.fill();
+    ctx.restore();
+    // crisp edge
+    ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(30,34,90,0.14)'; rrect(ctx, CX + 1, y + 1, CW - 2, CH - 2, R - 1); ctx.stroke();
+
+    // icon tile: pops once the card has landed
+    const IS = 120, ix = CX + 36, iy = y + (CH - IS) / 2;
+    const landT = a + 0.2;
+    const ip = 0.6 + 0.4 * spring(t - landT, POP[0], POP[1]);
+    let bump = 0;
+    if (k === 2) bump = 0.08 * Math.sin(prog(t, PULSE, 0.32) * Math.PI);   // final focal beat
+    ctx.save();
+    ctx.translate(ix + IS / 2, iy + IS / 2); ctx.scale(ip + bump, ip + bump); ctx.translate(-(ix + IS / 2), -(iy + IS / 2));
+    const ig = ctx.createLinearGradient(ix, iy, ix + IS, iy + IS);
+    ig.addColorStop(0, d.c1); ig.addColorStop(1, d.c2);
+    ctx.fillStyle = ig; rrect(ctx, ix, iy, IS, IS, 32); ctx.fill();
+    ctx.save();
+    ctx.translate(ix + IS / 2, iy + IS / 2); const gs = IS / 24 * 0.66; ctx.scale(gs, gs); ctx.translate(-12, -12);
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    drawGlyph(ctx, d.glyph, prog(t, landT + 0.04, 0.45));
+    ctx.restore();
+    ctx.restore();
+    // pulse ring on the newest card's icon
+    if (k === 2) {
+      const pr = prog(t, PULSE, 0.9);
+      if (pr > 0 && pr < 1) {
+        const e = easeOut(pr);
+        ctx.strokeStyle = `rgba(${d.ring},${0.75 * (1 - pr)})`; ctx.lineWidth = 6 * (1 - e) + 1.5;
+        rrect(ctx, ix - 22 * e, iy - 22 * e, IS + 44 * e, IS + 44 * e, 32 + 22 * e); ctx.stroke();
+      }
+    }
+
+    // text: present on arrival so it can be read the moment it lands
+    const tx = ix + IS + 32, tr = CX + CW - 40, avail = tr - tx;
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#4f5578'; ctx.font = `30px ${F.s}`;
+    ctx.fillText('Kage CI', tx, y + 60);
+    ctx.fillStyle = '#6a7092'; ctx.font = `29px ${F.s}`;
+    const now = 'now'; ctx.fillText(now, tr - ctx.measureText(now).width, y + 60);
+    let fs = 58; ctx.font = `${fs}px ${F.b}`;
+    while (ctx.measureText(d.title).width > avail && fs > 48) { fs -= 1; ctx.font = `${fs}px ${F.b}`; }
+    ctx.fillStyle = '#0c0e22'; ctx.fillText(d.title, tx - 2, y + 128);
+    ctx.fillStyle = '#3e4466'; ctx.font = `31px ${F.m}`;
+    ctx.fillText(d.meta, tx, y + 177);
+
+    // step-back veil for depth
+    if (depth > 0.001) { ctx.fillStyle = `rgba(40,44,130,${0.11 * depth})`; rrect(ctx, CX, y, CW, CH, R); ctx.fill(); }
+    ctx.restore();
+  }
+
+  return function drawScene(ctx, ms) {
+    const t = Math.min(ms, 6000) / 1000;
+    ctx.save();
+    background(ctx, t);
+    // soft vignette (background only, so cards stay pure white)
+    const vg = ctx.createRadialGradient(540, 540, 380, 540, 540, 800);
+    vg.addColorStop(0, 'rgba(10,10,50,0)'); vg.addColorStop(1, 'rgba(10,10,50,0.28)');
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+    header(ctx, t);
+    for (let k = 0; k < 3; k++) card(ctx, k, t);   // newest drawn last = on top
+    ctx.restore();
+  };
+})();
+</script>
+
+<script>
+(async () => {
+  const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+  const base = 'https://cdn.jsdelivr.net/npm/@fontsource/';
+  const faces = [
+    ['KI700', 'inter@5/files/inter-latin-700-normal.woff2'],
+    ['KI600', 'inter@5/files/inter-latin-600-normal.woff2'],
+    ['KM500', 'jetbrains-mono@5/files/jetbrains-mono-latin-500-normal.woff2'],
+  ];
+  try {
+    await Promise.race([
+      Promise.all(faces.map(([n, u]) => new FontFace(n, `url(${base}${u})`).load().then(f => document.fonts.add(f)))),
+      new Promise(r => setTimeout(r, 2500)),
+    ]);
+  } catch (e) { /* fall back to system fonts */ }
+
+  const m = location.hash.match(/t=([\d.]+)/);           // index.html#t=2.4 freezes that frame
+  if (m) { drawScene(ctx, parseFloat(m[1]) * 1000); return; }
+  let t0 = null;
+  const frame = now => {
+    if (t0 === null) t0 = now;
+    const el = Math.min(now - t0, 6000);
+    drawScene(ctx, el);
+    if (el < 6000) requestAnimationFrame(frame);           // then hold the last frame
+  };
+  drawScene(ctx, 0);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

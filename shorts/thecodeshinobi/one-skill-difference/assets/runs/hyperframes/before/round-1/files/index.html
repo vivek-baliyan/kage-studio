@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>branchsweep — launch film</title>
+<meta name="viewport" content="width=1080,height=1080">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.0.20/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.0.20/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.20/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.20/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.20/800.css">
+<style>
+  :root {
+    --bg: #080b10; --panel: #0f141b; --line: #1d2530;
+    --fg: #e6edf3; --mute: #6e7b8a; --dim: #3a4552;
+    --mint: #5eead4; --sky: #60a5fa; --green: #3fd68f; --amber: #f5b54a; --red: #ff6b6b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; }
+  #stage {
+    position: relative; width: 1080px; height: 1080px; overflow: hidden; background: var(--bg);
+    font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; color: var(--fg);
+  }
+  .glow { position: absolute; border-radius: 50%; filter: blur(90px); pointer-events: none; }
+  #g1 { width: 760px; height: 760px; left: -220px; top: -260px; background: radial-gradient(circle, rgba(94,234,212,.22), transparent 65%); }
+  #g2 { width: 820px; height: 820px; right: -280px; bottom: -300px; background: radial-gradient(circle, rgba(96,165,250,.20), transparent 65%); }
+  #grid {
+    position: absolute; inset: 0; opacity: .5;
+    background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+    background-size: 54px 54px;
+    mask-image: radial-gradient(circle at 50% 50%, #000 30%, transparent 75%);
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 30%, transparent 75%);
+  }
+  #vignette { position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, transparent 55%, rgba(0,0,0,.55)); pointer-events: none; }
+
+  /* Terminal */
+  #term {
+    position: absolute; left: 90px; top: 150px; width: 900px; height: 780px;
+    background: linear-gradient(180deg, rgba(20,26,35,.96), rgba(13,17,23,.96));
+    border: 1px solid var(--line); border-radius: 22px;
+    box-shadow: 0 50px 120px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.03) inset;
+    transform-origin: 50% 50%; will-change: transform, opacity, filter;
+  }
+  #bar { height: 58px; border-bottom: 1px solid var(--line); display: flex; align-items: center; padding: 0 22px; gap: 10px; }
+  .dot { width: 14px; height: 14px; border-radius: 50%; background: #2a323d; }
+  #bar .title { position: absolute; left: 0; right: 0; text-align: center; font-size: 17px; color: var(--mute); letter-spacing: .02em; }
+  #body { position: relative; padding: 34px 44px; font-size: 25px; line-height: 1; }
+  #prompt { height: 40px; display: flex; align-items: center; white-space: pre; }
+  #prompt .ps { color: var(--mint); font-weight: 600; }
+  #prompt .path { color: var(--sky); }
+  .cursor { display: inline-block; width: 13px; height: 28px; background: var(--fg); margin-left: 2px; vertical-align: middle; }
+  #scan { height: 46px; display: flex; align-items: center; color: var(--mute); font-size: 21px; white-space: pre; }
+  #rows { position: relative; height: 430px; margin-top: 4px; }
+  .row {
+    position: absolute; left: 0; right: 0; height: 46px; display: grid;
+    grid-template-columns: 34px 1fr 170px 150px; align-items: center; font-size: 23px; white-space: pre;
+  }
+  .row .b { width: 10px; height: 10px; border-radius: 50%; }
+  .row .age { color: var(--mute); text-align: right; padding-right: 26px; }
+  .row .tag { font-size: 16px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; justify-self: end;
+              padding: 6px 12px; border-radius: 8px; border: 1px solid currentColor; }
+  .row .name { position: relative; }
+  .row .strike { position: absolute; left: -6px; top: 50%; height: 2px; background: var(--red); transform-origin: 0 50%; }
+  #beam {
+    position: absolute; top: -10px; width: 4px; height: 450px; border-radius: 4px;
+    background: linear-gradient(180deg, transparent, var(--mint) 15%, #fff 50%, var(--mint) 85%, transparent);
+    box-shadow: 0 0 24px 6px rgba(94,234,212,.55), 0 0 80px 20px rgba(94,234,212,.18);
+  }
+  #summary { position: absolute; left: 44px; right: 44px; bottom: 40px; height: 64px; display: flex; align-items: center; gap: 16px;
+             border-top: 1px solid var(--line); padding-top: 26px; font-size: 24px; white-space: pre; }
+  #summary .ok { color: var(--green); font-weight: 600; }
+
+  /* Brand */
+  #brand { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #mark { width: 150px; height: 150px; margin-bottom: 44px; }
+  #word { font-family: 'Inter', system-ui, sans-serif; font-weight: 800; font-size: 118px; letter-spacing: -.045em; line-height: 1; display: flex; }
+  #word span { display: inline-block; will-change: transform, opacity; }
+  #word .sweep { background: linear-gradient(90deg, var(--mint), var(--sky)); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: 4px; }
+  #tag { font-family: 'Inter', system-ui, sans-serif; font-weight: 500; font-size: 32px; color: #9aa7b5; margin-top: 30px; letter-spacing: -.01em; }
+  #install {
+    margin-top: 64px; display: flex; align-items: center; gap: 18px; padding: 24px 36px; border-radius: 18px;
+    background: rgba(15,20,27,.9); border: 1px solid #243040; font-size: 34px; white-space: pre;
+    box-shadow: 0 20px 60px rgba(0,0,0,.45), 0 0 0 1px rgba(94,234,212,.06) inset; position: relative; overflow: hidden;
+  }
+  #install .ps { color: var(--mint); font-weight: 600; }
+  #install .shine { position: absolute; top: 0; bottom: 0; width: 120px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.09), transparent); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="glow" id="g1"></div>
+  <div class="glow" id="g2"></div>
+  <div id="grid"></div>
+
+  <div id="term">
+    <div id="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="title">~/acme-web — zsh</span></div>
+    <div id="body">
+      <div id="prompt"><span class="ps">❯ </span><span class="path">acme-web </span><span id="cmd"></span><span class="cursor" id="cur"></span></div>
+      <div id="scan"></div>
+      <div id="rows"><div id="beam"></div></div>
+    </div>
+    <div id="summary"><span class="ok">✔</span><span id="sumtext"></span></div>
+  </div>
+
+  <div id="brand">
+    <svg id="mark" viewBox="0 0 150 150" fill="none">
+      <defs>
+        <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#60a5fa"/></linearGradient>
+      </defs>
+      <rect x="3" y="3" width="144" height="144" rx="36" fill="#0f141b" stroke="#243040" stroke-width="2"/>
+      <path id="m-trunk" d="M52 112 V38" stroke="url(#lg)" stroke-width="9" stroke-linecap="round"/>
+      <path id="m-branch" d="M52 92 C52 70 98 74 98 50" stroke="url(#lg)" stroke-width="9" stroke-linecap="round"/>
+      <circle id="m-n1" cx="52" cy="38" r="11" fill="#0f141b" stroke="#5eead4" stroke-width="7"/>
+      <circle id="m-n2" cx="52" cy="112" r="11" fill="#0f141b" stroke="#5eead4" stroke-width="7"/>
+      <circle id="m-n3" cx="98" cy="46" r="11" fill="#0f141b" stroke="#60a5fa" stroke-width="7"/>
+      <path id="m-swish" d="M80 118 Q104 112 118 92" stroke="#e6edf3" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+      <path id="m-swish2" d="M90 128 Q114 120 126 104" stroke="#e6edf3" stroke-width="4" stroke-linecap="round" opacity=".5"/>
+    </svg>
+    <div id="word"></div>
+    <div id="tag">Find and delete stale git branches. One command.</div>
+    <div id="install"><span class="ps">$</span><span id="inst"></span><span class="cursor" id="cur2" style="height:34px;width:16px"></span><span class="shine" id="shine"></span></div>
+  </div>
+  <div id="vignette"></div>
+</div>
+
+<script>
+(() => {
+  const DUR = 8;
+  const $ = id => document.getElementById(id);
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const prog = (t, a, b) => clamp((t - a) / (b - a));
+  const easeOut = x => 1 - Math.pow(1 - x, 3);
+  const easeInOut = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const easeOutBack = x => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+  const lerp = (a, b, x) => a + (b - a) * x;
+
+  // ---------- Terminal content ----------
+  const CMD = 'branchsweep --older-than 60d';
+  const BR = [
+    ['main',               '2h ago',   'protected'],
+    ['feat/checkout-v3',   '3d ago',   'active'],
+    ['fix/login-redirect', '94d ago',  'stale'],
+    ['wip/dark-mode',      '211d ago', 'stale'],
+    ['release/3.0',        '1d ago',   'active'],
+    ['spike/graphql',      '163d ago', 'stale'],
+    ['hotfix/2.4.1',       '402d ago', 'stale'],
+    ['test/flaky-ci',      '127d ago', 'stale'],
+    ['chore/deps-bump',    '88d ago',  'stale'],
+  ];
+  const COL = { protected: '#60a5fa', active: '#3fd68f', stale: '#f5b54a' };
+  const rowsEl = $('rows');
+  const rows = BR.map(([name, age, kind], i) => {
+    const el = document.createElement('div');
+    el.className = 'row';
+    el.innerHTML = `<span class="b" style="background:${COL[kind]}"></span><span class="name">${name}<span class="strike"></span></span><span class="age">${age}</span><span class="tag" style="color:${COL[kind]}">${kind}</span>`;
+    rowsEl.appendChild(el);
+    return { el, kind, name: el.querySelector('.name'), strike: el.querySelector('.strike'), tag: el.querySelector('.tag'), dot: el.querySelector('.b'), i };
+  });
+  // measure strike widths once fonts are in
+  const measure = () => rows.forEach(r => { r.w = r.name.firstChild ? r.name.getBoundingClientRect().width : 200; });
+  const stale = rows.filter(r => r.kind === 'stale');
+  stale.forEach((r, k) => r.k = k);
+
+  // ---------- Brand wordmark ----------
+  const word = $('word');
+  const letters = [];
+  [...'branch'].forEach(c => { const s = document.createElement('span'); s.textContent = c; word.appendChild(s); letters.push(s); });
+  const sw = document.createElement('span'); sw.className = 'sweep'; word.appendChild(sw);
+  [...'sweep'].forEach(c => { const s = document.createElement('span'); s.textContent = c; sw.appendChild(s); letters.push(s); });
+  const INSTALL = ' npm i -g branchsweep';
+
+  const pathLen = id => { const p = $(id); const L = p.getTotalLength(); p.style.strokeDasharray = L; return [p, L]; };
+  const marks = ['m-trunk', 'm-branch', 'm-swish', 'm-swish2'].map(pathLen);
+
+  // ---------- Render at time t (seconds) ----------
+  function render(t) {
+    // background drift
+    $('g1').style.transform = `translate(${Math.sin(t * .5) * 30}px, ${t * 8}px)`;
+    $('g2').style.transform = `translate(${-t * 10}px, ${Math.cos(t * .6) * 25}px)`;
+
+    // --- Terminal in / out
+    const tin = easeOut(prog(t, 0, .6));
+    const tout = easeInOut(prog(t, 5.55, 6.25));
+    const term = $('term');
+    term.style.opacity = (tin * (1 - tout)).toFixed(3);
+    term.style.transform = `translateY(${(1 - tin) * 40 - tout * 30}px) scale(${(0.96 + .04 * tin) * (1 - .1 * tout)})`;
+    term.style.filter = tout > 0 ? `blur(${tout * 14}px)` : 'none';
+    term.style.display = t > 6.3 ? 'none' : 'block';
+
+    // typing
+    const nType = Math.floor(clamp((t - .55) / .85) * CMD.length);
+    $('cmd').textContent = CMD.slice(0, nType);
+    const typing = t > .55 && t < 1.45;
+    $('cur').style.opacity = t > 1.6 ? 0 : (typing || Math.floor(t * 2.4) % 2 === 0 ? 1 : 0);
+
+    // scanning line
+    const sp = '⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏';
+    const scan = $('scan');
+    if (t < 1.6) scan.textContent = '';
+    else if (t < 2.05) scan.innerHTML = `<span style="color:#5eead4">${sp[Math.floor(t * 20) % sp.length]}</span> scanning 9 local branches…`;
+    else scan.innerHTML = `<span style="color:#5eead4">●</span> 9 branches · <span style="color:#f5b54a">6 stale</span> (no commits in 60 days)`;
+    scan.style.opacity = easeOut(prog(t, 1.6, 1.8));
+
+    // rows: reveal 2.05 → 3.0, beam 3.15 → 3.85, collapse 3.95 → 4.95
+    let y = 0;
+    rows.forEach((r, i) => {
+      const rv = easeOut(prog(t, 2.05 + i * .085, 2.4 + i * .085));
+      const isStale = r.kind === 'stale';
+      // beam sweeps left→right across the name column
+      const beamX = lerp(-40, 860, easeInOut(prog(t, 3.15, 3.85)));
+      const hit = isStale ? clamp((beamX - 34) / (r.w || 260)) : 0;
+      const col = isStale ? easeOut(prog(t, 3.95 + r.k * .09, 4.4 + r.k * .09)) : 0;
+      const h = 46 * (1 - col);
+      r.el.style.transform = `translate(${(1 - rv) * -24 + col * -60}px, ${y}px)`;
+      r.el.style.opacity = (rv * (1 - col)).toFixed(3);
+      if (isStale) {
+        r.strike.style.width = (r.w || 260) + 12 + 'px';
+        r.strike.style.transform = `scaleX(${hit})`;
+        r.name.style.color = hit > 0 ? `rgb(${Math.round(lerp(230, 255, hit))},${Math.round(lerp(237, 107, hit))},${Math.round(lerp(243, 107, hit))})` : '';
+        if (hit >= 1) { r.tag.textContent = 'deleted'; r.tag.style.color = '#ff6b6b'; r.dot.style.background = '#ff6b6b'; }
+        else { r.tag.textContent = 'stale'; r.tag.style.color = COL.stale; r.dot.style.background = COL.stale; }
+      } else {
+        // kept rows get a tiny highlight after the sweep
+        const k = prog(t, 4.6, 5.0);
+        r.el.style.textShadow = k > 0 ? `0 0 ${18 * Math.sin(k * Math.PI)}px rgba(63,214,143,.6)` : 'none';
+      }
+      y += h;
+    });
+    const beam = $('beam');
+    const bp = prog(t, 3.15, 3.85);
+    beam.style.left = lerp(-40, 860, easeInOut(bp)) + 'px';
+    beam.style.opacity = bp > 0 && bp < 1 ? Math.sin(bp * Math.PI) ** .4 : 0;
+
+    // summary
+    const deleted = stale.filter(r => t >= 4.15 + r.k * .09).length;
+    const sm = $('summary');
+    sm.style.opacity = easeOut(prog(t, 4.05, 4.3));
+    sm.style.transform = `translateY(${(1 - easeOut(prog(t, 4.05, 4.3))) * 12}px)`;
+    $('sumtext').innerHTML = `Deleted <b style="color:#fff">${deleted}</b> stale branch${deleted === 1 ? '' : 'es'} · kept 3 · <span style="color:#6e7b8a">0.4s</span>`;
+
+    // --- Brand
+    const brand = $('brand');
+    brand.style.opacity = t < 5.9 ? 0 : 1;
+    const mk = easeOutBack(prog(t, 5.95, 6.6));
+    const mark = $('mark');
+    mark.style.opacity = clamp(prog(t, 5.95, 6.3));
+    mark.style.transform = `scale(${lerp(.6, 1, mk)}) rotate(${(1 - mk) * -12}deg)`;
+    const drawT = [[6.0, 6.45], [6.2, 6.65], [6.55, 6.85], [6.62, 6.92]];
+    marks.forEach(([p, L], i) => { p.style.strokeDashoffset = L * (1 - easeOut(prog(t, ...drawT[i]))); });
+    ['m-n1', 'm-n2', 'm-n3'].forEach((id, i) => {
+      const s = easeOutBack(prog(t, 6.1 + i * .12, 6.45 + i * .12));
+      const c = $(id); c.style.transformOrigin = `${c.getAttribute('cx')}px ${c.getAttribute('cy')}px`; c.style.transform = `scale(${s})`;
+    });
+
+    letters.forEach((s, i) => {
+      const p = easeOut(prog(t, 6.15 + i * .035, 6.65 + i * .035));
+      s.style.opacity = p.toFixed(3);
+      s.style.transform = `translateY(${(1 - p) * 50}px)`;
+      s.style.filter = p < 1 ? `blur(${(1 - p) * 8}px)` : 'none';
+    });
+    const tg = easeOut(prog(t, 6.6, 7.05));
+    $('tag').style.opacity = tg; $('tag').style.transform = `translateY(${(1 - tg) * 16}px)`;
+
+    const ins = easeOut(prog(t, 6.85, 7.25));
+    $('install').style.opacity = ins;
+    $('install').style.transform = `translateY(${(1 - ins) * 20}px) scale(${.97 + .03 * ins})`;
+    const ni = Math.floor(clamp((t - 7.0) / .55) * INSTALL.length);
+    $('inst').textContent = INSTALL.slice(0, ni);
+    $('cur2').style.opacity = t >= DUR ? 1 : (t < 7.55 || Math.floor(t * 2.4) % 2 === 0 ? 1 : 0);
+    const sh = prog(t, 7.45, 7.95);
+    $('shine').style.left = lerp(-140, 760, easeInOut(sh)) + 'px';
+    $('shine').style.opacity = sh > 0 && sh < 1 ? 1 : 0;
+  }
+
+  let start = null;
+  function frame(now) {
+    if (start === null) start = now;
+    const t = Math.min(DUR, (now - start) / 1000);
+    render(t);
+    if (t < DUR) requestAnimationFrame(frame);
+  }
+  render(0);
+  const seek = /[#&?]t=([\d.]+)/.exec(location.hash + location.search);
+  const go = () => { measure(); if (seek) render(Math.min(DUR, +seek[1])); else requestAnimationFrame(frame); };
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(go);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kage CI — notifications</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/400.css">
+<style>
+  :root { --w: 1080px; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; background: #07080c; overflow: hidden; }
+  body { display: grid; place-items: center; }
+  #stage {
+    position: relative; width: 1080px; height: 1080px; overflow: hidden;
+    background: radial-gradient(120% 90% at 50% 0%, #121522 0%, #0a0b11 55%, #07080c 100%);
+    font-family: Inter, -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased; color: #eef0f6;
+  }
+  /* ambient layer */
+  .glow { position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0; will-change: transform, opacity; }
+  .g1 { width: 620px; height: 620px; left: 80px; top: 120px; background: radial-gradient(circle, rgba(52,211,153,.30), transparent 65%); }
+  .g2 { width: 680px; height: 680px; left: 420px; top: 380px; background: radial-gradient(circle, rgba(129,140,248,.30), transparent 65%); }
+  .g3 { width: 520px; height: 520px; left: 300px; top: 620px; background: radial-gradient(circle, rgba(56,189,248,.22), transparent 65%); }
+  .grid {
+    position: absolute; inset: 0; opacity: 0;
+    background-image: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1.4px);
+    background-size: 36px 36px;
+    -webkit-mask-image: radial-gradient(70% 70% at 50% 50%, #000 30%, transparent 100%);
+            mask-image: radial-gradient(70% 70% at 50% 50%, #000 30%, transparent 100%);
+  }
+  .vignette { position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(85% 85% at 50% 50%, transparent 55%, rgba(0,0,0,.55) 100%); }
+
+  /* header (appears on settle) */
+  #header {
+    position: absolute; left: 180px; top: 0; width: 720px; display: flex; align-items: center; justify-content: space-between;
+    opacity: 0; will-change: transform, opacity;
+  }
+  #header .l { display: flex; align-items: center; gap: 14px; font-size: 22px; font-weight: 600; letter-spacing: -.01em; color: #e9ebf3; }
+  #header .dot { width: 10px; height: 10px; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 0 rgba(52,211,153,.5); }
+  #header .pill {
+    font-size: 17px; font-weight: 500; color: #a7f3d0; padding: 7px 14px; border-radius: 999px;
+    background: rgba(52,211,153,.10); border: 1px solid rgba(52,211,153,.25);
+  }
+
+  /* cards */
+  .card {
+    position: absolute; left: 180px; top: 0; width: 720px; height: 132px; border-radius: 26px;
+    background: linear-gradient(180deg, rgba(34,37,50,.92), rgba(24,26,36,.92));
+    border: 1px solid rgba(255,255,255,.08);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+    display: flex; align-items: center; gap: 24px; padding: 0 30px 0 28px;
+    opacity: 0; will-change: transform, opacity; overflow: hidden;
+    transform-origin: 50% 0%;
+  }
+  .shadow {
+    position: absolute; left: 180px; top: 0; width: 720px; height: 132px; border-radius: 26px;
+    box-shadow: 0 30px 60px -18px rgba(0,0,0,.75), 0 10px 22px -10px rgba(0,0,0,.6);
+    opacity: 0; will-change: transform, opacity; transform-origin: 50% 0%;
+  }
+  .sweep {
+    position: absolute; top: 0; bottom: 0; left: 0; width: 260px; pointer-events: none;
+    background: linear-gradient(100deg, transparent 0%, rgba(255,255,255,.07) 50%, transparent 100%);
+    transform: translateX(-300px);
+  }
+  .icon {
+    flex: none; width: 72px; height: 72px; border-radius: 20px; display: grid; place-items: center;
+    will-change: transform; transform: scale(.6); opacity: 0;
+  }
+  .icon svg { width: 38px; height: 38px; overflow: visible; }
+  .icon path, .icon circle, .icon line { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .i-green  { background: linear-gradient(145deg, #34d399, #059669); box-shadow: 0 8px 24px -8px rgba(16,185,129,.7), inset 0 1px 0 rgba(255,255,255,.3); }
+  .i-violet { background: linear-gradient(145deg, #a78bfa, #6d28d9); box-shadow: 0 8px 24px -8px rgba(139,92,246,.7), inset 0 1px 0 rgba(255,255,255,.3); }
+  .i-blue   { background: linear-gradient(145deg, #38bdf8, #2563eb); box-shadow: 0 8px 24px -8px rgba(59,130,246,.7), inset 0 1px 0 rgba(255,255,255,.3); }
+  .body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+  .row { display: flex; align-items: baseline; justify-content: space-between; opacity: 0; will-change: transform, opacity; }
+  .app { font-size: 15px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #8b90a3; }
+  .time { font-size: 16px; font-weight: 500; color: #6b7083; }
+  .title { font-size: 29px; font-weight: 600; letter-spacing: -.015em; color: #f4f5fa; opacity: 0; will-change: transform, opacity; }
+  .meta { font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; font-size: 17px; color: #9298ab; opacity: 0; will-change: transform, opacity; white-space: nowrap; }
+  .meta b { font-weight: 400; color: #c9cddb; }
+  .meta .ok { color: #6ee7b7; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="grid"></div>
+  <div class="glow g1"></div>
+  <div class="glow g2"></div>
+  <div class="glow g3"></div>
+
+  <div id="header"><div class="l"><span class="dot"></span>Kage CI</div><div class="pill">3 new</div></div>
+
+  <div class="shadow" data-i="0"></div>
+  <div class="shadow" data-i="1"></div>
+  <div class="shadow" data-i="2"></div>
+
+  <div class="card" data-i="0">
+    <div class="sweep"></div>
+    <div class="icon i-green"><svg viewBox="0 0 24 24"><path class="draw" d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <div class="body">
+      <div class="row"><span class="app">Kage CI</span><span class="time">now</span></div>
+      <div class="title">Build passed</div>
+      <div class="meta"><b>main</b> · 342 tests <span class="ok">✓</span> · 1m 48s</div>
+    </div>
+  </div>
+
+  <div class="card" data-i="1">
+    <div class="sweep"></div>
+    <div class="icon i-violet"><svg viewBox="0 0 24 24">
+      <circle class="draw" cx="6" cy="5.5" r="2.4"/><circle class="draw" cx="6" cy="18.5" r="2.4"/><circle class="draw" cx="18" cy="18.5" r="2.4"/>
+      <path class="draw" d="M6 8v8"/><path class="draw" d="M18 16V11a4 4 0 0 0-4-4h-3.5"/><path class="draw" d="M12.5 4.8L10.3 7l2.2 2.2"/>
+    </svg></div>
+    <div class="body">
+      <div class="row"><span class="app">Kage CI</span><span class="time">now</span></div>
+      <div class="title">PR #128 approved</div>
+      <div class="meta"><b>feat/edge-cache</b> · 2 reviews · ready to merge</div>
+    </div>
+  </div>
+
+  <div class="card" data-i="2">
+    <div class="sweep"></div>
+    <div class="icon i-blue"><svg viewBox="0 0 24 24">
+      <path class="draw" d="M12 16V4.5"/><path class="draw" d="M7 9.5l5-5 5 5"/><path class="draw" d="M4.5 19.5h15"/>
+    </svg></div>
+    <div class="body">
+      <div class="row"><span class="app">Kage CI</span><span class="time">now</span></div>
+      <div class="title">Deployed to production</div>
+      <div class="meta"><b>v2.8.0</b> · 3 regions · healthy</div>
+    </div>
+  </div>
+
+  <div class="vignette"></div>
+</div>
+
+<script>
+(() => {
+  // ---------- easing ----------
+  function bezier(x1, y1, x2, y2) {
+    const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+    const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    const sx = t => ((ax * t + bx) * t + cx) * t, sy = t => ((ay * t + by) * t + cy) * t;
+    const dx = t => (3 * ax * t + 2 * bx) * t + cx;
+    return x => {
+      if (x <= 0) return 0; if (x >= 1) return 1;
+      let t = x;
+      for (let i = 0; i < 8; i++) { const e = sx(t) - x, d = dx(t); if (Math.abs(e) < 1e-6 || Math.abs(d) < 1e-6) break; t -= e / d; }
+      return sy(t);
+    };
+  }
+  const E = {
+    enter:  bezier(0.05, 0.7, 0.1, 1),        // MD3 emphasized decelerate — signature entrance
+    move:   bezier(0.2, 0, 0, 1),             // on-screen reflow
+    soft:   bezier(0.4, 0, 0.2, 1),           // ambient / settle
+    pop:    bezier(0.34, 1.45, 0.64, 1),      // light elements (icons): small overshoot
+    paper:  bezier(0.22, 1.12, 0.36, 1),      // cards: ~4% overshoot (paper)
+  };
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const prog = (t, start, dur) => clamp((t - start) / dur);
+  const lerp = (a, b, p) => a + (b - a) * p;
+
+  // ---------- timeline (seconds) ----------
+  const ARRIVE = [0.45, 1.65, 2.85];   // card entrances
+  const SETTLE = 4.15;                  // stack settles, header arrives
+  const CARD_H = 132, GAP = 18, HEADER_H = 58;
+
+  const cards = [...document.querySelectorAll('.card')];
+  const shadows = [...document.querySelectorAll('.shadow')];
+  const header = document.getElementById('header');
+  const glows = [...document.querySelectorAll('.glow')];
+  const grid = document.querySelector('.grid');
+  const dot = header.querySelector('.dot');
+
+  // prepare stroke-draw paths
+  document.querySelectorAll('.draw').forEach(p => {
+    const L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L; p.__L = L;
+  });
+
+  // Layout: n cards visible, newest on top; group is vertically centered.
+  function layout(n, withHeader) {
+    const h = n * CARD_H + Math.max(0, n - 1) * GAP + (withHeader ? HEADER_H : 0);
+    const top = 540 - h / 2 + (withHeader ? HEADER_H : 0);
+    const ys = [];
+    for (let k = 0; k < n; k++) ys[k] = top + (n - 1 - k) * (CARD_H + GAP); // k = arrival order
+    return { ys, top, headerY: top - HEADER_H };
+  }
+  const L1 = layout(1), L2 = layout(2), L3 = layout(3), LS = layout(3, true);
+
+  // y of card k at time t: chains reflows driven by each later arrival + the settle
+  function cardY(k, t) {
+    const stages = [L1, L2, L3, LS];
+    const starts = [ARRIVE[0], ARRIVE[1], ARRIVE[2], SETTLE];
+    const durs = [0, 0.62, 0.62, 0.8];
+    const eases = [null, E.move, E.move, E.soft];
+    let y = stages[k].ys[k];
+    for (let s = k + 1; s < stages.length; s++) {
+      const p = eases[s](prog(t, starts[s], durs[s]));
+      y = lerp(y, stages[s].ys[k], p);
+    }
+    return y;
+  }
+
+  function render(ms) {
+    const t = ms / 1000;
+
+    // ambient: background fades up, glows drift slowly (sine, counter-directional)
+    const bg = E.soft(prog(t, 0, 1.2));
+    grid.style.opacity = (0.9 * bg).toFixed(3);
+    const drift = [
+      [Math.sin(t * 0.55) * 26, Math.cos(t * 0.42) * 18],
+      [Math.cos(t * 0.47) * -30, Math.sin(t * 0.38) * 22],
+      [Math.sin(t * 0.33 + 1) * 24, Math.cos(t * 0.5) * -16],
+    ];
+    // each glow brightens a touch when its card arrives
+    glows.forEach((g, i) => {
+      const lift = E.soft(prog(t, ARRIVE[i], 0.9));
+      const breathe = 1 + Math.sin(t * 0.9 + i * 2) * 0.035;
+      g.style.opacity = (bg * (0.45 + 0.55 * lift)).toFixed(3);
+      g.style.transform = `translate(${drift[i][0]}px, ${drift[i][1] - t * 4}px) scale(${breathe})`;
+    });
+
+    // cards
+    cards.forEach((card, k) => {
+      const a = ARRIVE[k];
+      const pIn = prog(t, a, 0.62);
+      const eIn = E.paper(pIn);
+      const fade = E.enter(prog(t, a, 0.32));
+      // entrance: drop in from above (all from same direction), with slight scale-up
+      const yIn = lerp(-56, 0, eIn);
+      const sIn = lerp(0.94, 1, E.enter(pIn));
+      // older cards recede slightly as new ones arrive, then all re-align on settle
+      const newer = ARRIVE.filter((x, j) => j > k).reduce((acc, x) => acc + E.move(prog(t, x, 0.62)), 0);
+      const settleP = E.soft(prog(t, SETTLE, 0.8));
+      const depth = newer * (1 - settleP);
+      const scale = sIn * (1 - 0.018 * depth);
+      const dim = 1 - 0.1 * depth;
+
+      const y = cardY(k, t) + yIn;
+      card.style.opacity = fade.toFixed(3);
+      card.style.transform = `translateY(${y.toFixed(2)}px) scale(${scale.toFixed(4)})`;
+      card.style.filter = `brightness(${dim.toFixed(3)})`;
+
+      // shadow follows the card ~60ms late (follow-through), grows in as it lands
+      const tsh = t - 0.06;
+      const pS = prog(tsh, a, 0.62);
+      const yS = cardY(k, tsh) + lerp(-56, 0, E.paper(pS)) + lerp(-6, 0, E.soft(pS));
+      shadows[k].style.opacity = (E.soft(prog(tsh, a, 0.55)) * dim).toFixed(3);
+      shadows[k].style.transform = `translateY(${yS.toFixed(2)}px) scale(${(scale * lerp(0.9, 1, E.soft(pS))).toFixed(4)})`;
+
+      // secondary: icon pops and its glyph draws, text cascades (40ms stagger)
+      const icon = card.querySelector('.icon');
+      const pI = prog(t, a + 0.14, 0.42);
+      icon.style.opacity = E.enter(prog(t, a + 0.14, 0.18)).toFixed(3);
+      icon.style.transform = `scale(${lerp(0.55, 1, E.pop(pI)).toFixed(4)})`;
+      const draws = card.querySelectorAll('.draw');
+      draws.forEach((d, j) => {
+        const pd = E.move(prog(t, a + 0.26 + j * 0.05, 0.42));
+        d.style.strokeDashoffset = (d.__L * (1 - pd)).toFixed(2);
+      });
+      [card.querySelector('.row'), card.querySelector('.title'), card.querySelector('.meta')].forEach((el, j) => {
+        const pt = prog(t, a + 0.18 + j * 0.045, 0.45);
+        el.style.opacity = E.enter(pt).toFixed(3);
+        el.style.transform = `translateY(${lerp(10, 0, E.enter(pt)).toFixed(2)}px)`;
+      });
+
+      // landing glint: a soft light sweep across the card once it lands
+      const sw = E.soft(prog(t, a + 0.3, 0.9));
+      card.querySelector('.sweep').style.transform = `translateX(${lerp(-300, 760, sw).toFixed(1)}px)`;
+    });
+
+    // settle: header slides down into place above the stack
+    const pH = prog(t, SETTLE + 0.18, 0.7);
+    header.style.opacity = E.enter(pH).toFixed(3);
+    header.style.transform = `translateY(${(LS.headerY + lerp(-14, 0, E.enter(pH))).toFixed(2)}px)`;
+    // live dot: a single calm ring pulse after settle
+    const pr = prog(t, SETTLE + 0.7, 1.0);
+    dot.style.boxShadow = `0 0 0 ${(lerp(0, 10, E.soft(pr))).toFixed(2)}px rgba(52,211,153,${(0.45 * (1 - pr)).toFixed(3)})`;
+  }
+
+  // 6 s piece; hold the final frame after that (ambient frozen at 6 s).
+  const DURATION = 6000;
+  let t0 = null;
+  function frame(now) {
+    if (t0 === null) t0 = now;
+    const el = Math.min(now - t0, DURATION);
+    render(el);
+    if (el < DURATION) requestAnimationFrame(frame);
+  }
+  // Debug/still hook: index.html#t=2.4 renders a frozen frame at 2.4 s.
+  const m = location.hash.match(/t=([\d.]+)/);
+  if (m) { render(Math.min(parseFloat(m[1]) * 1000, DURATION)); return; }
+  render(0);
+  const start = () => requestAnimationFrame(frame);
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start);
+})();
+</script>
+</body>
+</html>

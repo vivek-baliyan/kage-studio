@@ -44,33 +44,25 @@
     {
      "who": "parshuram",
      "move": "lower-in",
-     "at": "परशुराम,",
+     "at": "विष्णु",
      "dur": 2.4
     },
     {
      "who": "parshuram",
-     "move": "effect",
-     "at": "धरती",
-     "args": {
-      "kind": "petals"
-     }
-    },
-    {
-     "who": "parshuram",
      "move": "halo-lit",
-     "at": "कार्तवीर्य#1",
+     "at": "भागवत",
      "dur": 1.0
     },
     {
      "who": "parshuram",
      "move": "raise-prop",
-     "at": "कार्तवीर्य#1",
+     "at": "उन्हीं",
      "dur": 0.9
     },
     {
      "who": "drummer",
      "move": "big-hit",
-     "at": "मार",
+     "at": "मारा,",
      "dur": 0.56
     },
     {
@@ -78,15 +70,6 @@
      "move": "cheer",
      "at": "क्यों",
      "dur": 1.6
-    },
-    {
-     "who": "parshuram",
-     "move": "mudra",
-     "at": "ग्रंथों",
-     "dur": 0.7,
-     "args": {
-      "name": "abhaya"
-     }
     }
    ],
    "shots": [
@@ -95,17 +78,197 @@
      "shot": "wide"
     },
     {
-     "at": "जिन्होंने",
+     "at": "पर",
      "shot": "push",
      "on": "parshuram"
     },
     {
-     "at": "तो#1",
+     "at": "उन्हीं",
      "shot": "wide"
     },
     {
-     "at": "आज",
+     "at": "फिर",
      "shot": "locked"
+    }
+   ],
+   "beats": [
+    {
+     "at": "दस",
+     "world": "lanka",
+     "who": [
+      {
+       "id": "ravan",
+       "x": 1240,
+       "y": 690,
+       "s": 1.25,
+       "raise": 1
+      }
+     ],
+     "card": {
+      "name": "रावण",
+      "sub": "दस सिर वाला लंकापति"
+     },
+     "zoom": [
+      1,
+      1.1
+     ],
+     "focus": [
+      1200,
+      520
+     ]
+    },
+    {
+     "at": "पर",
+     "world": "sky",
+     "who": [
+      {
+       "id": "parshuram",
+       "x": 960,
+       "y": 660,
+       "s": 1.15
+      }
+     ],
+     "zoom": [
+      1.18,
+      1.0
+     ],
+     "focus": [
+      960,
+      480
+     ]
+    },
+    {
+     "at": "परशुराम,",
+     "world": "ashram",
+     "who": [
+      {
+       "id": "parshuram",
+       "x": 1220,
+       "y": 660,
+       "s": 1.2,
+       "enter": false,
+       "raise": 1
+      }
+     ],
+     "card": {
+      "name": "परशुराम",
+      "sub": "ऋषि जमदग्नि के पुत्र"
+     },
+     "zoom": [
+      1,
+      1.1
+     ],
+     "focus": [
+      1200,
+      500
+     ]
+    },
+    {
+     "at": "माहिष्मती",
+     "world": "narmada",
+     "who": [
+      {
+       "id": "kartavirya",
+       "x": 700,
+       "y": 670,
+       "s": 1.2
+      }
+     ],
+     "card": {
+      "name": "कार्तवीर्य अर्जुन",
+      "sub": "माहिष्मती का राजा, हज़ार भुजाओं वाला",
+      "side": "right"
+     },
+     "zoom": [
+      1.14,
+      1.0
+     ],
+     "focus": [
+      760,
+      500
+     ]
+    },
+    {
+     "at": "उन्हीं",
+     "world": "narmada",
+     "who": [
+      {
+       "id": "parshuram",
+       "x": 520,
+       "y": 680,
+       "s": 1.05,
+       "raise": 1
+      },
+      {
+       "id": "kartavirya",
+       "x": 1380,
+       "y": 680,
+       "s": 1.0,
+       "enter": false
+      }
+     ],
+     "zoom": [
+      1,
+      1.12
+     ],
+     "focus": [
+      960,
+      520
+     ]
+    },
+    {
+     "at": "जिसने",
+     "world": "narmada",
+     "who": [
+      {
+       "id": "kartavirya",
+       "x": 720,
+       "y": 690,
+       "s": 1.15,
+       "enter": false
+      },
+      {
+       "id": "ravan",
+       "x": 1450,
+       "y": 760,
+       "s": 0.8
+      }
+     ],
+     "zoom": [
+      1.08,
+      1.0
+     ],
+     "focus": [
+      960,
+      540
+     ]
+    },
+    {
+     "at": "फिर",
+     "world": "sky",
+     "who": [
+      {
+       "id": "parshuram",
+       "x": 420,
+       "y": 690,
+       "s": 0.9,
+       "enter": false
+      },
+      {
+       "id": "ravan",
+       "x": 1420,
+       "y": 700,
+       "s": 0.95
+      }
+     ],
+     "zoom": [
+      1,
+      1.14
+     ],
+     "focus": [
+      960,
+      500
+     ]
     }
    ]
   },
@@ -117,10 +280,9 @@
     9,
     10,
     11,
-    12,
-    13
+    12
    ],
-   "music": "story-calm",
+   "music": "story-kathputli",
    "cast": [
     {
      "id": "ravan",
@@ -137,14 +299,14 @@
     {
      "who": "sutradhar",
      "move": "hop",
-     "at": "सुनो#1",
+     "at": "दस",
      "dur": 0.5,
      "offset": -0.2
     },
     {
      "who": "ravan",
      "move": "glide",
-     "at": "सुनो#1",
+     "at": "दस",
      "dur": 2.0,
      "offset": 0.3,
      "args": {
@@ -194,20 +356,127 @@
      "shot": "follow",
      "on": "ravan"
     }
+   ],
+   "beats": [
+    {
+     "at": "दस",
+     "world": "lanka",
+     "who": [
+      {
+       "id": "ravan",
+       "x": 1180,
+       "y": 700,
+       "s": 1.2
+      }
+     ],
+     "zoom": [
+      1,
+      1.08
+     ],
+     "focus": [
+      1150,
+      540
+     ]
+    },
+    {
+     "at": "माँगा",
+     "world": "sky",
+     "who": [
+      {
+       "id": "ravan",
+       "x": 960,
+       "y": 700,
+       "s": 1.2,
+       "enter": false
+      }
+     ],
+     "zoom": [
+      1.25,
+      1.08
+     ],
+     "focus": [
+      960,
+      450
+     ]
+    },
+    {
+     "at": "यक्ष,",
+     "world": "lanka",
+     "who": [
+      {
+       "id": "ravan",
+       "x": 720,
+       "y": 690,
+       "s": 1.2,
+       "enter": false,
+       "raise": 1
+      }
+     ],
+     "zoom": [
+      1.05,
+      1.16
+     ],
+     "focus": [
+      780,
+      500
+     ]
+    },
+    {
+     "at": "पर#1",
+     "world": "lanka",
+     "who": [
+      {
+       "id": "ravan",
+       "x": 960,
+       "y": 720,
+       "s": 1.0,
+       "enter": false
+      }
+     ],
+     "zoom": [
+      1.3,
+      1.0
+     ],
+     "focus": [
+      960,
+      470
+     ]
+    },
+    {
+     "at": "यही",
+     "world": "sky",
+     "who": [
+      {
+       "id": "ravan",
+       "x": 960,
+       "y": 780,
+       "s": 0.85,
+       "enter": false
+      }
+     ],
+     "zoom": [
+      1,
+      1.2
+     ],
+     "focus": [
+      960,
+      560
+     ]
+    }
    ]
   },
   {
    "id": "e1-boon",
    "type": "evidence",
    "lines": [
+    13,
     14,
     15,
     16,
     17,
     18,
     19,
-    20,
-    21
+    20
    ],
    "music": "evidence",
    "evidence": {
@@ -223,14 +492,14 @@
    "id": "s4-kartavirya-binds",
    "type": "stage",
    "lines": [
+    21,
     22,
     23,
     24,
     25,
-    26,
-    27
+    26
    ],
-   "music": "story-tension",
+   "music": "story-kathputli",
    "cast": [
     {
      "id": "ravan",
@@ -325,7 +594,7 @@
     {
      "who": "ravan",
      "move": "tilt",
-     "at": "छूटा",
+     "at": "पाया",
      "dur": 0.5,
      "args": {
       "deg": 0
@@ -334,7 +603,7 @@
     {
      "who": "ravan",
      "move": "glide",
-     "at": "बार।",
+     "at": "उद्धार।",
      "dur": 1.5,
      "args": {
       "to": 1720
@@ -367,13 +636,10 @@
    "id": "e2-bound",
    "type": "evidence",
    "lines": [
+    27,
     28,
     29,
-    30,
-    31,
-    32,
-    33,
-    34
+    30
    ],
    "music": "evidence",
    "evidence": {
@@ -389,14 +655,14 @@
    "id": "s6-parshuram-kartavirya",
    "type": "stage",
    "lines": [
+    31,
+    32,
+    33,
+    34,
     35,
-    36,
-    37,
-    38,
-    39,
-    40
+    36
    ],
-   "music": "wrath",
+   "music": "story-kathputli",
    "cast": [
     {
      "id": "jamadagni",
@@ -558,13 +824,11 @@
    "id": "e3-axe",
    "type": "evidence",
    "lines": [
-    41,
-    42,
-    43,
-    44,
-    45,
-    46,
-    47
+    37,
+    38,
+    39,
+    40,
+    41
    ],
    "music": "evidence",
    "evidence": {
@@ -580,10 +844,12 @@
    "id": "s7-puzzle",
    "type": "stage",
    "lines": [
-    48,
-    49,
-    50,
-    51
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
    ],
    "music": "story-tension",
    "cast": [
@@ -644,14 +910,8 @@
     {
      "who": "drummer",
      "move": "roll",
-     "at": "फिर",
+     "at": "पर#1",
      "dur": 1.4
-    },
-    {
-     "who": "sutradhar",
-     "move": "cheer",
-     "at": "क्या",
-     "dur": 1.6
     }
    ],
    "shots": [
@@ -660,46 +920,71 @@
      "shot": "wide"
     },
     {
-     "at": "रावण#1",
+     "at": "अर्जुन",
      "shot": "close",
      "on": "ravan"
     },
     {
-     "at": "क्या",
+     "at": "पहला",
      "shot": "locked"
     }
    ]
   },
   {
-   "id": "e4-assigned",
+   "id": "e6-brahmin",
    "type": "evidence",
+   "music": "evidence",
+   "evidence": {
+    "verse": "एतस्मिन्नन्तरे राम पुलस्त्यतनयो द्विजः । अग्निहोत्रमुपातिष्ठच्चतुर्थ इव पावकः ॥",
+    "citation": "वाल्मीकि रामायण 7.9.6, 11, 14, 22–23 (विकिस्रोत पाठ)",
+    "translation": "हे राम, इसी बीच पुलस्त्य के पुत्र, वे द्विज, चौथी अग्नि के समान अग्निहोत्र में बैठे थे।",
+    "highlight": "द्विजः",
+    "belief": "रावण ब्राह्मण था, इसलिए परशुराम ने उसे छोड़ा।",
+    "text": "पिता द्विज थे; पर छोड़ने का कारण जाँचे गए सर्गों में नहीं मिला।"
+   },
    "lines": [
+    48,
+    49,
+    50,
+    51,
     52,
     53,
     54,
-    55,
-    56,
-    57,
-    58
-   ],
+    55
+   ]
+  },
+  {
+   "id": "e7-retired",
+   "type": "evidence",
    "music": "evidence",
    "evidence": {
-    "verse": "विष्णो पुत्रत्वमागच्छ कृत्वाऽऽत्मानं चतुर्विधम् । तत्र त्वं मानुषो भूत्वा प्रवृद्धं लोककण्टकम् । अवध्यं दैवतैर्विष्णो समरे जहि रावणम् ।",
-    "citation": "वाल्मीकि रामायण 1.15.21–22 (विकिस्रोत पाठ)",
-    "translation": "हे विष्णु, स्वयं को चार भागों में करके पुत्र बनो; वहाँ मनुष्य होकर, लोक के काँटे और देवताओं से अवध्य रावण को युद्ध में मारो।",
-    "highlight": "मानुषो भूत्वा",
-    "belief": "परशुराम रावण को मार सकते थे, पर उन्होंने छोड़ दिया।",
-    "text": "ग्रंथ में परशुराम–रावण युद्ध है ही नहीं; रावण-वध विष्णु को मनुष्य रूप में सौंपा गया।"
-   }
+    "verse": "काश्यपाय मया दत्ता यदा पूर्वं वसुंधरा। विषये मे न वस्तव्यमिति मां काश्यपोऽब्रवीत् ॥",
+    "citation": "वाल्मीकि रामायण 1.76.13–14 (विकिस्रोत पाठ)",
+    "translation": "जब मैंने पहले पृथ्वी कश्यप को दी, तब कश्यप ने मुझसे कहा: मेरे राज्य में निवास मत करना।",
+    "highlight": "न वस्तव्यमिति",
+    "belief": "परशुराम अब कुछ कर ही नहीं सकते थे।",
+    "text": "वे महेन्द्र पर रहने लगे थे, पर खबर सुनकर लौट भी आए।"
+   },
+   "lines": [
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64
+   ]
   },
   {
    "id": "s8-ram-arrives",
    "type": "stage",
    "lines": [
-    59,
-    60
+    65,
+    66
    ],
-   "music": "reveal",
+   "music": "story-kathputli",
    "cast": [
     {
      "id": "ram",
@@ -716,37 +1001,19 @@
     {
      "who": "ram",
      "move": "lower-in",
-     "at": "यानी",
+     "at": "फिर",
      "dur": 2.4
     },
     {
      "who": "ram",
-     "move": "effect",
-     "at": "श्रीराम",
-     "args": {
-      "kind": "petals"
-     }
-    },
-    {
-     "who": "ram",
      "move": "halo-lit",
-     "at": "श्रीराम",
+     "at": "दशरथ",
      "dur": 1.0
-    },
-    {
-     "who": "ram",
-     "move": "mudra",
-     "at": "श्रीराम",
-     "dur": 0.7,
-     "offset": 0.5,
-     "args": {
-      "name": "abhaya"
-     }
     },
     {
      "who": "drummer",
      "move": "big-hit",
-     "at": "श्रीराम",
+     "at": "दशरथ",
      "dur": 0.56
     }
    ],
@@ -756,7 +1023,7 @@
      "shot": "wide"
     },
     {
-     "at": "राजा",
+     "at": "एक",
      "shot": "push",
      "on": "ram"
     }
@@ -766,16 +1033,14 @@
    "id": "s9-two-rams",
    "type": "stage",
    "lines": [
-    61,
-    62,
-    63,
-    64,
-    65,
-    66,
     67,
-    68
+    68,
+    69,
+    70,
+    71,
+    72
    ],
-   "music": "story-calm",
+   "music": "story-kathputli",
    "cast": [
     {
      "id": "parshuram",
@@ -800,7 +1065,7 @@
     {
      "who": "sutradhar",
      "move": "hop",
-     "at": "फिर",
+     "at": "राम#1",
      "dur": 0.5,
      "offset": -0.2
     },
@@ -903,12 +1168,13 @@
    "id": "e5-recognition",
    "type": "evidence",
    "lines": [
-    69,
-    70,
-    71,
-    72,
     73,
-    74
+    74,
+    75,
+    76,
+    77,
+    78,
+    79
    ],
    "music": "evidence",
    "evidence": {
@@ -921,121 +1187,13 @@
    }
   },
   {
-   "id": "s10-departure",
-   "type": "stage",
-   "lines": [
-    75,
-    76,
-    77,
-    78,
-    79,
-    80
-   ],
-   "music": "reveal",
-   "cast": [
-    {
-     "id": "parshuram",
-     "mark": 760
-    },
-    {
-     "id": "ram",
-     "mark": 1150
-    },
-    {
-     "id": "attendant",
-     "mark": 575
-    },
-    {
-     "id": "sutradhar"
-    },
-    {
-     "id": "drummer"
-    }
-   ],
-   "actions": [
-    {
-     "who": "ram",
-     "move": "release-arrow",
-     "at": "छोड़ते",
-     "dur": 0.5
-    },
-    {
-     "who": "parshuram",
-     "move": "effect",
-     "at": "नष्ट",
-     "args": {
-      "kind": "halo-flash"
-     }
-    },
-    {
-     "who": "drummer",
-     "move": "big-hit",
-     "at": "नष्ट",
-     "dur": 0.56
-    },
-    {
-     "who": "attendant",
-     "move": "namaskar-bow",
-     "at": "सम्मान",
-     "dur": 0.6
-    },
-    {
-     "who": "parshuram",
-     "move": "glide-slow",
-     "at": "परिक्रमा",
-     "dur": 1.0,
-     "args": {
-      "to": 520
-     }
-    },
-    {
-     "who": "parshuram",
-     "move": "close-eyes",
-     "at": "महेन्द्र",
-     "dur": 0.375
-    },
-    {
-     "who": "parshuram",
-     "move": "effect",
-     "at": "महेन्द्र",
-     "args": {
-      "kind": "petals"
-     }
-    }
-   ],
-   "shots": [
-    {
-     "at": "start",
-     "shot": "wide"
-    },
-    {
-     "at": "राम#1",
-     "shot": "close",
-     "on": "ram"
-    },
-    {
-     "at": "और",
-     "shot": "push",
-     "on": "parshuram"
-    },
-    {
-     "at": "परशुराम",
-     "shot": "locked"
-    }
-   ]
-  },
-  {
    "id": "v1-answer",
    "type": "stage",
    "lines": [
+    80,
     81,
     82,
-    83,
-    84,
-    85,
-    86,
-    87,
-    88
+    83
    ],
    "music": "story-calm",
    "cast": [
@@ -1046,115 +1204,6 @@
     {
      "id": "ram",
      "mark": 1150
-    },
-    {
-     "id": "sutradhar"
-    },
-    {
-     "id": "drummer"
-    }
-   ],
-   "actions": [
-    {
-     "who": "sutradhar",
-     "move": "hop",
-     "at": "तो",
-     "dur": 0.5,
-     "offset": -0.2
-    },
-    {
-     "who": "ram",
-     "move": "mudra",
-     "at": "पहला,",
-     "dur": 0.7,
-     "args": {
-      "name": "varada"
-     }
-    },
-    {
-     "who": "parshuram",
-     "move": "open-eyes",
-     "at": "दूसरा,",
-     "dur": 0.4
-    },
-    {
-     "who": "parshuram",
-     "move": "mudra",
-     "at": "शांत",
-     "dur": 0.9,
-     "args": {
-      "name": "dhyana"
-     }
-    },
-    {
-     "who": "parshuram",
-     "move": "close-eyes",
-     "at": "शांत",
-     "dur": 0.375,
-     "offset": 0.3
-    },
-    {
-     "who": "parshuram",
-     "move": "calm-glow",
-     "at": "शांत",
-     "dur": 0.8
-    },
-    {
-     "who": "sutradhar",
-     "move": "cheer",
-     "at": "तीसरा,",
-     "dur": 1.5
-    }
-   ],
-   "shots": [
-    {
-     "at": "start",
-     "shot": "wide"
-    },
-    {
-     "at": "पहला,",
-     "shot": "push",
-     "on": "ram"
-    },
-    {
-     "at": "दूसरा,",
-     "shot": "push",
-     "on": "parshuram"
-    },
-    {
-     "at": "तीसरा,",
-     "shot": "locked"
-    }
-   ]
-  },
-  {
-   "id": "v2-popular",
-   "type": "stage",
-   "lines": [
-    89,
-    90,
-    91,
-    92,
-    93,
-    94,
-    95,
-    96,
-    97,
-    98
-   ],
-   "music": "story-calm",
-   "cast": [
-    {
-     "id": "parshuram",
-     "mark": 760
-    },
-    {
-     "id": "ram",
-     "mark": 1150
-    },
-    {
-     "id": "attendant",
-     "mark": 575
     },
     {
      "id": "sutradhar"
@@ -1167,33 +1216,14 @@
     {
      "who": "sutradhar",
      "move": "gasp",
-     "at": "लोक-चर्चा",
+     "at": "पर#1",
      "dur": 1.0
     },
     {
-     "who": "sutradhar",
-     "move": "hop",
-     "at": "कथा",
-     "dur": 0.5,
-     "offset": -0.2
-    },
-    {
-     "who": "drummer",
-     "move": "big-hit",
-     "at": "पढ़िए।",
-     "dur": 0.56
-    },
-    {
-     "who": "attendant",
-     "move": "namaskar-bow",
-     "at": "कमेंट",
-     "dur": 0.6
-    },
-    {
-     "who": "sutradhar",
-     "move": "cheer",
-     "at": "कमेंट",
-     "dur": 1.6
+     "who": "parshuram",
+     "move": "calm-glow",
+     "at": "इसका",
+     "dur": 0.8
     }
    ],
    "shots": [
@@ -1202,16 +1232,101 @@
      "shot": "wide"
     },
     {
-     "at": "वाल्मीकि",
-     "shot": "close",
+     "at": "उससे",
+     "shot": "push",
+     "on": "parshuram"
+    },
+    {
+     "at": "पर#2",
+     "shot": "locked"
+    }
+   ]
+  },
+  {
+   "id": "e4-assigned",
+   "type": "evidence",
+   "lines": [
+    84,
+    85,
+    86,
+    87
+   ],
+   "music": "evidence",
+   "evidence": {
+    "verse": "विष्णो पुत्रत्वमागच्छ कृत्वाऽऽत्मानं चतुर्विधम् । तत्र त्वं मानुषो भूत्वा प्रवृद्धं लोककण्टकम् । अवध्यं दैवतैर्विष्णो समरे जहि रावणम् ।",
+    "citation": "वाल्मीकि रामायण 1.15.21–22 (विकिस्रोत पाठ)",
+    "translation": "हे विष्णु, स्वयं को चार भागों में करके पुत्र बनो; वहाँ मनुष्य होकर, लोक के काँटे और देवताओं से अवध्य रावण को युद्ध में मारो।",
+    "highlight": "मानुषो भूत्वा",
+    "belief": "परशुराम रावण को मार सकते थे, पर उन्होंने छोड़ दिया।",
+    "text": "ग्रंथ में परशुराम–रावण युद्ध है ही नहीं; रावण-वध विष्णु को मनुष्य रूप में सौंपा गया।"
+   }
+  },
+  {
+   "id": "v2-popular",
+   "type": "stage",
+   "lines": [
+    88,
+    89,
+    90,
+    91,
+    92
+   ],
+   "music": "story-calm",
+   "cast": [
+    {
+     "id": "parshuram",
+     "mark": 760
+    },
+    {
+     "id": "ram",
+     "mark": 1150
+    },
+    {
+     "id": "attendant",
+     "mark": 575
+    },
+    {
+     "id": "sutradhar"
+    },
+    {
+     "id": "drummer"
+    }
+   ],
+   "actions": [
+    {
+     "who": "ram",
+     "move": "mudra",
+     "at": "यानी",
+     "dur": 0.7,
+     "args": {
+      "name": "varada"
+     }
+    },
+    {
+     "who": "sutradhar",
+     "move": "cheer",
+     "at": "मार",
+     "dur": 1.5
+    },
+    {
+     "who": "attendant",
+     "move": "namaskar-bow",
+     "at": "कमेंट",
+     "dur": 0.6
+    }
+   ],
+   "shots": [
+    {
+     "at": "start",
+     "shot": "wide"
+    },
+    {
+     "at": "यानी",
+     "shot": "push",
      "on": "ram"
     },
     {
-     "at": "कथा",
-     "shot": "locked"
-    },
-    {
-     "at": "किसी",
+     "at": "आपको",
      "shot": "wide"
     }
    ]
@@ -1220,10 +1335,10 @@
    "id": "s11-closing",
    "type": "stage",
    "lines": [
-    99,
-    100
+    93,
+    94
    ],
-   "music": "reveal",
+   "music": "story-kathputli",
    "cast": [
     {
      "id": "parshuram",
@@ -1279,5 +1394,6 @@
     }
    ]
   }
- ]
+ ],
+ "voice": "katha-shankh"
 }

@@ -1,5 +1,18 @@
 {
  "kathputli": { "engine": "kokoro", "voice": "hm_omega", "speed": 0.92, "lexicon": "lexicon.json" },
+ "katha-shankh": {
+  "engine": "elevenlabs",
+  "voice_id_env": "ELEVENLABS_VOICE_ID_KATHASHANK",
+  "model": "eleven_multilingual_v2",
+  "lexicon": "lexicon.json",
+  "story": {
+   "voice_id_env": "ELEVENLABS_VOICE_ID_KATHASHANK_POEM",
+   "model": "eleven_v3",
+   "tag": "[loud lively folk puppet-show storyteller] [sing-song chant, rhythmic, drawn-out line endings]",
+   "tempo": 1.1,
+   "bpm": 124
+  }
+ },
  "thecodeshinobi": {
   "engine": "elevenlabs",
   "voice_id_env": "ELEVENLABS_VOICE_ID_THECODESHINOBI",

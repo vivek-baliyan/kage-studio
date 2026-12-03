@@ -71,5 +71,14 @@
   "license": "CC BY 4.0",
   "isrc": "USUAN1800004",
   "downloaded": "2026-12-01 from https://incompetech.com/music/royalty-free/mp3-royaltyfree/Getting%20it%20Done.mp3"
+ },
+ {
+  "id": "story-kathputli-1",
+  "mood": "story-kathputli",
+  "file": "assets/music/story-kathputli/story-kathputli-1.mp3",
+  "approved": true,
+  "duck": false,
+  "source": "ElevenLabs Music music_v2_5, generated 2026-12-03; owner liked it in chat",
+  "caption": "Instrumental live Rajasthani kathputli puppet show music: fast hand-played dholak at 124 BPM, harmonium folk melody, squeaky mouth-reed calls, dry, no vocals"
  }
 ]

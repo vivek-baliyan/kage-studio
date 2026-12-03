@@ -21,4 +21,14 @@ class Pace(unittest.TestCase):
         self.assertAlmostEqual(cuts[0][1] - cuts[0][0], 0.8)
         self.assertAlmostEqual(shift(3.0 - 0.5, cuts), 2.5 - 0.8)  # after the cut: moved back by 0.8
         self.assertAlmostEqual(shift(1.0 - 0.5, cuts), 0.5)        # before the cut: unchanged
+class Verse(unittest.TestCase):
+    def test_tag_is_dropped_from_alignment(self):
+        from voice_elevenlabs import untag
+        ch, st, en = untag(list("[x] ab"), list(range(6)), list(range(1, 7)), "ab")
+        self.assertEqual(("".join(ch), st, en), ("ab", [4, 5], [5, 6]))
+    def test_next_line_starts_on_a_beat(self):
+        from voice_elevenlabs import beat_gap
+        gap = beat_gap(0.0, 3.3, 0.5, 0.15)
+        self.assertAlmostEqual(3.3 + gap, 3.5)
+        self.assertGreaterEqual(beat_gap(0.0, 3.45, 0.5, 0.15), 0.15)
 if __name__ == "__main__": unittest.main()

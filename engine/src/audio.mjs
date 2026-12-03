@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { renameSync } from 'node:fs';
 
 // Consecutive scenes with the same mood share one cue. Picks approved cues only, prefers ones the previous video
-// did not use, prefers cues not yet used in this video, and never repeats the previous segment's cue. Returns [{id, file, start, end}].
+// did not use, prefers cues not yet used in this video, and never repeats the previous segment's cue. Returns [{id, file, start, end}] (plus duck:false for a cue that holds its level under the voice).
 export function pickCues(scenes, spans, cues, prevVideoCueIds = []) {
   const segs = [];
   scenes.forEach((s, k) => {
@@ -19,7 +19,7 @@ export function pickCues(scenes, spans, cues, prevVideoCueIds = []) {
     const rank = c => (used.has(c.id) ? 2 : 0) + (prevVideoCueIds.includes(c.id) ? 1 : 0);   // unused here first, then not last video
     const c = [...pool].sort((x, y) => rank(x) - rank(y))[0];
     prev = c.id; used.add(c.id);
-    return { id: c.id, file: c.file, start: seg.start, end: seg.end };
+    return { id: c.id, file: c.file, start: seg.start, end: seg.end, ...(c.duck === false && { duck: false }) };
   });
 }
 
@@ -33,9 +33,18 @@ export function buildMixArgs({ voice, voiceOffset = 0, cues, duration, out }) {
     const len = Math.max(0.5, c.end - c.start + (i < cues.length - 1 ? 0.4 : 0)), d = Math.round(c.start * 1000);
     f.push(`[${i + 1}]aresample=44100,atrim=0:${len.toFixed(3)},asetpts=PTS-STARTPTS,afade=t=in:d=0.6,afade=t=out:st=${Math.max(0, len - 0.6).toFixed(3)}:d=0.6,adelay=${d}|${d},apad[c${i}]`);
   });
-  f.push(`${cues.map((_, i) => `[c${i}]`).join('')}amix=inputs=${cues.length}:normalize=0:duration=longest,atrim=0:${duration.toFixed(3)},volume=0.8[m]`);
-  f.push(`[m][vk]sidechaincompress=threshold=0.04:ratio=6:attack=20:release=400[md]`);
-  f.push(`[md][vo]amix=inputs=2:normalize=0:duration=first,atrim=0:${duration.toFixed(3)},alimiter=limit=0.95,loudnorm=I=-14:TP=-1.5:LRA=11[a]`);
+  const bus = (ids, label) => f.push(`${ids.map(i => `[c${i}]`).join('')}amix=inputs=${ids.length}:normalize=0:duration=longest,atrim=0:${duration.toFixed(3)},volume=0.8[${label}]`);
+  const ducked = cues.flatMap((c, i) => c.duck === false ? [] : [i]), steady = cues.flatMap((c, i) => c.duck === false ? [i] : []);
+  const mix = [];
+  if (ducked.length) {
+    bus(ducked, 'm');
+    f.push(`[m][vk]sidechaincompress=threshold=0.04:ratio=6:attack=20:release=400[md]`);
+    mix.push('[md]');
+  } else f.push('[vk]anullsink');
+  if (steady.length) { bus(steady, 'ms'); mix.push('[ms]'); }
+  // one-pass loudnorm rides the gain and would dip a steady cue; runMix's plain gain trim reaches -14 instead
+  const level = steady.length ? 'alimiter=limit=0.84:level=false' : 'alimiter=limit=0.95,loudnorm=I=-14:TP=-1.5:LRA=11';
+  f.push(`${mix.join('')}[vo]amix=inputs=${mix.length + 1}:normalize=0:duration=longest,atrim=0:${duration.toFixed(3)},${level}[a]`);
   args.push('-filter_complex', f.join(';'), '-map', '[a]', '-ar', '44100', out);
   return args;
 }

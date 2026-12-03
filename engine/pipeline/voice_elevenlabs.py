@@ -9,7 +9,7 @@ the repo-root .env (not committed).
 
 Run: uv run --python 3.12 --with numpy --with soundfile --with certifi python engine/pipeline/voice_elevenlabs.py <slug> <profile>
 """
-import base64, json, os, ssl, sys, urllib.error, urllib.request
+import base64, json, math, os, ssl, subprocess, sys, urllib.error, urllib.request
 from pathlib import Path
 
 from voice import GAP_COMMA, GAP_LINE, GAP_SECTION, SR, apply_lexicon, phrases, spread_words
@@ -54,6 +54,30 @@ def word_times(text, chars, starts, ends):
     return out if len(out) == len(text.split()) else None
 
 
+def untag(chars, starts, ends, text):
+    """Drop a leading delivery tag ("[chant] ") from the alignment, keeping only the characters of `text`."""
+    n = len(text)
+    if len(chars) >= n and "".join(chars[-n:]) == text:
+        return chars[-n:], starts[-n:], ends[-n:]
+    return chars, starts, ends
+
+
+def beat_gap(t, dur, beat, min_gap):
+    """Silence after a verse line so the next one starts on a beat. `t` is the line's start inside its verse block."""
+    end = t + dur
+    return math.ceil((end + min_gap) / beat - 1e-9) * beat - end
+
+
+def atempo(audio, tempo):
+    """Speed up or slow down float32 mono audio without changing pitch."""
+    import numpy as np
+    r = subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-",
+                        "-af", f"atempo={tempo}", "-f", "f32le", "-"], input=audio.tobytes(), capture_output=True)
+    if r.returncode != 0:
+        sys.exit(f"atempo failed: {r.stderr.decode()[:300]}")
+    return np.frombuffer(r.stdout, dtype="<f4")
+
+
 def _ctx():
     try:
         import certifi  # python.org builds ship without CA certs
@@ -94,7 +118,9 @@ def main(slug, profile_name):
     import soundfile as sf
 
     profile = json.loads((ASSETS / "voices" / "voices.json").read_text())[profile_name]
-    env = load_env(["ELEVENLABS_API_KEY", profile["voice_id_env"]])
+    # optional second voice for the "story" (verse) sections: its own voice id, model, delivery tag and beat
+    story = profile.get("story")
+    env = load_env(["ELEVENLABS_API_KEY", profile["voice_id_env"]] + ([story["voice_id_env"]] if story else []))
     key, vid = env["ELEVENLABS_API_KEY"], env[profile["voice_id_env"]]
     vdir = video_dir(slug)
     lines = json.loads((vdir / "lines.json").read_text())
@@ -107,26 +133,42 @@ def main(slug, profile_name):
     lexf = ASSETS / "voices" / profile.get("lexicon", "lexicon-en.json")
     lex = json.loads(lexf.read_text()) if lexf.exists() else {}
 
-    flat = [(k, j, ph) for k, ln in enumerate(lines) for j, ph in enumerate(phrases(ln["text"]))]
+    # a verse line is spoken whole, so its rhythm isn't broken at commas
+    is_verse = lambda ln: bool(story) and ln["section"] == "story"
+    flat = [(k, j, ph) for k, ln in enumerate(lines)
+            for j, ph in enumerate([ln["text"]] if is_verse(ln) else phrases(ln["text"]))]
+    block = 0.0  # time since the current verse block began
     out, words, t, approx = [], [], 0.0, 0
     for n, (k, j, ph) in enumerate(flat):
         ln = lines[k]
         spoken = apply_lexicon(ph, lex)
         prev_t = apply_lexicon(flat[n - 1][2], lex) if n else ""
         next_t = apply_lexicon(flat[n + 1][2], lex) if n + 1 < len(flat) else ""
-        r = synth(spoken, vid, key, profile.get("model", "eleven_multilingual_v2"), prev_t, next_t, settings)
+        verse = is_verse(ln)
+        if verse:
+            tag = story.get("tag", "")
+            said = f"{tag} {spoken}".strip()  # eleven_v3 takes no previous/next text
+            r = synth(said, env[story["voice_id_env"]], key, story.get("model", "eleven_v3"), "", "")
+        else:
+            r = synth(spoken, vid, key, profile.get("model", "eleven_multilingual_v2"), prev_t, next_t, settings)
         a = np.frombuffer(base64.b64decode(r["audio_base64"]), dtype="<i2").astype(np.float32) / 32768
         loud = np.where(np.abs(a) > 0.01)[0]
         lo, hi = (max(0, loud[0] - 240), loud[-1] + 480) if len(loud) else (0, len(a))
         a = a[lo:hi]
         dur, off = len(a) / SR, lo / SR
         al = r.get("alignment") or {}
+        ch, st, en = (al.get(n, []) for n in ("characters", "character_start_times_seconds", "character_end_times_seconds"))
+        tempo = story.get("tempo", 1.0) if verse else 1.0
+        if verse:
+            ch, st, en = untag(ch, st, en, spoken)
         # alignment is for the spoken text; only use it when the lexicon left the text unchanged
-        spans = word_times(spoken, al.get("characters", []), al.get("character_start_times_seconds", []),
-                           al.get("character_end_times_seconds", [])) if spoken == ph else None
+        spans = word_times(spoken, ch, st, en) if spoken == ph else None
+        if tempo != 1.0:
+            a = atempo(a, tempo)
+            dur = len(a) / SR
         if spans:
             for w, (s, e) in zip(ph.split(), spans):
-                s, e = min(max(0.0, s - off), dur), min(max(0.0, e - off), dur)
+                s, e = min(max(0.0, (s - off) / tempo), dur), min(max(0.0, (e - off) / tempo), dur)
                 words.append({"text": w, "start": round(intro + t + s, 3), "end": round(intro + t + e, 3), "line": ln["i"]})
         else:
             approx += 1
@@ -135,7 +177,10 @@ def main(slug, profile_name):
         last_of_line = n + 1 == len(flat) or flat[n + 1][0] != k
         nxt = lines[k + 1]["section"] if k + 1 < len(lines) else None
         gap = gap_comma if not last_of_line else (gap_section if nxt and nxt != ln["section"] else gap_line)
-        out.append(np.zeros(int(gap * SR), dtype=np.float32)); t += gap
+        if verse and story.get("bpm") and nxt == "story":
+            gap = beat_gap(block, dur, 60 / story["bpm"], story.get("minGap", 0.15))
+        block = block + dur + gap if verse and nxt == "story" else 0.0
+        out.append(np.zeros(int(round(gap * SR)), dtype=np.float32)); t += gap
         print(f"  phrase {n + 1}/{len(flat)}")
 
     expected = sum(len(l["text"].split()) for l in lines)

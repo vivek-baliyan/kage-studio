@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kage CI — Notifications</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.18/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.18/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.18/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.0.18/400.css">
+<style>
+  :root {
+    --bg: #0a0b0f;
+    --card: #16181e;
+    --card-hi: #1c1f26;
+    --line: rgba(255,255,255,0.075);
+    --text: #f2f4f8;
+    --muted: #8b92a1;
+    --green: #3ddc97;
+    --violet: #a78bfa;
+    --blue: #5aa9ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    background: #050608;
+    overflow: hidden;
+  }
+  body {
+    display: flex; align-items: center; justify-content: center;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    color: var(--text);
+  }
+  #viewport { width: 1080px; height: 1080px; flex: none; transform-origin: center center; }
+  #stage {
+    position: relative; width: 1080px; height: 1080px; overflow: hidden;
+    background:
+      radial-gradient(ellipse 900px 700px at 50% 52%, #12141a 0%, var(--bg) 70%);
+  }
+  /* fine dot grid */
+  #stage::before {
+    content: ""; position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(255,255,255,0.045) 1px, transparent 1.2px);
+    background-size: 28px 28px;
+    -webkit-mask-image: radial-gradient(ellipse 520px 460px at 50% 52%, #000 30%, transparent 100%);
+            mask-image: radial-gradient(ellipse 520px 460px at 50% 52%, #000 30%, transparent 100%);
+  }
+  .glow {
+    position: absolute; left: 50%; top: 54%;
+    width: 900px; height: 520px; margin: -260px 0 0 -450px;
+    border-radius: 50%; filter: blur(90px); opacity: 0;
+    will-change: opacity;
+  }
+  .glow.g1 { background: radial-gradient(closest-side, rgba(61,220,151,0.30), transparent); }
+  .glow.g2 { background: radial-gradient(closest-side, rgba(167,139,250,0.30), transparent); }
+  .glow.g3 { background: radial-gradient(closest-side, rgba(90,169,255,0.32), transparent); }
+
+  #eyebrow {
+    position: absolute; left: 0; right: 0; top: 300px;
+    display: flex; justify-content: center; align-items: center; gap: 14px;
+    font: 500 19px/1 "JetBrains Mono", ui-monospace, Menlo, monospace;
+    letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted);
+    opacity: 0;
+  }
+  #eyebrow .sep { width: 4px; height: 4px; border-radius: 50%; background: #4a505c; }
+
+  #stack { position: absolute; left: 50%; top: 452px; width: 780px; margin-left: -390px; height: 160px; }
+  .card {
+    position: absolute; left: 0; top: 0; width: 780px; height: 160px;
+    border-radius: 30px;
+    background: linear-gradient(180deg, var(--card-hi), var(--card));
+    border: 1px solid var(--line);
+    box-shadow:
+      0 1px 0 rgba(255,255,255,0.06) inset,
+      0 30px 60px -20px rgba(0,0,0,0.75),
+      0 12px 24px -12px rgba(0,0,0,0.6);
+    transform-origin: 50% 0%;
+    opacity: 0;
+    will-change: transform, opacity, filter;
+  }
+  .card .shade {
+    position: absolute; inset: 0; border-radius: inherit;
+    background: #0a0b0f; opacity: 0; pointer-events: none;
+  }
+  .card .content {
+    position: absolute; inset: 0; display: flex; align-items: center;
+    padding: 0 36px 0 32px; gap: 26px;
+  }
+  .icon {
+    flex: none; width: 84px; height: 84px; border-radius: 24px;
+    display: grid; place-items: center; position: relative;
+  }
+  .icon::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+  }
+  .icon svg { width: 44px; height: 44px; overflow: visible; }
+  .c1 .icon { background: rgba(61,220,151,0.13); color: var(--green); }
+  .c2 .icon { background: rgba(167,139,250,0.14); color: var(--violet); }
+  .c3 .icon { background: rgba(90,169,255,0.14); color: var(--blue); }
+  .text { flex: 1; min-width: 0; }
+  .meta {
+    display: flex; align-items: center; gap: 10px;
+    font: 500 17px/1 "Inter", sans-serif; color: var(--muted);
+    letter-spacing: 0.01em; margin-bottom: 12px;
+  }
+  .mark {
+    width: 18px; height: 18px; border-radius: 6px;
+    background: linear-gradient(135deg, #e8ebf2 0%, #8b92a1 100%);
+    position: relative;
+  }
+  .mark::after {
+    content: ""; position: absolute; left: 5px; top: 5px; width: 8px; height: 8px;
+    border-radius: 2px; background: #16181e;
+  }
+  .meta .app { color: #c9ced8; font-weight: 600; }
+  .meta .dot { width: 3px; height: 3px; border-radius: 50%; background: #555b67; }
+  .title { font: 600 33px/1.1 "Inter", sans-serif; letter-spacing: -0.02em; color: var(--text); }
+  .sub {
+    margin-top: 10px; font: 400 19px/1 "JetBrains Mono", ui-monospace, Menlo, monospace;
+    color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .sub b { font-weight: 400; color: #c9ced8; }
+  .time {
+    flex: none; align-self: flex-start; margin-top: 34px;
+    font: 500 17px/1 "Inter", sans-serif; color: #6b7280;
+  }
+
+  #summary {
+    position: absolute; left: 50%; top: 700px; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 14px;
+    padding: 16px 26px 16px 22px; border-radius: 999px;
+    background: rgba(255,255,255,0.035);
+    border: 1px solid rgba(255,255,255,0.07);
+    font: 500 20px/1 "Inter", sans-serif; color: #c9ced8; white-space: nowrap;
+    opacity: 0;
+  }
+  #summary .pip { display: flex; gap: 7px; }
+  #summary .pip i { display: block; width: 9px; height: 9px; border-radius: 50%; }
+  #summary .pip i:nth-child(1) { background: var(--green); }
+  #summary .pip i:nth-child(2) { background: var(--violet); }
+  #summary .pip i:nth-child(3) { background: var(--blue); }
+  #summary .muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+    <div class="glow g1"></div>
+    <div class="glow g2"></div>
+    <div class="glow g3"></div>
+
+    <div id="eyebrow"><span>kage-ci / web-app</span><span class="sep"></span><span>main</span></div>
+
+    <div id="stack">
+      <!-- Card 1 -->
+      <div class="card c1" data-i="0">
+        <div class="content">
+          <div class="icon">
+            <svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="22" cy="22" r="17" opacity="0.35"/>
+              <circle class="ring" cx="22" cy="22" r="17" transform="rotate(-90 22 22)"/>
+              <path class="draw" d="M14.5 22.5 L19.8 27.6 L29.8 16.8"/>
+            </svg>
+          </div>
+          <div class="text">
+            <div class="meta"><span class="mark"></span><span class="app">Kage CI</span><span class="dot"></span><span>Pipeline #4182</span></div>
+            <div class="title">Build passed</div>
+            <div class="sub"><b>4f9c2e1</b> · 214 tests · 2m 14s</div>
+          </div>
+          <div class="time">now</div>
+        </div>
+        <div class="shade"></div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="card c2" data-i="1">
+        <div class="content">
+          <div class="icon">
+            <svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="10" r="4.2"/>
+              <circle cx="12" cy="34" r="4.2"/>
+              <circle cx="32" cy="34" r="4.2"/>
+              <path d="M12 14.2 V29.8"/>
+              <path class="draw" d="M32 29.8 V18 Q32 12 26 12 H19"/>
+              <path class="draw2" d="M22.5 8 L18.5 12 L22.5 16"/>
+            </svg>
+          </div>
+          <div class="text">
+            <div class="meta"><span class="mark"></span><span class="app">Kage CI</span><span class="dot"></span><span>Review</span></div>
+            <div class="title">PR #128 approved</div>
+            <div class="sub">feat: runner cache layer · <b>2/2 reviews</b></div>
+          </div>
+          <div class="time">now</div>
+        </div>
+        <div class="shade"></div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="card c3" data-i="2">
+        <div class="content">
+          <div class="icon">
+            <svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 30 V34 Q9 36 11 36 H33 Q35 36 35 34 V30" opacity="0.45"/>
+              <g class="arrow">
+                <path class="draw" d="M22 28 V9"/>
+                <path class="draw2" d="M14.5 16.5 L22 9 L29.5 16.5"/>
+              </g>
+            </svg>
+          </div>
+          <div class="text">
+            <div class="meta"><span class="mark"></span><span class="app">Kage CI</span><span class="dot"></span><span>Production</span></div>
+            <div class="title">Deployed to production</div>
+            <div class="sub"><b>v2.8.0</b> · 3 regions · healthy</div>
+          </div>
+          <div class="time">now</div>
+        </div>
+        <div class="shade"></div>
+      </div>
+    </div>
+
+    <div id="summary">
+      <span class="pip"><i></i><i></i><i></i></span>
+      <span>All checks complete</span>
+      <span class="muted">· 0 failures</span>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const DURATION = 6.0;
+
+  // ---------- timeline (seconds) ----------
+  const ARRIVE = [0.55, 1.75, 2.95];   // card entrances
+  const SETTLE = 4.15;                 // stack tightens
+  const SUMMARY = 4.45;                // summary pill
+
+  // ---------- math helpers ----------
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const easeOut = t => 1 - Math.pow(1 - clamp(t), 3);
+  const easeInOut = t => { t = clamp(t); return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2; };
+  // Damped spring step response, x(0)=0 -> 1. dt in seconds.
+  const spring = (dt, k = 8.5, w = 13) => {
+    if (dt <= 0) return 0;
+    const v = 1 - Math.exp(-k * dt) * (Math.cos(w * dt) + (k / w) * Math.sin(w * dt));
+    return dt > 2.5 ? 1 : v;
+  };
+  const softSpring = dt => spring(dt, 7, 8.5);
+
+  // ---------- elements ----------
+  const $ = s => document.querySelector(s);
+  const cards = [...document.querySelectorAll('.card')];
+  const glows = [...document.querySelectorAll('.glow')];
+  const eyebrow = $('#eyebrow');
+  const summary = $('#summary');
+  const stack = $('#stack');
+
+  // prepare stroke-draw paths
+  const drawables = cards.map(c => {
+    const list = [...c.querySelectorAll('.draw, .draw2, .ring')].map(p => {
+      const len = p.getTotalLength();
+      p.style.strokeDasharray = len;
+      p.style.strokeDashoffset = len;
+      return { p, len, delay: p.classList.contains('draw2') ? 0.16 : (p.classList.contains('ring') ? -0.05 : 0) };
+    });
+    return list;
+  });
+
+  // ---------- render a frame at time t ----------
+  function render(t) {
+    // intro
+    const intro = easeOut((t - 0.1) / 0.7);
+    eyebrow.style.opacity = intro * 0.9;
+    eyebrow.style.transform = `translateY(${lerp(10, 0, intro)}px)`;
+
+    // settle progress: stack gap tightens, whole group eases into final rest
+    const s = softSpring(t - SETTLE);
+    const gap = lerp(34, 24, s);
+    const scaleStep = lerp(0.06, 0.05, s);
+    stack.style.transform = `translateY(${lerp(0, -14, s)}px)`;
+
+    const entered = ARRIVE.map(a => spring(t - a));
+
+    cards.forEach((card, i) => {
+      const dt = t - ARRIVE[i];
+      if (dt <= 0) { card.style.opacity = 0; return; }
+
+      // entrance
+      const e = entered[i];
+      const fade = easeOut(dt / 0.38);
+      const enterY = (1 - e) * 210;
+      const enterScale = lerp(0.92, 1, e);
+
+      // depth = how many newer cards have arrived (continuous)
+      let d = 0;
+      for (let j = i + 1; j < cards.length; j++) d += entered[j];
+
+      const y = enterY - d * gap;
+      const sc = enterScale * (1 - d * scaleStep);
+      const blur = (1 - fade) * 8;
+
+      card.style.opacity = fade;
+      card.style.zIndex = 10 + i;
+      card.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0) scale(${sc.toFixed(4)})`;
+      card.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : 'none';
+      card.querySelector('.shade').style.opacity = clamp(d * 0.32, 0, 0.7);
+      card.querySelector('.content').style.opacity = clamp(1 - d * 0.75, 0, 1);
+
+      // icon stroke draw
+      drawables[i].forEach(({ p, len, delay }) => {
+        const k = easeInOut((dt - 0.22 - delay) / 0.45);
+        p.style.strokeDashoffset = (len * (1 - k)).toFixed(2);
+      });
+      // deploy arrow: small lift once drawn
+      if (i === 2) {
+        const arrow = card.querySelector('.arrow');
+        const lift = Math.sin(clamp((dt - 0.55) / 0.5) * Math.PI) * -3;
+        arrow.style.transform = `translateY(${lift.toFixed(2)}px)`;
+      }
+    });
+
+    // ambient glow follows the newest status
+    glows.forEach((g, i) => {
+      const on = easeOut((t - ARRIVE[i]) / 0.9);
+      const next = i + 1 < glows.length ? easeOut((t - ARRIVE[i + 1]) / 0.9) : 0;
+      let o = on * lerp(1, 0.25, next);
+      if (i === 2) o *= lerp(1, 0.8, s);
+      g.style.opacity = o.toFixed(3);
+    });
+
+    // summary pill
+    const sp = easeOut((t - SUMMARY) / 0.7);
+    summary.style.opacity = sp;
+    summary.style.transform = `translateX(-50%) translateY(${lerp(14, 0, sp).toFixed(2)}px)`;
+  }
+
+  // ---------- fit 1080 square to window ----------
+  const vp = $('#viewport');
+  function fit() {
+    const k = Math.min(window.innerWidth / 1080, window.innerHeight / 1080);
+    vp.style.transform = `scale(${k})`;
+  }
+  window.addEventListener('resize', fit);
+  fit();
+
+  // ---------- clock ----------
+  // ?t=3.2 freezes on a given time (handy for stills); otherwise plays once and holds.
+  const q = new URLSearchParams(location.search);
+  const fixed = q.has('t') ? parseFloat(q.get('t')) : null;
+  render(fixed ?? 0);
+  if (fixed !== null) return;
+
+  let start = null;
+  function tick(now) {
+    if (start === null) start = now;
+    const t = Math.min((now - start) / 1000, DURATION);
+    render(t);
+    if (t < DURATION) requestAnimationFrame(tick);
+  }
+  const go = () => requestAnimationFrame(tick);
+  // wait briefly for webfonts so text doesn't reflow mid-motion
+  const fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+  Promise.race([fontsReady, new Promise(r => setTimeout(r, 700))]).then(go);
+})();
+</script>
+</body>
+</html>

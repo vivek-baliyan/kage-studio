@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>branchsweep — launch film</title>
+<meta name="viewport" content="width=1080">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/800.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+  :root {
+    --bg: #0a0c10; --term: #10131a; --edge: #232937; --ink: #d7dde6; --dim: #687180;
+    --green: #6ee7a0; --amber: #ffb547;
+    --mono: 'JetBrains Mono', Menlo, monospace; --sans: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+    --lh: 46px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; }
+  #stage {
+    position: relative; width: 1080px; height: 1080px; overflow: hidden; flex: none;
+    background: radial-gradient(900px 700px at 18% 8%, rgba(255,181,71,.07), transparent 60%),
+                radial-gradient(800px 800px at 90% 100%, rgba(110,231,160,.05), transparent 60%), var(--bg);
+    font-family: var(--mono); color: var(--ink);
+  }
+
+  /* ---------- terminal ---------- */
+  #term {
+    position: absolute; left: 60px; top: 96px; width: 960px; height: 888px;
+    background: var(--term); border: 1px solid var(--edge); border-radius: 20px;
+    box-shadow: 0 40px 120px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.04);
+    overflow: hidden;
+  }
+  #bar { height: 64px; display: flex; align-items: center; padding: 0 26px; gap: 10px; border-bottom: 1px solid var(--edge); background: #0d1016; }
+  #bar i { width: 14px; height: 14px; border-radius: 50%; background: #2a303c; display: block; }
+  #bar span { flex: 1; text-align: center; font-size: 20px; color: var(--dim); margin-right: 68px; }
+  #body { position: absolute; left: 0; top: 64px; right: 0; bottom: 0; padding: 34px 44px; font-size: 28px; }
+  .line { position: absolute; left: 44px; right: 44px; height: var(--lh); line-height: var(--lh); white-space: pre; }
+  .pr { color: var(--green); }
+  .pr b { color: var(--dim); font-weight: 400; }
+  .cmd { color: var(--ink); }
+  .cur { display: inline-block; width: 15px; height: 32px; background: var(--ink); vertical-align: -6px; margin-left: 2px; }
+
+  #hdr { display: flex; justify-content: space-between; opacity: 0; }
+  #hdr .name { color: var(--amber); font-weight: 700; }
+  #hdr .count { color: var(--dim); }
+  #hdr .count em { font-style: normal; color: var(--amber); }
+  #ftr { color: var(--dim); font-size: 22px; opacity: 0; }
+
+  .row { display: flex; align-items: center; }
+  .row .mk { width: 40px; color: var(--dim); flex: none; }
+  .row .nm { flex: 1; }
+  .row .tg { color: var(--dim); opacity: 0; font-size: 24px; }
+  .row.cur-br .mk, .row.cur-br .nm { color: var(--green); }
+  .row .st { position: absolute; left: 40px; right: 0; top: 50%; height: 2px; background: var(--amber); transform-origin: left center; transform: scaleX(0); }
+
+  #scan {
+    position: absolute; left: 24px; right: 24px; height: var(--lh); opacity: 0;
+    background: linear-gradient(180deg, rgba(255,181,71,0) 0%, rgba(255,181,71,.13) 100%);
+    border-bottom: 2px solid var(--amber); box-shadow: 0 10px 30px rgba(255,181,71,.25);
+  }
+  #sum { color: var(--green); opacity: 0; }
+  #sum em { font-style: normal; color: var(--amber); font-weight: 700; }
+  #sum span { color: var(--dim); }
+
+  /* ---------- wipe + end card ---------- */
+  #wipe {
+    position: absolute; top: 0; bottom: 0; width: 6px; left: 0; z-index: 5;
+    background: var(--amber); box-shadow: 0 0 40px 8px rgba(255,181,71,.55), 0 0 120px 30px rgba(255,181,71,.18);
+    transform: translateX(-60px);
+  }
+  #end {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    clip-path: inset(0 100% 0 0);
+  }
+  #mark { width: 220px; height: 96px; margin-bottom: 34px; overflow: visible; }
+  #mark path, #mark line { fill: none; stroke-width: 7; stroke-linecap: round; }
+  #word { font-family: var(--sans); font-weight: 800; font-size: 124px; letter-spacing: -4px; line-height: 1; color: #f3f5f8; }
+  #word em { font-style: normal; color: var(--amber); }
+  #tag { font-family: var(--sans); font-weight: 500; font-size: 34px; color: #9aa3b1; margin-top: 26px; opacity: 0; }
+  #install {
+    margin-top: 64px; font-size: 40px; padding: 24px 36px; border-radius: 16px; opacity: 0;
+    background: #141821; border: 1px solid #2b3240; box-shadow: 0 20px 60px rgba(0,0,0,.4);
+    display: flex; align-items: center;
+  }
+  #install b { color: var(--dim); font-weight: 400; margin-right: 22px; }
+  #install .cur { width: 20px; height: 44px; background: var(--amber); vertical-align: middle; margin-left: 8px; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <div id="term">
+    <div id="bar"><i></i><i></i><i></i><span>~/code/payments-api — zsh</span></div>
+    <div id="body">
+      <div class="line" id="p1"><span class="pr">payments-api <b>$</b> </span><span class="cmd" id="c1" data-text="git branch"></span><span class="cur" id="k1"></span></div>
+      <div class="line" id="hdr"><span><span class="name">branchsweep</span>  <span style="color:var(--dim)">scanning 14 branches</span></span><span class="count">stale <em id="n-stale">0</em>/14</span></div>
+
+      <div id="scan"></div>
+
+      <div class="line row cur-br keep"><span class="mk">*</span><span class="nm">main</span><span class="tg">protected</span><i class="st"></i></div>
+      <div class="line row keep"><span class="mk"></span><span class="nm">develop</span><span class="tg">protected</span><i class="st"></i></div>
+      <div class="line row stale"><span class="mk"></span><span class="nm">fix/hotfix-1123</span><span class="tg">241d · merged</span><i class="st"></i></div>
+      <div class="line row keep"><span class="mk"></span><span class="nm">feat/checkout-v2</span><span class="tg">2d · active</span><i class="st"></i></div>
+      <div class="line row stale"><span class="mk"></span><span class="nm">feat/old-onboarding</span><span class="tg">198d · merged</span><i class="st"></i></div>
+      <div class="line row stale"><span class="mk"></span><span class="nm">wip/try-redux</span><span class="tg">412d · idle</span><i class="st"></i></div>
+      <div class="line row stale"><span class="mk"></span><span class="nm">test/ci-matrix</span><span class="tg">133d · merged</span><i class="st"></i></div>
+      <div class="line row stale"><span class="mk"></span><span class="nm">feat/dark-mode-v1</span><span class="tg">302d · merged</span><i class="st"></i></div>
+      <div class="line row keep"><span class="mk"></span><span class="nm">feat/payments-retry</span><span class="tg">5d · active</span><i class="st"></i></div>
+      <div class="line row stale"><span class="mk"></span><span class="nm">chore/bump-deps-3</span><span class="tg">167d · merged</span><i class="st"></i></div>
+      <div class="line row stale"><span class="mk"></span><span class="nm">fix/typo-readme</span><span class="tg">380d · merged</span><i class="st"></i></div>
+      <div class="line row stale"><span class="mk"></span><span class="nm">spike/graphql</span><span class="tg">521d · idle</span><i class="st"></i></div>
+      <div class="line row stale"><span class="mk"></span><span class="nm">release/2024.03</span><span class="tg">610d · merged</span><i class="st"></i></div>
+      <div class="line row stale"><span class="mk"></span><span class="nm">tmp/debug-logs</span><span class="tg">288d · idle</span><i class="st"></i></div>
+
+      <div class="line" id="p2"><span class="pr">payments-api <b>$</b> </span><span class="cmd" id="c2" data-text="branchsweep --older-than 90d"></span><span class="cur" id="k2"></span></div>
+      <div class="line" id="ftr">merged or idle &gt; 90 days  ·  main and develop protected</div>
+
+      <div class="line" id="sum">✓ swept <em id="n-swept">0</em> stale branches <span>·</span> 4 kept</div>
+      <div class="line" id="p3"><span class="pr">payments-api <b>$</b> </span><span class="cur" id="k3"></span></div>
+    </div>
+  </div>
+
+  <div id="end">
+    <svg id="mark" viewBox="0 0 220 96">
+      <line id="trunk" x1="10" y1="76" x2="210" y2="76" stroke="#f3f5f8"/>
+      <path id="b1" d="M40 76 C 60 76, 60 22, 90 22 L 120 22" stroke="#ffb547" stroke-dasharray="2 13"/>
+      <path id="b2" d="M100 76 C 120 76, 120 40, 145 40 L 165 40" stroke="#ffb547" stroke-dasharray="2 13"/>
+      <path id="b3" d="M140 76 C 160 76, 160 14, 190 14 L 200 14" stroke="#6ee7a0"/>
+    </svg>
+    <div id="word">branch<em>sweep</em></div>
+    <div id="tag">Find and delete stale git branches.</div>
+    <div id="install"><b>$</b><span>npm i -g branchsweep</span><span class="cur" id="k4"></span></div>
+  </div>
+
+  <div id="wipe"></div>
+</div>
+
+<script>
+(() => {
+  const DUR = 8, LH = 46, TOP = 34;
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const rows = $$('.row'), stale = $$('.row.stale'), keep = $$('.row.keep');
+  const yAt = i => TOP + i * LH;
+
+  // layout: everything is placed by transform so GSAP owns position
+  gsap.set(['#p1', '#hdr'], { y: yAt(0) });
+  rows.forEach((r, i) => gsap.set(r, { y: yAt(i + 1), opacity: 0 }));
+  gsap.set(['#p2', '#ftr'], { y: yAt(15) });
+  gsap.set('#p2', { opacity: 0 });
+  gsap.set('#sum', { y: yAt(6) });
+  gsap.set('#p3', { y: yAt(7), opacity: 0 });
+  gsap.set('#scan', { y: yAt(1) });
+  gsap.set(['#k2'], { opacity: 0 });
+  gsap.set('#term', { y: 26, scale: 0.975, opacity: 0, transformOrigin: '50% 60%' });
+  ['#trunk', '#b3'].forEach(s => { const l = $(s).getTotalLength(); gsap.set(s, { strokeDasharray: l, strokeDashoffset: l }); });
+  gsap.set(['#b1', '#b2'], { opacity: 0 });
+  gsap.set(['#tag', '#install'], { y: 18 });
+
+  const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } });
+
+  const type = (el, at, dur) => {
+    const txt = el.dataset.text, o = { n: 0 };
+    tl.to(o, { n: txt.length, duration: dur, ease: 'none',
+      onUpdate: () => { el.textContent = txt.slice(0, Math.round(o.n)); } }, at);
+  };
+  const count = (el, to, at, dur) => {
+    const o = { n: 0 };
+    tl.to(o, { n: to, duration: dur, ease: 'power1.out', onUpdate: () => { el.textContent = Math.round(o.n); } }, at);
+  };
+  const swap = (el, a, b, at) => tl.to({ p: 0 }, { p: 1, duration: 0.01, ease: 'none',
+    onUpdate() { el.textContent = this.progress() >= 1 ? b : a; } }, at);
+  const blink = (el, at, until) => { for (let t = at; t < until - 0.25; t += 0.53) tl.set(el, { opacity: 0 }, t + 0.27).set(el, { opacity: 1 }, t + 0.53); };
+
+  // 1 — the clutter: git branch dumps 14 branches
+  tl.to('#term', { y: 0, scale: 1, opacity: 1, duration: 0.55, ease: 'expo.out' }, 0);
+  type($('#c1'), 0.18, 0.4);
+  tl.set('#k1', { opacity: 0 }, 0.62);
+  tl.fromTo(rows, { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: 0.18, stagger: 0.04, ease: 'power2.out' }, 0.64);
+
+  // 2 — the command
+  tl.set('#p2', { opacity: 1 }, 1.26).set('#k2', { opacity: 1 }, 1.26);
+  type($('#c2'), 1.32, 0.62);
+  tl.set('#k2', { opacity: 0 }, 2.04);
+
+  // 3 — branchsweep takes over the same list
+  tl.to('#p1', { y: yAt(0) - 24, opacity: 0, duration: 0.18, ease: 'power3.in' }, 2.06)
+    .fromTo('#hdr', { y: yAt(0) + 20, opacity: 0 }, { y: yAt(0), opacity: 1, duration: 0.35, ease: 'expo.out' }, 2.14)
+    .to('#p2', { opacity: 0, duration: 0.15 }, 2.06)
+    .to('#ftr', { opacity: 1, duration: 0.3 }, 2.16);
+
+  // 4 — the scan passes every row and tags it
+  const S0 = 2.3, SD = 1.15, step = SD / 13;
+  tl.to('#scan', { opacity: 1, duration: 0.12 }, S0 - 0.05)
+    .to('#scan', { y: yAt(14), duration: SD, ease: 'none' }, S0)
+    .to('#scan', { opacity: 0, duration: 0.18 }, S0 + SD + 0.02);
+  let nStale = 0;
+  rows.forEach((r, i) => {
+    const t = S0 + i * step + 0.02, isStale = r.classList.contains('stale');
+    tl.to(r.querySelector('.tg'), { opacity: 1, duration: 0.15 }, t);
+    if (isStale) {
+      nStale++;
+      const n = nStale;
+      tl.to([r.querySelector('.nm'), r.querySelector('.tg')], { color: '#ffb547', duration: 0.15 }, t)
+        .set(r.querySelector('.mk'), { color: '#ffb547' }, t);
+      swap(r.querySelector('.mk'), '', '✕', t); swap($('#n-stale'), String(n - 1), String(n), t);
+    } else {
+      tl.to(r.querySelector('.tg'), { color: '#6ee7a0', duration: 0.15 }, t)
+        .set(r.querySelector('.mk'), { color: '#6ee7a0' }, t);
+      swap(r.querySelector('.mk'), i === 0 ? '*' : '', '✓', t);
+    }
+  });
+
+  // 5 — strike, sweep out, compact
+  const X0 = S0 + SD + 0.12;                 // 3.57
+  tl.to(stale.map(r => r.querySelector('.st')), { scaleX: 1, duration: 0.22, stagger: 0.025, ease: 'power2.inOut' }, X0)
+    .to(stale, { x: 70, opacity: 0, filter: 'blur(4px)', duration: 0.26, stagger: 0.022, ease: 'power3.in' }, X0 + 0.3);
+  keep.forEach((r, i) => tl.to(r, { y: yAt(i + 1), duration: 0.45, ease: 'power3.inOut' }, X0 + 0.5));
+  tl.to('#ftr', { opacity: 0, duration: 0.15 }, X0 + 0.3)
+    .to('#hdr .count', { opacity: 0, duration: 0.15 }, X0 + 0.5);
+  tl.fromTo('#sum', { opacity: 0, y: yAt(6) + 14 }, { opacity: 1, y: yAt(6), duration: 0.4, ease: 'expo.out' }, X0 + 0.85);
+  count($('#n-swept'), 10, X0 + 0.85, 0.4);
+  tl.set('#p3', { opacity: 1 }, X0 + 1.1);
+  blink($('#k3'), X0 + 1.1, 5.2);
+
+  // 6 — the sweep wipes the terminal away and reveals the name
+  const W0 = 5.15, WD = 0.62;
+  // one edge in stage px drives the bar, the terminal's cut and the end card's reveal
+  const term = $('#term'), end = $('#end'), wipe = $('#wipe'), wo = { e: -40 };
+  const setEdge = e => {
+    wipe.style.transform = `translateX(${e - 3}px)`;
+    term.style.clipPath = `inset(-200px -200px -200px ${Math.max(0, e - 60)}px)`;
+    end.style.clipPath = `inset(0 ${Math.max(0, 1080 - e)}px 0 0)`;
+  };
+  setEdge(-40);
+  tl.to(wo, { e: 1120, duration: WD, ease: 'power2.inOut', onUpdate: () => setEdge(wo.e) }, W0)
+    .to('#wipe', { opacity: 0, duration: 0.1 }, W0 + WD - 0.08);
+
+  // mark: the trunk draws, two stale branches appear and are swept, one live branch remains
+  tl.to('#trunk', { strokeDashoffset: 0, duration: 0.5, ease: 'power2.inOut' }, W0 + 0.2)
+    .to(['#b1', '#b2'], { opacity: 1, duration: 0.12 }, W0 + 0.3)
+    .to('#b3', { strokeDashoffset: 0, duration: 0.4, ease: 'power2.out' }, W0 + 0.5)
+    .to(['#b1', '#b2'], { x: 26, opacity: 0, duration: 0.3, stagger: 0.06, ease: 'power3.in' }, W0 + 0.78);
+
+  tl.to('#tag', { y: 0, opacity: 1, duration: 0.5, ease: 'expo.out' }, W0 + 0.6)
+    .to('#install', { y: 0, opacity: 1, duration: 0.55, ease: 'expo.out' }, W0 + 0.78);
+  blink($('#k4'), W0 + 1.0, DUR);
+
+  tl.set({}, {}, DUR);   // exact 8 s; afterwards the last frame holds
+
+  window.__timelines = window.__timelines || {};
+  window.__timelines.main = tl;
+  if (!window.__step) {   // a normal browser: start when fonts are in
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => tl.play(0));
+  }
+})();
+</script>
+</body>
+</html>

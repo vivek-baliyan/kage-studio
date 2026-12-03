@@ -1,0 +1,3 @@
+This should feel like a real brush painting being made. Draw the strokes in the order an ink painter would, each one with a visible start, swell and lift, and vary the line weight like a real brush. The crane should be the clear focus and sit well in the frame, with the water and reeds supporting it, not competing. Make the colour wash arrive gently and keep it soft and limited. Hold the finished painting still for the last 1.5 seconds. Keep it at 8 seconds.
+
+Keep the same deliverable rules as before (index.html or out.mp4, 1080×1080, no web images, no logos). Record it, look at the frames, and fix what you see before you finish.
