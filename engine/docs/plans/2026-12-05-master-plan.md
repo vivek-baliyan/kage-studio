@@ -132,7 +132,7 @@ Rules:
 
 ### 1.9 Sound and music (filled in by Phases 4–5)
 
-- Music: `code-pulse-envision` is the only approved cue. Mood range, tempo, and whether moves snap to beats are added in Phase 1.
+- Music: `code-pulse-envision` is the only approved cue. Mood range and the snap default are in `channel.md` section 9 (Phase 1); the tempo is measured in Phase 4.
 - Sound effects: none yet. The UI kit (key tap, toggle, success, error, tick, whoosh) comes in Phase 5 after the owner listens.
 - Loudness: −14 LUFS, true peak under −1 dBTP.
 
@@ -199,8 +199,8 @@ Goal: the palette, fonts, sizes and layout exist in one file, and every renderer
 
 ### Phase 1: Brand file gaps (reel-tips Part C)
 
-- [ ] Add **Music**, **Sound**, **References** and **Effects** sections to both `channel.md` files and to `channels/_template/channel.md`. References point at approved frames: `look-v3/storyboard-kit.jpg`, `engine/fixtures/_v3/out/check-indigo.jpg`, the best `review.jpg` sheets.
-- [ ] Copy `brand.json` into `channels/_template/` with placeholder values.
+- [x] Add **Music**, **Sound**, **References** and **Effects** sections to both `channel.md` files and to `channels/_template/channel.md`. References point at approved frames: `look-v3/storyboard-kit.jpg`, `engine/fixtures/_v3/out/check-indigo.jpg`, the best `review.jpg` sheets.
+- [x] Copy `brand.json` into `channels/_template/` with placeholder values. *(2026-12-05: done. Tempo, snap defaults, sound and effects are placeholders that Phases 4–6 and 8 fill in; the TheCodeShinobi sound rule is a proposal for the owner.)*
 
 ### Phase 2: `review` v2
 

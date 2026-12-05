@@ -1,0 +1,25 @@
+{
+  "_about": "<Channel> brand: the one source for colours, fonts, sizes and layout. Copy of channels/_template/brand.json; replace every \"<...>\" value before the first render. Same shape as channels/thecodeshinobi/brand.json (see engine/src/brand.js and master plan Part 1).",
+  "themes": {
+    "<theme-name>": { "ground": "<#rrggbb background>", "ink": "<#rrggbb text, contrast >= 7 on ground>", "leak": "<#rrggbb the one accent, contrast >= 4 on ground>", "light": false }
+  },
+  "defaultTheme": "<theme-name>",
+  "_mixes": "Every other shade is a mix of ground and ink: k percent of the way from ground to ink (negative k goes past ground, away from ink). Each step becomes a CSS variable --mix-<k> (--mix-n5 for -5).",
+  "mixes": [-12, -5, 5, 10, 15, 22, 35, 55, 75],
+  "fonts": {
+    "head": "<headline font, embedded in assets/fonts>",
+    "data": "<data font, embedded in assets/fonts>",
+    "fallback": "<fallback font>",
+    "_roles": "head: headlines, captions, poster words, card titles, big numbers, thumbnails. data: labels, counters, source line, chips, progress bar, logs."
+  },
+  "textFloor": 28,
+  "_roleFloors": "share of frame height (1920), for the review text audit: caption, card, label, source",
+  "roleFloors": { "caption": 0.034, "card": 0.045, "label": 0.024, "source": 0.016 },
+  "frame": { "width": 1080, "height": 1920 },
+  "safe": { "x0": 72, "x1": 930, "y0": 220, "y1": 1500 },
+  "zones": { "rail": 220, "object": [330, 1200], "caption": [1230, 1400], "source": 1450 },
+  "mark": { "name": "<mark name>", "colour": "ink", "endStamp": [1.0, 1.5] },
+  "hud": { "default": false, "guide": "ink" },
+  "glow": "<when glow is allowed, if ever>",
+  "motion": "<profile name in engine/src/kit/motion.js>"
+}

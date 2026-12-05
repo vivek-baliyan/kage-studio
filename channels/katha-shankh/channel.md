@@ -35,6 +35,26 @@ Matching the style to the story (Madhubani for Sita, Pichwai for Krishna, Mata n
 - **Ambient layer always on:** a puppet's sway, the lamp flickering behind the screen, dust in the light, a slow camera push.
 - **Open within 3 s:** the conch note and the first stroke land together. Run `node engine/src/cli.mjs review <slug>` and look at `out/review.jpg` before the owner sees a render.
 
+## Music (filled in further by master plan Phases 4 and 6)
+- **Approved cue:** `story-kathputli-1` (ElevenLabs Music `music_v2_5`, generated 2026-12-03; the owner liked it). The ACE-Step takes in `assets/music/cues.json` (story-calm, story-tension, reveal, wrath, evidence) are not approved.
+- **Moods allowed:** `story-kathputli`, `story-calm`, `story-tension`, `wrath`, `evidence`, `reveal`, `outro` (`assets/music/moods.json`): acoustic Rajasthani folk (dholak, khartal, harmonium, sarangi, kamaicha, algoza), no vocals. A new art style gets moods from its own region before its first video.
+- **Tempo:** the `story-kathputli` prompt asks for 124 BPM; the take itself is measured by `beats.py` in Phase 4.
+- **Mix:** voice on top, music ducked under it, the master at −14 LUFS (`engine/src/audio.mjs`).
+- **Snap to beats:** off until Phase 6 lands. Then (planned default, reel-tips A2–A3) on: the drummer and the attendant play on the beat, and entrances snap when a beat is within 0.15 s of the word.
+
+## Sound
+- **Sound logo:** a conch note opens every episode, landing with the first stroke. No approved file yet; it is the first sound to make in Phase 5.
+- Other sound effects come with Phase 5, and nothing goes in until the owner has listened to it.
+
+## References (match these before starting a new video)
+- **Brand art:** `art/banner.png` and `art/avatar.png` (from `art/pothi.py`): the palm-leaf pothi, lampblack and red ink.
+- **Kathputli:** the direction for the first episode, `films/katha-shankh/parshuram-ravan/direction.md`. No render has been approved yet; the first `out/review.jpg` the owner approves for each style goes here.
+- Colours and fonts still live in each style's code; a `brand.json` for this channel (one entry per art style) is deferred from master plan Phase 0.
+
+## Effects
+- None adopted yet. Candidates (p5.brush paper and watercolour behind the cast) are in `engine/docs/reference/effect-libraries-2026-12-05.md`; the owner picks from storyboard frames in master plan Phase 8, and each picked effect is written here with when it is allowed and how strong it is.
+- Until then: the mark-making each style's spec names, and the ambient layer (Motion above). No glow, blur or library effects.
+
 ## Open decisions
 - Rotation pace: a new style every video, or every few videos? Redrawing the cast is the main cost, so staying on a style for a few videos spreads it.
 - Does each video credit its art form and state on screen and in the description? (recommended)

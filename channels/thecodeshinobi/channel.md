@@ -107,6 +107,28 @@ Every title makes a promise the video keeps. Tags still go on every upload (hard
 - **End on the verdict,** biggest on screen, the last frame held still 1–1.5 s. The "99 % cheaper" Short ends with no hold (measured 2026-12-03).
 - **3D:** plain three.js. The three.js skill made the hero shot worse in our test.
 
+### 9. Music (filled in further by master plan Phases 4 and 6)
+- **Approved cue:** `code-pulse-envision`, "Envision" by Kevin MacLeod (incompetech.com, CC BY 4.0; the credit goes in `out/CREDITS`). It is the only approved cue (`assets/music/cues.json`). `code-verdict-getting-it-done` is a candidate the owner has not heard.
+- **Moods allowed:** `code-pulse` (steady, curious, under the steps) and `code-verdict` (resolves, under the payoff). Prompts in `assets/music/moods.json`: minimal electronic, synth plucks, soft kick, no vocals. Nothing folk, orchestral or with vocals.
+- **Tempo:** not measured yet. Phase 4 runs `beats.py` on `envision.mp3` and writes the tempo here; Envision is not an ACE-Step take, so expect a loose grid and check by ear.
+- **Mix:** voice on top, music ducked under it (sidechain), the master at −14 LUFS (`engine/src/audio.mjs`).
+- **Snap to beats:** off until Phase 6 lands. Then (planned default, reel-tips A2) on for entrances and cuts, only when a beat is within 0.15 s of the word; the word wins otherwise.
+
+### 10. Sound
+- None yet. Sound effects come with master plan Phase 5, and nothing goes in until the owner has listened to it.
+- Proposed rule, for the owner to decide in Phase 5: one sound per lit moment (the beat that gets the glow), never on top of a line's key word.
+
+### 11. References (match these before starting a new video)
+The `.jpg` files are not committed (`.gitignore`); each is rebuilt from the source named next to it.
+- **Look:** `look-v3/storyboard-kit.jpg` (from `look-v3/build-kit.py`): the explainer kit in Indigo night, the composition every Short starts from. The rest of the adopted look: `look-v3/README.md`.
+- **Engine frames in every theme:** `engine/fixtures/_v3/out/check-{indigo,graphite,frost}.jpg` and `engine/fixtures/_hud/out/check-*.jpg` (from `node engine/bin/brand-check.mjs _v3 _hud`).
+- **A rendered Short:** `shorts/thecodeshinobi/is-my-agent-sabotaging-me/out/review.jpg` (v5, from `node engine/src/cli.mjs review is-my-agent-sabotaging-me`). Replace it with a better sheet when one exists.
+- **3D:** `engine/fixtures/_kit3d/out/stills/` (from `node engine/kit3d/render.mjs ../fixtures/_kit3d --still <times>`).
+
+### 12. Effects
+- None adopted yet. Candidates are in `engine/docs/reference/effect-libraries-2026-12-05.md`; the owner picks from storyboard frames in master plan Phase 8 (reel-tips B3), and each picked effect is written here with when it is allowed and how strong it is.
+- Until then: glow on one lit thing per beat, never on text or the HUD (section 3); no grain, blur or library effects in a video.
+
 ### Before publishing
 1. Swap test: if this channel's name were swapped with another AI-coding channel, would anyone notice?
 2. Rewatched a day later, start to finish, as a stranger.

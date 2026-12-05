@@ -4,7 +4,7 @@ One repo for the owner's YouTube system: the video engine (rendering, voice, mus
 
 ## Layout
 Four top-level folders, plus the channel registry:
-- `channels/`: `channels.json` (the registry: id, handle, URL, language, engine, status; add a channel here first), then per channel `<id>/channel.md` (identity, promise, formats, hard rules, fingerprint), `<id>/ideas.md` (backlog) and `<id>/stats/<date>.tsv`. Copy `channels/_template/` to start a channel.
+- `channels/`: `channels.json` (the registry: id, handle, URL, language, engine, status; add a channel here first), then per channel `<id>/channel.md` (identity, promise, formats, hard rules, fingerprint, music, sound, references, effects), `<id>/brand.json` (colours, fonts, layout; read by `engine/src/brand.js`), `<id>/ideas.md` (backlog) and `<id>/stats/<date>.tsv`. Copy `channels/_template/` to start a channel.
 - `films/<channel>/<slug>/` and `shorts/<channel>/<slug>/`: one folder per video holding everything for it:
   - top level: `brief.md`, `script.md`, `publish.md`, `research.md`, `scenes.json`, `lines.json`, `timings.json`
   - `assets/`: inputs for this video only (sources, evidence, refs, thumbnail work)
