@@ -161,9 +161,9 @@ const v3at = (d, id, end) => { const k = d.scenes.findIndex(s => s.id === id), w
 test('v3 scenes render in their template with mark, source and mock label', () => {
   const d = v3();
   const f = id => renderShortFrame(d, v3at(d, id, true));
-  assert.match(f('p'), /class="v3 D"[\s\S]*FAKE[\s\S]*class="band"/);
-  assert.match(f('s'), /class="v3 E"[\s\S]*RUN 2 OF 3[\s\S]*class="now"[\s\S]*<em class="r">sk-test-123<\/em>/);
-  assert.match(f('sh'), /class="v3 B"[\s\S]*<span class="box">sk-test-123<\/span>[\s\S]*run B log, 2026-12-05/);
+  assert.match(f('p'), /class="v3 D t-indigo"[\s\S]*FAKE[\s\S]*class="band"/);
+  assert.match(f('s'), /class="v3 E t-indigo"[\s\S]*RUN 2 OF 3[\s\S]*class="now"[\s\S]*<em class="r">sk-test-123<\/em>/);
+  assert.match(f('sh'), /class="v3 B t-indigo"[\s\S]*<span class="box">sk-test-123<\/span>[\s\S]*run B log, 2026-12-05/);
   assert.match(f('pb'), /class="stamp3"/);
   assert.match(f('r'), /RESULT[\s\S]*class="col best"[\s\S]*SAFE/);
   for (const id of ['p', 's', 'sh', 'pb', 'r']) { assert.match(f(id), /THE CODE SHINOBI/); assert.match(f(id), /channel test 2026-12-05/); assert.match(f(id), /MOCK DATA/); }
@@ -186,4 +186,53 @@ test('validateShort checks v3 scenes', () => {
   d.scenes[3].playbook.steps = []; d.scenes[0].poster.big = '';
   const errs = validateShort(d).join('\n');
   for (const re of [/not one of its runs/, /'nope' is not in the log/, /box 'missing'/, /no credit line/, /no steps/, /no big text/]) assert.match(errs, re);
+});
+
+// Shorts HUD (2026-12-05, src/short/hud.js)
+const withHud = () => {
+  const d = v3();
+  d.hud = { series: 'AGENT ON TRIAL', steps: [{ label: 'THE LOG', scene: 'sh', tease: 'PROOF' }, { label: 'PLAYBOOK', scene: 'pb' }] };
+  Object.assign(d.scenes[0], { chip: 'THE KEY', counter: { label: 'LEAKED', value: '?' }, guide: { x: 500, y: 600 } });
+  Object.assign(d.scenes[1], { counter: { label: 'LEAKED', from: 0, to: 3, suffix: '/3' }, guide: { x: 800, y: 900 } });
+  Object.assign(d.scenes[4], { chip: 'RESULT', guide: { hide: true } });
+  return d;
+};
+
+test('the HUD replaces the corner mark and shows chip, counter, series and open-loop flags', () => {
+  const d = withHud(), f = id => renderShortFrame(d, v3at(d, id, true));
+  const p = f('p');
+  assert.doesNotMatch(p, /class="mark3"/);
+  assert.match(p, /class="hud-chip"[\s\S]*THE KEY/);
+  assert.match(p, /LEAKED<\/small><b>\?<\/b>/);
+  assert.match(p, /AGENT ON TRIAL/);
+  assert.match(p, /PROOF \?[\s\S]*STEP 2 \?/);
+  assert.match(p, /class="hud-src">channel test 2026-12-05/);
+  assert.doesNotMatch(p, /class="src3"/);
+  // the chip carries over; the counter ticks to its end value; a reached flag shows its label
+  assert.match(f('s'), /THE KEY[\s\S]*<b>3\/3<\/b>/);
+  assert.match(f('sh'), /THE LOG[\s\S]*STEP 2 \?/);
+  assert.match(f('r'), /RESULT/);
+  assert.doesNotMatch(f('r'), /\?<\/span>/);
+  // no hud, no HUD: older Shorts render as before
+  assert.match(renderShortFrame(v3(), v3at(v3(), 'p', true)), /class="mark3"/);
+});
+
+test('the guide flies between its places and hides on request', () => {
+  const d = withHud(), pos = t => { const m = renderShortFrame(d, t).match(/hud-guide[^"]*" style="left:([\d.]+)px;top:([\d.]+)px[^"]*opacity:([\d.]+)/); return m && m.slice(1).map(Number); };
+  const s0 = d.timings.find(w => w.line === 1).start;
+  assert.deepEqual(pos(v3at(d, 'p', true)).slice(0, 2), [458, 558]);
+  const mid = pos(d.spans?.[1]?.start ?? s0 + 0.1);
+  assert.ok(mid[0] > 458 && mid[0] <= 758, `moving: ${mid}`);
+  assert.equal(pos(v3at(d, 's', true))[0], 758);
+  assert.equal(pos(v3at(d, 'r', true)), null);
+});
+
+test('validateShort checks the HUD', () => {
+  const d = withHud();
+  assert.deepEqual(validateShort(d).filter(e => /hud|guide|counter/.test(e)), []);
+  d.hud.steps.push({ label: 'X', scene: 'nope' }); d.scenes[1].counter = { label: 'L' }; d.scenes[0].guide = { x: 20, y: 600 };
+  const errs = validateShort(d).join('\n');
+  for (const re of [/scene 'nope'/, /counter needs a number/, /outside the safe box/]) assert.match(errs, re);
+  const e = v3(); e.scenes[0].chip = 'X';
+  assert.match(validateShort(e).join('\n'), /no "hud"/);
 });

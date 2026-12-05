@@ -33,7 +33,8 @@ const VIDEO = findVideo(target);
 const OUT = join(VIDEO, 'out'); mkdirSync(OUT, { recursive: true });
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.woff2': 'font/woff2', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
-const ROUTES = [['/kit/', KIT], ['/v/', VIDEO], ['/fonts/', join(REPO, 'assets', 'fonts')]];
+// /engine/src/ and /channels/ serve the brand (engine/src/brand.js imports channels/thecodeshinobi/brand.json)
+const ROUTES = [['/kit/', KIT], ['/v/', VIDEO], ['/fonts/', join(REPO, 'assets', 'fonts')], ['/engine/src/', join(REPO, 'engine', 'src')], ['/channels/', join(REPO, 'channels')]];
 const server = createServer((req, res) => {
   const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   const route = ROUTES.find(([p]) => path.startsWith(p));

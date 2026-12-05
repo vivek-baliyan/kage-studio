@@ -1,0 +1,27 @@
+{
+  "_about": "TheCodeShinobi brand: the one source for colours, fonts, sizes and layout (master plan Part 1, owner decisions D1-D5 of 2026-12-05). engine/src/brand.js reads it; the 2D Shorts (short/v3.js, hud.js, rig.js) and the 3D kit (kit3d) take every colour from here. Change a colour here, never in a renderer.",
+  "themes": {
+    "indigo":   { "ground": "#0f1b2d", "ink": "#dce9ee", "leak": "#ed6d3d", "light": false },
+    "graphite": { "ground": "#15171b", "ink": "#e4e7eb", "leak": "#ff5a36", "light": false },
+    "frost":    { "ground": "#eef1f4", "ink": "#1a1e24", "leak": "#d92d5b", "light": true }
+  },
+  "defaultTheme": "indigo",
+  "_mixes": "Every other shade is a mix of ground and ink: k percent of the way from ground to ink (negative k goes past ground, away from ink). Each step becomes a CSS variable --mix-<k> (--mix-n5 for -5). The renderers use only these.",
+  "mixes": [-12, -5, 5, 10, 15, 22, 35, 55, 75],
+  "fonts": {
+    "head": "Inter",
+    "data": "JetBrains Mono",
+    "fallback": "Montserrat",
+    "_roles": "head: headlines, captions, poster words, card titles, big numbers, thumbnails. data: labels, counters, source line, chips, progress bar, logs, anything that is data."
+  },
+  "textFloor": 28,
+  "_roleFloors": "share of frame height (1920), for the review text audit: caption, card, label, source",
+  "roleFloors": { "caption": 0.034, "card": 0.045, "label": 0.024, "source": 0.016 },
+  "frame": { "width": 1080, "height": 1920 },
+  "safe": { "x0": 72, "x1": 930, "y0": 220, "y1": 1500 },
+  "zones": { "rail": 220, "object": [330, 1200], "caption": [1230, 1400], "source": 1450 },
+  "mark": { "name": "shuriken", "colour": "ink", "endStamp": [1.0, 1.5] },
+  "hud": { "default": true, "guide": "ink" },
+  "glow": "one lit thing per beat, never on text or the HUD",
+  "motion": "thecodeshinobi"
+}

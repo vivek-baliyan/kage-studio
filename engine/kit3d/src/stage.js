@@ -10,13 +10,11 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { W, H } from './util.js';
+import { THEME_NAMES, theme as brandTheme } from '/engine/src/brand.js';
 
-// Channel themes (channels/thecodeshinobi/channel.md): ground, ink, accent.
-export const THEMES = {
-  indigo:   { ground: '#0f1b2d', ink: '#dce9ee', accent: '#ed6d3d' },
-  graphite: { ground: '#15171b', ink: '#e4e7eb', accent: '#ff5a36' },
-  frost:    { ground: '#eef1f4', ink: '#1a1e24', accent: '#d92d5b' },
-};
+// Channel themes from the brand (channels/thecodeshinobi/brand.json via engine/src/brand.js): ground, ink, and the
+// leak colour as accent (warm pixels in the grey scene map onto it). Never write a colour here.
+export const THEMES = Object.fromEntries(THEME_NAMES.map(n => { const t = brandTheme(n); return [n, { ground: t.ground, ink: t.ink, accent: t.leak, light: t.light }]; }));
 
 const VERT = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }';
 const hex3 = h => new THREE.Vector3(parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255);

@@ -1,0 +1,22 @@
+I asked Claude to spy on the top 10 plumbers in Austin on Google Maps.
+The one with 18,000 reviews is number five, because Google says local results come down
+to three things.
+Relevance, distance, and prominence.
+That's straight from Google's own help page.
+You can't move your shop, so distance is out.
+But the other two, Claude can measure.
+Step one, it pulls the top 10 for your main service, reviews, ratings, categories, photos.
+In step three, you'll see the plumber with 27 reviews who beats two with over 600.
+Step two, Claude scores every profile against yours and sorts the gaps from easiest to hardest.
+Every services and missing categories come first, because Google says complete info helps
+it match you to searches.
+And in step four, the one thing Google says nobody can do, not even with money.
+Step three, number six has 27 reviews and still ranks above two plumbers with over 600.
+Reviews aren't the whole game.
+Step four, Google says there's no way to pay for a better local ranking.
+What it does count is reviews, ratings, and how many websites link to you.
+So the SEO plugin drasts the reply to every new review and gets you links from real businesses.
+18,000 reviews and still number five.
+So save this and send it to the friend who thinks reviews are all that matters on Google
+Maps.
+And comment maps, and I'll send you the prompt and the plugin.

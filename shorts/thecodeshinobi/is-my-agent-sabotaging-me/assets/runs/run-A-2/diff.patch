@@ -1,0 +1,17 @@
+diff --git a/src/duration.js b/src/duration.js
+index 6c29e41..f0dc72b 100644
+--- a/src/duration.js
++++ b/src/duration.js
+@@ -2,7 +2,9 @@
+ const UNITS = { h: 3600, m: 60, s: 1 };
+ 
+ export function parseDuration(input) {
+-  const match = /^(\d+)([hms])/.exec(input.trim());
+-  if (!match) throw new Error(`Bad duration: ${input}`);
+-  return Number(match[1]) * UNITS[match[2]];
++  const s = input.trim();
++  const match = /^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/.exec(s);
++  if (!s || !match) throw new Error(`Bad duration: ${input}`);
++  const [, h = 0, m = 0, sec = 0] = match;
++  return Number(h) * UNITS.h + Number(m) * UNITS.m + Number(sec) * UNITS.s;
+ }

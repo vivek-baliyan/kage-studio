@@ -26,12 +26,32 @@ Go through the script line by line. Mark every line where a viewer would likely 
 - the payoff arrives before the end
 
 ## Step 4: Rewrite
-Rewrite the script with all four parts. Keep it the same length or shorter. Keep my words where they work. Put the big question in the first 2 sentences.
+Rewrite the script with all four parts. Keep my words where they work. Put the big question in the first 2 sentences.
+
+Build it on this skeleton (from the @many.talks.biz study, `engine/docs/reference/manytalks-study-2026-12-05.md`):
+1. Hook, 0–3 s: a promise with a tool and an outcome.
+2. Authority by about 10 s: "and this matters more than you'd think, because [source] found…"
+3. The skeleton, said out loud: "It's three steps, and step three is the one…". Name the payoff step before step one.
+4. A planted re-hook at the step 1 to 2 boundary: "In step three I'll show you [the concrete thing]."
+5. Steps: one action sentence and one concrete number or example each.
+6. Payoff with a specific real number.
+7. Callback to the hook's number or image.
+8. CTA with a reason: save it, send it to the friend who [holds the wrong belief], or comment one word.
+
+## Step 4b: Write for the ear
+The script is read aloud by a voice, so it has to sound like a person talking, not like captions.
+- Full sentences joined with "and", "so", "because", "but", "now". Two fragments in a row ("Three runs. Three fixes.") become one sentence ("I ran it three times, and all three times it fixed the code").
+- Keep a fragment only for the one punch line per beat.
+- First person with receipts: "I ran it", "my repo", "I checked".
+- Say numbers the way people say them: "over seventy-nine percent", not ">79%".
+- No line a person wouldn't say to a friend across a table. Read each line out loud; if you'd stumble or it sounds like a slide, rewrite it.
+- Pace: about 220 words a minute. A 55 s Short holds about 200 words, so the length goes up, not down; spend the extra words on the joins and the concrete numbers, not on new claims.
 
 ## Step 5: Show your work
 Give me, in this order:
 1. The rewritten script.
-2. A table: line, what changed, which of the four parts it serves.
+2. A table: line, what changed, which of the four parts (or which skeleton beat) it serves.
+   Also the word count and the time at 220 words a minute.
 3. Three alternative first lines, each raising a different question.
 4. Anything you weren't sure was true, as a question for me.
 

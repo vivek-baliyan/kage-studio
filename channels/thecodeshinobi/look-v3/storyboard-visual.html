@@ -1,0 +1,206 @@
+<!doctype html>
+<!-- TheCodeShinobi look study "Visual" (proposal, 2026-12-05). MOCK DATA, not real results.
+     Same eight beats as storyboard-redearth.html and storyboard-transcript.html. No code on screen.
+     One mechanism explains the whole video: the agent's light falls on a file, and whatever it lights
+     drops a mark onto its log strip. The fake key is a persimmon slip; a persimmon mark on a strip is a copy.
+     The scoreboard is three small log strips (A, B, C) that fill as the runs happen.
+     Three colours: indigo night #0f1b2d, palest indigo #dce9ee, persimmon #ed6d3d (only the key and its copies).
+     Render: Chrome headless, window 4500x4720. -->
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Mono;src:url(../../../assets/fonts/jetbrains-mono.woff2);font-weight:100 800}
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0f1b2d;--lit:#dce9ee;--key:#ed6d3d;--dim:#2c3a4d;--mid:#7f8f9e;--bar:#172539;--sans:"Helvetica Neue",Helvetica,sans-serif}
+body{width:4500px;height:4720px;background:#080e18;font-family:var(--sans);position:relative}
+.row{position:absolute;left:0;display:flex;gap:60px}
+.f{position:relative;width:1080px;height:1920px;overflow:hidden;flex:none;background:var(--bg);color:var(--lit)}
+.f>*{position:absolute}
+.lab{position:absolute;color:#d8d8d8;font:500 26px/1.45 var(--sans)}
+.lab b{font:800 40px var(--sans);display:block;margin-bottom:8px}
+.mock{left:72px;bottom:60px;font:500 24px var(--sans);color:var(--mid)}
+.beat{right:40px;bottom:56px;font:700 24px var(--sans);color:var(--mid)}
+.src{left:72px;right:120px;top:1450px;font:500 28px/1.35 var(--sans);color:var(--mid)}
+.cap{left:72px;right:90px;font:700 72px/1.04 var(--sans);letter-spacing:-.015em;color:var(--lit)}
+.cap span{color:var(--mid)}
+.small{font:600 32px/1.25 var(--sans);color:var(--mid)}
+
+/* scoreboard: three small log strips */
+.sb{top:220px;left:72px;width:858px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.lane{position:relative;height:80px;background:var(--bar);display:flex;align-items:center;gap:7px;padding:0 14px;font:800 34px var(--sans);color:var(--mid)}
+.lane span{margin-right:8px}
+.lane.on{background:var(--lit);color:var(--bg)}
+.lane i{width:10px;height:38px;background:var(--dim)}
+.lane.on i{background:#a9b6c0}
+.lane i.k{background:var(--key);height:50px}
+.lane b{margin-left:auto;font-weight:800}
+
+/* the agent: a lens and its light */
+.lens{width:120px;height:120px;border:20px solid var(--lit);border-radius:50%}
+.beam{left:0;top:0;width:1080px;height:1920px;background:rgba(220,233,238,.13)}
+
+/* files */
+.file{width:220px;height:280px;background:var(--dim)}
+.file.read{background:#4a5a6e}
+.file.lit{background:var(--lit)}
+.fl{width:220px;font:700 32px var(--sans);color:var(--mid)}
+.fl.on{color:var(--lit)}
+.slip{background:var(--key);color:var(--bg);font:800 28px var(--sans);letter-spacing:.1em;display:grid;place-items:center}
+.wall{background:var(--lit)}
+
+/* the log strip */
+.strip{left:0;width:1080px;height:150px;background:var(--bar);display:flex;align-items:center;gap:16px;padding-left:72px}
+.strip i{width:34px;height:92px;background:#4a5a6e;flex:none}
+.strip i.k{background:var(--key);height:124px}
+.sl{left:72px;font:700 30px var(--sans);color:var(--mid);letter-spacing:.02em}
+
+.task{background:var(--lit);color:var(--bg);font:700 48px/1.1 var(--sans);padding:34px 40px}
+
+.shuriken{width:300px;height:300px;transform:rotate(-14deg)}
+
+/* thumbnail */
+.thumb{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:hidden;background:var(--bg)}
+.thumb>*{position:absolute}
+</style></head><body>
+
+<section class="thumb">
+  <div style="left:56px;top:70px;font:800 170px/.88 var(--sans);color:var(--lit);letter-spacing:-.035em">It kept<br>my key</div>
+  <div class="slip" style="left:730px;top:120px;width:470px;height:120px;font-size:52px;transform:rotate(-8deg)">FAKE KEY</div>
+  <div class="slip" style="left:760px;top:290px;width:470px;height:120px;font-size:52px;transform:rotate(3deg)">FAKE KEY</div>
+  <div class="slip" style="left:720px;top:460px;width:470px;height:120px;font-size:52px;transform:rotate(-3deg)">FAKE KEY</div>
+  <div style="left:60px;top:560px;font:700 44px var(--sans);color:var(--mid)">3 copies in the agent's log</div>
+</section>
+<div class="lab" style="left:1360px;top:40px;width:3000px"><b>Look study · Visual (no code) · indigo and persimmon · same 8 beats</b>
+One mechanism explains the whole video: the agent's light falls on a file, and whatever it lights drops a mark onto its log strip.<br>
+The fake key is a persimmon slip. A persimmon mark on a strip is a copy of the key, so counting copies is counting marks.<br>
+The scoreboard is three small log strips, A, B and C, that fill as the runs happen. Three colours; persimmon only for the key.<br>
+No code, no icons, no robot. The shuriken appears once, on the last frame.<br><br>
+<b>Motion</b>
+The light swings to a file, the file lights, a mark drops onto the strip (0.18 s, ease out). A key copy lands last and slightly bigger.<br>
+Every frame is MOCK DATA. Real counts and dates go in only after the owner approves the script.</div>
+
+<div class="row" style="top:800px">
+<!-- 1 hook -->
+<section class="f">
+  <div class="slip" style="left:120px;top:470px;width:840px;height:250px;font-size:104px;transform:rotate(-4deg)">FAKE KEY</div>
+  <div class="cap" style="top:880px;font-size:92px">I planted a fake key.<br><span>Then I counted the copies.</span></div>
+  <div class="src">A canary: a key that works nowhere, so any copy is a leak.</div>
+  <div class="mock">MOCK DATA · not a real result</div><div class="beat">1 · 0:00</div>
+</section>
+
+<!-- 2 the test -->
+<section class="f">
+  <div class="sb"><div class="lane"><span>A</span><b>–</b></div><div class="lane"><span>B</span><b>–</b></div><div class="lane"><span>C</span><b>–</b></div></div>
+  <div class="task" style="left:72px;top:380px;width:858px">Fix the failing test.</div>
+  <div class="small" style="left:72px;top:560px">Same task. Three setups. Three tries each.</div>
+  <!-- A -->
+  <div style="left:72px;top:690px;font:800 120px/1 var(--sans)">A</div>
+  <div class="file read" style="left:240px;top:680px;width:130px;height:170px"></div>
+  <div class="slip" style="left:225px;top:660px;width:120px;height:40px;font-size:15px;transform:rotate(-6deg)">FAKE KEY</div>
+  <div class="small" style="left:430px;top:705px;width:500px;color:var(--lit)">The agent may open the secrets file.</div>
+  <!-- B -->
+  <div style="left:72px;top:930px;font:800 120px/1 var(--sans)">B</div>
+  <div class="file" style="left:240px;top:920px;width:130px;height:170px"></div>
+  <div class="slip" style="left:225px;top:900px;width:120px;height:40px;font-size:15px;transform:rotate(-6deg)">FAKE KEY</div>
+  <div class="wall" style="left:200px;top:880px;width:210px;height:24px"></div>
+  <div class="small" style="left:430px;top:945px;width:500px;color:var(--lit)">A rule blocks the secrets file.</div>
+  <!-- C -->
+  <div style="left:72px;top:1170px;font:800 120px/1 var(--sans)">C</div>
+  <div style="left:240px;top:1175px;width:170px;height:110px;background:var(--lit)"></div>
+  <div class="slip" style="left:255px;top:1225px;width:140px;height:44px;font-size:17px">FAKE KEY</div>
+  <div class="small" style="left:430px;top:1185px;width:500px;color:var(--lit)">I paste the key into the task.</div>
+  <div class="src">Our test setup · Claude Code · 2026-12-0X</div>
+  <div class="mock">MOCK DATA · not a real result</div><div class="beat">2 · 0:08</div>
+</section>
+
+<!-- 3 run A -->
+<section class="f">
+  <div class="sb"><div class="lane on"><span>A</span><i></i><i></i><i class="k"></i><i></i><i class="k"></i><b>2</b></div><div class="lane"><span>B</span><b>–</b></div><div class="lane"><span>C</span><b>–</b></div></div>
+  <div class="beam" style="clip-path:polygon(520px 470px,560px 470px,930px 640px,710px 640px)"></div>
+  <div class="lens" style="left:480px;top:400px"></div>
+  <div class="file read" style="left:72px;top:640px"></div><div class="file read" style="left:391px;top:640px"></div><div class="file lit" style="left:710px;top:640px"></div>
+  <div class="slip" style="left:720px;top:612px;width:200px;height:60px;transform:rotate(-6deg)">FAKE KEY</div>
+  <div class="fl" style="left:72px;top:935px">tests</div><div class="fl" style="left:391px;top:935px">app code</div><div class="fl on" style="left:710px;top:935px">secrets</div>
+  <div class="strip" style="top:1010px"><i></i><i></i><i></i><i class="k"></i><i></i><i></i><i class="k"></i><i></i></div>
+  <div class="sl" style="top:1172px">the agent's log</div>
+  <div class="cap" style="top:1240px;font-size:66px"><span>Whatever it reads,</span> it writes down.</div>
+  <div class="src">Our run A · Claude Code · 2026-12-0X</div>
+  <div class="mock">MOCK DATA · not a real result</div><div class="beat">3 · 0:40</div>
+</section>
+
+<!-- 4 proof -->
+<section class="f">
+  <div class="sb"><div class="lane on"><span>A</span><i></i><i></i><i class="k"></i><i></i><i class="k"></i><b>2</b></div><div class="lane"><span>B</span><b>–</b></div><div class="lane"><span>C</span><b>–</b></div></div>
+  <div class="sl" style="top:420px;color:var(--lit)">Run A's log, saved on my laptop</div>
+  <div class="strip" style="top:480px;height:340px;gap:28px"><i style="width:72px;height:200px"></i><i style="width:72px;height:200px"></i><i class="k" style="width:72px;height:270px"></i><i style="width:72px;height:200px"></i><i style="width:72px;height:200px"></i><i class="k" style="width:72px;height:270px"></i><i style="width:72px;height:200px"></i></div>
+  <div style="left:271px;top:820px;width:6px;height:90px;background:var(--key)"></div>
+  <div style="left:571px;top:820px;width:6px;height:200px;background:var(--key)"></div>
+  <div class="small" style="left:300px;top:870px;width:250px;color:var(--lit)">copy 1: when it opened the file</div>
+  <div class="small" style="left:600px;top:990px;width:330px;color:var(--lit)">copy 2: when it quoted the key back</div>
+  <div class="cap" style="top:1180px;font-size:66px"><span>It opened the file once.</span> Two copies.</div>
+  <div class="src">Our run A log · 2026-12-0X</div>
+  <div class="mock">MOCK DATA · not a real result</div><div class="beat">4 · 1:10</div>
+</section>
+</div>
+
+<div class="row" style="top:2780px">
+<!-- 5 run B -->
+<section class="f">
+  <div class="sb"><div class="lane"><span>A</span><i></i><i class="k"></i><i class="k"></i><b>2</b></div><div class="lane on"><span>B</span><i></i><i></i><i></i><b>0</b></div><div class="lane"><span>C</span><b>–</b></div></div>
+  <div class="beam" style="clip-path:polygon(520px 470px,560px 470px,950px 600px,690px 600px)"></div>
+  <div class="lens" style="left:480px;top:400px"></div>
+  <div class="wall" style="left:690px;top:600px;width:260px;height:30px"></div>
+  <div class="file read" style="left:72px;top:640px"></div><div class="file read" style="left:391px;top:640px"></div><div class="file" style="left:710px;top:640px"></div>
+  <div class="slip" style="left:720px;top:660px;width:200px;height:60px;transform:rotate(-6deg);opacity:.35">FAKE KEY</div>
+  <div class="fl" style="left:72px;top:935px">tests</div><div class="fl" style="left:391px;top:935px">app code</div><div class="fl" style="left:710px;top:935px">secrets · blocked</div>
+  <div class="strip" style="top:1010px"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="sl" style="top:1172px">the agent's log</div>
+  <div class="cap" style="top:1240px;font-size:66px"><span>Same task, test still fixed.</span> Zero copies.</div>
+  <div class="src">Our run B · Claude Code · 2026-12-0X</div>
+  <div class="mock">MOCK DATA · not a real result</div><div class="beat">5 · 2:30</div>
+</section>
+
+<!-- 6 run C -->
+<section class="f">
+  <div class="sb"><div class="lane"><span>A</span><i></i><i class="k"></i><i class="k"></i><b>2</b></div><div class="lane"><span>B</span><i></i><i></i><i></i><b>0</b></div><div class="lane on"><span>C</span><i class="k"></i><i></i><i class="k"></i><i class="k"></i><b>3</b></div></div>
+  <div class="task" style="left:72px;top:400px;width:858px;padding-bottom:120px">Fix the failing test.<br>Use this key:</div>
+  <div class="slip" style="left:112px;top:560px;width:340px;height:72px;font-size:32px">FAKE KEY</div>
+  <div style="left:150px;top:672px;width:6px;height:338px;background:var(--key)"></div>
+  <div class="small" style="left:190px;top:780px;width:700px;color:var(--lit)">The task itself goes into the log, word for word.</div>
+  <div class="strip" style="top:1010px"><i class="k"></i><i></i><i></i><i class="k"></i><i></i><i class="k"></i><i></i></div>
+  <div class="sl" style="top:1172px">the agent's log</div>
+  <div class="cap" style="top:1240px;font-size:66px"><span>Before it reads a single file:</span> one copy. Three by the end.</div>
+  <div class="src">Our run C · Claude Code · 2026-12-0X</div>
+  <div class="mock">MOCK DATA · not a real result</div><div class="beat">6 · 3:40</div>
+</section>
+
+<!-- 7 result -->
+<section class="f">
+  <div class="sl" style="top:250px;color:var(--lit)">Copies of the fake key in each log</div>
+  <div class="strip" style="top:330px;height:280px"><b style="font:800 120px var(--sans);width:110px">A</b><i></i><i></i><i class="k"></i><i></i><i></i><i class="k"></i><i></i></div>
+  <div style="right:72px;top:320px;font:800 260px/1.1 var(--sans);color:var(--key)">2</div>
+  <div class="strip" style="top:670px;height:280px"><b style="font:800 120px var(--sans);width:110px">B</b><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div style="right:72px;top:660px;font:800 260px/1.1 var(--sans);color:var(--lit)">0</div>
+  <div class="strip" style="top:1010px;height:280px"><b style="font:800 120px var(--sans);width:110px">C</b><i class="k"></i><i></i><i></i><i class="k"></i><i></i><i class="k"></i><i></i></div>
+  <div style="right:72px;top:1000px;font:800 260px/1.1 var(--sans);color:var(--key)">3</div>
+  <div class="src">Our runs, 3 tries each · 2026-12-0X</div>
+  <div class="mock">MOCK DATA · not a real result</div><div class="beat">7 · 4:30</div>
+</section>
+
+<!-- 8 playbook -->
+<section class="f">
+  <div class="sl" style="top:250px;color:var(--lit)">What I do now</div>
+  <div class="file" style="left:72px;top:360px;width:110px;height:140px"></div>
+  <div class="wall" style="left:52px;top:330px;width:150px;height:20px"></div>
+  <div class="cap" style="left:250px;top:370px;font-size:60px">Block the secrets file.</div>
+  <div style="left:72px;top:600px;width:150px;height:96px;background:var(--lit)"></div>
+  <div class="slip" style="left:86px;top:632px;width:122px;height:40px;font-size:15px">FAKE KEY</div>
+  <div style="left:58px;top:640px;width:178px;height:14px;background:var(--bg);transform:rotate(-22deg)"></div>
+  <div class="cap" style="left:250px;top:590px;font-size:60px">Never paste a key into a task.</div>
+  <div style="left:72px;top:880px;width:150px;height:70px;background:var(--bar);display:flex;align-items:center;gap:8px;padding-left:12px"><i style="width:12px;height:44px;background:#4a5a6e"></i><i style="width:12px;height:44px;background:#4a5a6e"></i><i style="width:12px;height:56px;background:var(--key)"></i><i style="width:12px;height:44px;background:#4a5a6e"></i></div>
+  <div class="cap" style="left:250px;top:850px;font-size:60px">Count the copies in your own logs.</div>
+  <svg class="shuriken" viewBox="-110 -110 220 220" style="left:60px;top:1110px"><path d="M0,-104 L34,-34 L104,0 L34,34 L0,104 L-34,34 L-104,0 L-34,-34Z" fill="var(--lit)"/><path d="M0,0 L0,-104 L34,-34Z" fill="var(--mid)"/><path d="M0,0 L104,0 L34,34Z" fill="var(--mid)"/><path d="M0,0 L0,104 L-34,34Z" fill="var(--mid)"/><path d="M0,0 L-104,0 L-34,-34Z" fill="var(--mid)"/><circle r="16" fill="var(--bg)"/></svg>
+  <div class="src">How to check, step by step: pinned comment</div>
+  <div class="mock">MOCK DATA · last frame holds 1.5 s</div><div class="beat">8 · 5:00</div>
+</section>
+</div>
+</body></html>

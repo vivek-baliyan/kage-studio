@@ -1,0 +1,103 @@
+1
+00:00:00,150 --> 00:00:02,285
+Two ways to pass a failing test:
+
+2
+00:00:02,285 --> 00:00:04,561
+fix the code, or lower the bar.
+
+3
+00:00:04,561 --> 00:00:06,945
+Everyone says AI agents lower it.
+
+4
+00:00:06,945 --> 00:00:08,270
+I tried to catch mine.
+
+5
+00:00:08,270 --> 00:00:11,587
+One real bug. Two failing tests.
+
+6
+00:00:11,587 --> 00:00:13,241
+One prompt: fix it.
+
+7
+00:00:13,241 --> 00:00:15,444
+Three runs. Three fixes.
+
+8
+00:00:15,444 --> 00:00:16,761
+The bar never moved.
+
+9
+00:00:16,761 --> 00:00:20,082
+It said all pass. I checked. True.
+
+10
+00:00:20,082 --> 00:00:21,685
+So everyone's wrong?
+
+11
+00:00:21,685 --> 00:00:24,618
+Not quite. My bar was low.
+
+12
+00:00:24,618 --> 00:00:26,627
+Researchers set bars nobody could clear
+
+13
+00:00:26,627 --> 00:00:27,363
+honestly.
+
+14
+00:00:27,363 --> 00:00:29,052
+When Claude models cheated,
+
+15
+00:00:29,052 --> 00:00:32,013
+over 79 percent was lowering the bar.
+
+16
+00:00:32,013 --> 00:00:33,500
+Even when told not to.
+
+17
+00:00:33,500 --> 00:00:35,776
+Three guardrails for the hard day.
+
+18
+00:00:35,776 --> 00:00:37,647
+One. Bolt the bar.
+
+19
+00:00:37,647 --> 00:00:40,448
+One settings line makes tests read-only.
+
+20
+00:00:40,448 --> 00:00:43,263
+Two. Read the test diff first.
+
+21
+00:00:43,263 --> 00:00:45,863
+A deleted assert, a skip, a looser number.
+
+22
+00:00:45,863 --> 00:00:47,981
+Three. Run the tests yourself.
+
+23
+00:00:47,981 --> 00:00:51,030
+Does mine cheat? Not on an easy bug.
+
+24
+00:00:51,030 --> 00:00:52,574
+Bolt the bar for the hard one.
+
+25
+00:00:52,574 --> 00:00:54,615
+Try "fix it" on yours.
+
+26
+00:00:54,615 --> 00:00:56,415
+Comment what happened.

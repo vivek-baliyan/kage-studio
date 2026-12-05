@@ -3,9 +3,10 @@
 //   page.html?video=/v/scene3d.js           preview, fitted to the window, at meta.preview
 //   …&t=3.2                                  draw that time        …&play   loop in real time
 //   …&render=1                               1:1 frame for render.mjs (motion blur 5 by default; &mb=1 to turn off)
-//   …&theme=indigo|graphite|frost             channel grade and HUD colours
+//   …&theme=indigo|graphite|frost|grey        channel grade and HUD colours (none: the brand default; grey: no grade)
 import * as THREE from 'three';
 import { createStage, THEMES } from './stage.js';
+import { BRAND } from '/engine/src/brand.js';
 import { makeShots } from './shots.js';
 import { createHud, themeHud } from './hud.js';
 import * as util from './util.js';
@@ -13,13 +14,17 @@ import * as draw from './draw.js';
 import * as props from './props.js';
 
 const q = new URLSearchParams(location.search);
+const GREY = { ground: '#111111', ink: '#ffffff' };
 const FONTS = [['Montserrat', 'montserrat-800.woff2', '800'], ['Montserrat', 'montserrat-900.woff2', '900'], ['JB', 'jetbrains-mono.woff2', '100 900'], ['Inter', 'inter.woff2', '100 900'], ['Anton', 'anton.woff2', '400']];
 
 async function init() {
   await Promise.all(FONTS.map(async ([fam, file, weight]) => { const f = new FontFace(fam, `url(/fonts/${file})`, { weight }); await f.load(); document.fonts.add(f); }));
   const mod = await import(q.get('video') ?? '/v/scene3d.js');
   const meta = { duration: 12, preview: 0, ...mod.meta };
-  const theme = THEMES[q.get('theme')] ?? null;
+  // grey is the ungraded many.talks reference look (white on near-black); every other name is a brand theme
+  const tn = q.get('theme') ?? BRAND.defaultTheme;
+  if (tn !== 'grey' && !THEMES[tn]) throw new Error(`theme '${tn}' is not grey or one of: ${Object.keys(THEMES).join(', ')}`);
+  const theme = tn === 'grey' ? null : THEMES[tn];
 
   const stage = createStage({ ...meta.stage, theme });
   const kit = { THREE, ...util, ...draw, ...stage, theme, meta };
@@ -28,7 +33,7 @@ async function init() {
   const update = mod.build(kit);
   const camera = meta.shots ? makeShots(meta.shots, meta.camera) : null;
   const hud = createHud(meta);
-  if (theme) themeHud(theme);
+  themeHud(theme ?? GREY);
 
   const MB = +(q.get('mb') ?? (q.has('render') ? 5 : 1));
   const render = t => {

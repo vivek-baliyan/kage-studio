@@ -1,0 +1,32 @@
+The SBI just warned that over 1,000 WordPress sites
+were hacked to rank malware on Google.
+Claude can check yours for the signs.
+It's called SEO poisoning.
+Hackers hide pages on your site, Google ranks them,
+and the people who click get malware.
+The SBI ties it to over $28 million in ransom payments.
+First, give Claude the SEO plugin.
+On Claude, click Settings, Plugins, Browse Plugins,
+type SEO, and select this one.
+Now, step one.
+Claude pulls every search your site shows up for on Google,
+because you may never see the hacked pages yourself.
+They only show up for certain visitors.
+The sign most owners miss is in step two.
+Step two, it flags the searches you never wrote about.
+The hacked sites ranked for legal questions,
+like contract clauses.
+If your bakery ranks for those, that's the sign.
+And step three is to check the SBI itself recommends.
+Step three, open search console and look at security issues
+and at your index pages.
+A sudden jump in pages you never published
+is the other sign.
+Then, if you don't use it, switch off a WordPress file
+called xmlrpc.
+It's the door the SBI says these hackers looked for.
+Checking what your site ranks for is on the SBI's own list.
+Claude just does it for you.
+So save this and send it to anyone
+you know with a WordPress site.
+And comment, scan, and I'll send you the prompt and the plug-in.

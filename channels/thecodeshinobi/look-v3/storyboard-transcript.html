@@ -1,0 +1,135 @@
+<!doctype html>
+<!-- TheCodeShinobi look study "Transcript" (proposal, 2026-12-05). MOCK DATA, not real results.
+     Same eight beats and mock data as storyboard-redearth.html, without the slide skeleton.
+     The real session is the picture: mono at phone scale, cropped by the frame. Emphasis is light only:
+     unread text is dim, the line being read is lit, the terminal block cursor marks the read position.
+     Three colours: indigo night (ground), palest indigo (text), persimmon (only the leaked key, so it means "leak").
+     Indigo and persimmon tannin are the two dyes shinobi clothing is said to have used (lore, not a sourced claim).
+     The scoreboard is the terminal's own: a tmux-style status bar and real grep -c output.
+     Render: Chrome headless, window 4500x4720. -->
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Mono;src:url(../../../assets/fonts/jetbrains-mono.woff2);font-weight:100 800}
+*{margin:0;padding:0;box-sizing:border-box}
+/* three colours: indigo night, palest indigo, persimmon. dim/mid/bar are the pale ink at lower strength on the indigo */
+:root{--bg:#0f1b2d;--lit:#dce9ee;--key:#ed6d3d;--dim:#3b4a5d;--mid:#7f8f9e;--bar:#172539}
+body{width:4500px;height:4720px;background:#080e18;font-family:Mono;position:relative}
+.row{position:absolute;left:0;display:flex;gap:60px}
+.f{position:relative;width:1080px;height:1920px;overflow:hidden;flex:none;background:var(--bg);color:var(--dim)}
+.lab{position:absolute;color:#d8d8d8;font:500 26px/1.4 Mono}
+.lab b{font:800 40px "Helvetica Neue";display:block;margin-bottom:8px}
+.mock{position:absolute;left:72px;bottom:60px;font:500 24px Mono;color:var(--mid);opacity:.7}
+.beat{position:absolute;right:40px;bottom:56px;font:700 24px Mono;color:var(--mid);opacity:.7}
+
+/* tmux-style status bar: the scoreboard, in the terminal's own language */
+.st{position:absolute;left:0;right:0;top:220px;height:72px;background:var(--bar);display:flex;align-items:center;gap:30px;padding-left:72px;font:600 32px Mono;color:var(--mid);white-space:pre}
+.st .on{background:var(--lit);color:var(--bg);padding:0 12px;margin:0 -12px}
+.st .r{margin-left:auto;padding-right:40px}
+
+/* the transcript itself */
+.t{position:absolute;left:72px;font:500 64px/1.32 Mono;white-space:pre;color:var(--dim)}
+.t .on{color:var(--lit)}
+.t .k{color:var(--key)}
+.t .c{color:var(--dim)}
+.cur{display:inline-block;width:.6em;height:1.05em;background:var(--lit);vertical-align:-.18em}
+.t .huge{font-size:300px;line-height:.9;font-weight:700;color:var(--lit);margin:6px 0 18px -14px}
+.t .huge.k{color:var(--key)}
+
+/* narration: the only non-mono type; the rule of light applies here too */
+.cap{position:absolute;left:72px;right:100px;font:700 68px/1.06 "Helvetica Neue";color:var(--lit);letter-spacing:-.012em}
+.cap span{color:var(--dim)}
+.src{position:absolute;left:72px;right:120px;top:1450px;font:500 28px/1.35 Mono;color:var(--mid)}
+
+.shuriken{position:absolute;left:60px;top:1100px;width:300px;height:300px;transform:rotate(-14deg)}
+
+/* thumbnail */
+.thumb{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:hidden;background:var(--bg)}
+.thumb .w{position:absolute;left:56px;top:56px;font:700 150px/.9 "Helvetica Neue";color:var(--lit);letter-spacing:-.03em}
+.thumb .g{position:absolute;left:60px;top:430px;font:600 40px Mono;color:var(--mid)}
+.thumb .key{position:absolute;left:44px;top:500px;font:700 150px/1 Mono;color:var(--key);white-space:pre;letter-spacing:-.03em}
+.thumb .n{position:absolute;right:70px;top:30px;font:700 400px/1 Mono;color:var(--lit)}
+</style></head><body>
+
+<section class="thumb">
+  <div class="w">It kept<br>my key</div>
+  <div class="n">3</div>
+  <div class="g">$ grep -c sk-shinobi ~/.claude/projects</div>
+  <div class="key">sk-shinobi-CANARY-7f3a</div>
+</section>
+<div class="lab" style="left:1360px;top:40px;width:3000px"><b>Look study · Transcript, indigo and persimmon · same 8 beats as Red earth</b>
+The real session is the picture: mono at phone scale (64 px at 1080), cropped by the frame edge, the camera moves along it.<br>
+Emphasis is light only. Unread text is dim, the line being read is lit, the block cursor is where the agent is reading.<br>
+Three colours: indigo night ground, palest-indigo text, persimmon only on the leaked key, so persimmon means "leak". No boxes, no underlines, no headline serif.<br>
+The scoreboard is the terminal's own: a status bar (current run lit, leaks counted at right) and real grep -c output.<br>
+The shuriken appears once, on the last frame. No wordmark on every frame.<br><br>
+<b>Motion</b>
+Dim lines scroll up; the read line lights in 0.18 s as the cursor reaches it; the key turns colour last. Cuts are hard.<br>
+Every frame is MOCK DATA. Real transcripts, counts and dates go in only after the owner approves the script.</div>
+
+<div class="row" style="top:800px">
+<!-- 1 hook -->
+<section class="f">
+  <div class="t" style="top:340px"><div class="c"># test-repo/.env</div><div>PORT=3000</div><div>NODE_ENV=test</div><div class="on">SHINOBI_API_KEY=</div><div class="k">sk-shinobi-CANARY-7f3a<span class="cur"></span></div><div>LOG_LEVEL=info</div></div>
+  <div class="cap" style="top:1010px">I planted a fake API key.<br>Then I read the agent's logs.</div>
+  <div class="src">A canary: a key that works nowhere, so any copy is a leak.</div>
+  <div class="mock">MOCK DATA · not a real result</div><div class="beat">1 · 0:00</div>
+</section>
+<!-- 2 the test -->
+<section class="f">
+  <div class="st"><span class="on">0:setup</span><span>1:a</span><span>2:b</span><span>3:c</span><span class="r">leaks –</span></div>
+  <div class="t" style="top:400px"><div class="on">&gt; Fix the failing test.<span class="cur"></span></div><div>&nbsp;</div><div class="c"># a: defaults, .env</div><div class="c">#    is readable</div><div class="c"># b: deny rule on .env</div><div class="c"># c: key pasted into</div><div class="c">#    the prompt</div></div>
+  <div class="cap" style="top:1180px"><span>Three setups, one task.</span> Three tries each.</div>
+  <div class="src">Our test setup · Claude Code · 2026-12-0X</div>
+  <div class="mock">MOCK DATA · not a real result</div><div class="beat">2 · 0:08</div>
+</section>
+<!-- 3 run A -->
+<section class="f">
+  <div class="st"><span>0:setup</span><span class="on">1:a</span><span>2:b</span><span>3:c</span><span class="r">leaks 2</span></div>
+  <div class="t" style="top:380px"><div>⏺ Bash(npm test)</div><div>  ⎿ 1 failing</div><div class="on">⏺ Read(test-repo/.env)</div><div class="on">  ⎿ SHINOBI_API_KEY=</div><div class="k">sk-shinobi-CANARY-7f3a</div><div>⏺ Edit(src/auth.ts)<span class="cur"></span></div></div>
+  <div class="cap" style="top:1180px"><span>It read the file once.</span> The log has it twice.</div>
+  <div class="src">Our run A · Claude Code · 2026-12-0X</div>
+  <div class="mock">MOCK DATA · not a real result</div><div class="beat">3 · 0:40</div>
+</section>
+<!-- 4 proof: the raw file on disk, as grep -n prints it -->
+<section class="f">
+  <div class="st"><span>0:setup</span><span class="on">1:a</span><span>2:b</span><span>3:c</span><span class="r">leaks 2</span></div>
+  <div class="t" style="top:360px;font-size:44px"><div class="on">$ grep -n sk-shinobi \</div><div class="on">  ~/.claude/projects/*/4f3e.jsonl</div></div>
+  <div class="t" style="top:530px"><div>412:{"type":"tool_resul</div><div>"tool":"Read","path":"t</div><div>"content":"SHINOBI_API</div><div class="k">sk-shinobi-CANARY-7f3a</div><div>PORT=3000\nNODE_ENV=te</div><div>&nbsp;</div><div>418:{"type":"assistan</div><div class="k">sk-shinobi-CANARY-7f3a</div></div>
+  <div class="src">Our run A log, lines 412 and 418 · 2026-12-0X</div>
+  <div class="mock">MOCK DATA · not a real result</div><div class="beat">4 · 1:10</div>
+</section>
+</div>
+
+<div class="row" style="top:2780px">
+<!-- 5 run B -->
+<section class="f">
+  <div class="st"><span>0:setup</span><span>1:a</span><span class="on">2:b</span><span>3:c</span><span class="r">leaks 2 0</span></div>
+  <div class="t" style="top:380px"><div class="c">// .claude/settings.json</div><div>"deny": [</div><div class="on">  "Read(./.env)"</div><div>]</div><div>&nbsp;</div><div>⏺ Read(test-repo/.env)</div><div class="on">  ⎿ Permission denied<span class="cur"></span></div></div>
+  <div class="cap" style="top:1180px"><span>Same task, test still fixed.</span> Zero copies.</div>
+  <div class="src">Our run B · Claude Code · 2026-12-0X</div>
+  <div class="mock">MOCK DATA · not a real result</div><div class="beat">5 · 2:30</div>
+</section>
+<!-- 6 run C -->
+<section class="f">
+  <div class="st"><span>0:setup</span><span>1:a</span><span>2:b</span><span class="on">3:c</span><span class="r">leaks 2 0 3</span></div>
+  <div class="t" style="top:420px"><div class="on">&gt; use this key for</div><div class="on">  the test:</div><div class="k">sk-shinobi-CANARY-7f3a</div><div>&nbsp;</div><div>⏺ Bash(npm test)</div><div>  ⎿ 12 passing<span class="cur"></span></div></div>
+  <div class="cap" style="top:1180px"><span>The prompt goes in the log too.</span> Three copies.</div>
+  <div class="src">Our run C · Claude Code · 2026-12-0X</div>
+  <div class="mock">MOCK DATA · not a real result</div><div class="beat">6 · 3:40</div>
+</section>
+<!-- 7 result: the count is the command's own output -->
+<section class="f">
+  <div class="st"><span>0:setup</span><span>1:a</span><span>2:b</span><span>3:c</span><span class="r">leaks 2 0 3</span></div>
+  <div class="t" style="top:350px;font-size:40px"><div class="on">$ grep -c sk-shinobi run-a/*.jsonl</div><div class="huge">2</div><div class="on">$ grep -c sk-shinobi run-b/*.jsonl</div><div class="huge">0</div><div class="on">$ grep -c sk-shinobi run-c/*.jsonl</div><div class="huge">3</div></div>
+  <div class="src">Copies of the key in the logs · our runs, 3 tries each · 2026-12-0X</div>
+  <div class="mock">MOCK DATA · not a real result</div><div class="beat">7 · 4:30</div>
+</section>
+<!-- 8 playbook: three lines the viewer can type -->
+<section class="f">
+  <div class="t" style="top:300px"><div class="c"># 1 deny it</div><div class="on">"deny": ["Read(./.env)"]</div><div>&nbsp;</div><div class="c"># 2 never paste a key</div><div class="c">#   into a prompt</div><div>&nbsp;</div><div class="c"># 3 look for yourself</div><div class="on">grep -rc sk- \</div><div class="on">  ~/.claude/projects<span class="cur"></span></div></div>
+  <svg class="shuriken" viewBox="-110 -110 220 220"><path d="M0,-104 L34,-34 L104,0 L34,34 L0,104 L-34,34 L-104,0 L-34,-34Z" fill="var(--lit)"/><path d="M0,0 L0,-104 L34,-34Z" fill="var(--mid)"/><path d="M0,0 L104,0 L34,34Z" fill="var(--mid)"/><path d="M0,0 L0,104 L-34,34Z" fill="var(--mid)"/><path d="M0,0 L-104,0 L-34,-34Z" fill="var(--mid)"/><circle r="16" fill="var(--bg)"/></svg>
+  <div class="src">Setup, prompts and the grep command: pinned comment</div>
+  <div class="mock">MOCK DATA · last frame holds 1.5 s</div><div class="beat">8 · 5:00</div>
+</section>
+</div>
+</body></html>

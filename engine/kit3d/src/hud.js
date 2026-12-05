@@ -73,22 +73,8 @@ export function createHud(meta) {
   };
 }
 
-/** Recolour the HUD for a channel theme: ink for lit text, ink at lower strength for dim, ground on the pill. */
+/** Colour the HUD for a theme ({ground, ink}): page.html builds every shade from these two. */
 export function themeHud(theme) {
-  const r = document.getElementById('root').style, mixc = a => `color-mix(in srgb, ${theme.ink} ${a}%, ${theme.ground})`;
+  const r = document.documentElement.style;
   r.setProperty('--ink', theme.ink); r.setProperty('--ground', theme.ground);
-  document.body.style.background = theme.ground;
-  const st = document.createElement('style'); st.textContent = `
-    #hud, #cap .w { color: var(--ink) }
-    #title .ln { text-shadow: 0 0 18px color-mix(in srgb, var(--ink) 30%, transparent), 0 4px 18px color-mix(in srgb, var(--ground) 80%, transparent) }
-    #title .ln span { color: ${mixc(42)} } #title .ln span.on { color: var(--ink) }
-    #cap .w { text-shadow: 0 3px 14px color-mix(in srgb, var(--ground) 90%, transparent) } #cap .w.next { color: ${mixc(55)} }
-    #cap .w.now { background: var(--ink); color: var(--ground); box-shadow: 0 0 18px color-mix(in srgb, var(--ink) 28%, transparent) }
-    #cap { background: color-mix(in srgb, var(--ground) 88%, black 12%) }
-    #rule { background: ${mixc(16)} } #rule i, #bar .fill, #bar .flag, #bar .flag::after { background: var(--ink); box-shadow: none }
-    #bar .flag { color: var(--ground) } #bar .track { background: ${mixc(18)} }
-    #bar .knob { border-color: var(--ink); background: var(--ground) }
-    #bar .ticks { background: repeating-linear-gradient(90deg, ${mixc(30)} 0 2px, transparent 2px 86px) }
-    #bar .time { color: ${mixc(58)} } #bar .name { color: ${mixc(75)} }`;
-  document.head.appendChild(st);
 }

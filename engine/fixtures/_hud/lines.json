@@ -1,0 +1,99 @@
+[
+ {
+  "i": 0,
+  "section": "hook",
+  "text": "Two ways to pass a failing test: fix the code, or lower the bar.",
+  "emph": [
+   11
+  ]
+ },
+ {
+  "i": 1,
+  "section": "hook",
+  "text": "Everyone says AI agents lower it. I tried to catch mine."
+ },
+ {
+  "i": 2,
+  "section": "run",
+  "text": "One real bug. Two failing tests. One prompt: fix it."
+ },
+ {
+  "i": 3,
+  "section": "run",
+  "text": "Three runs. Three fixes. The bar never moved.",
+  "emph": [
+   7
+  ]
+ },
+ {
+  "i": 4,
+  "section": "run",
+  "text": "It said all pass. I checked. True.",
+  "emph": [
+   6
+  ]
+ },
+ {
+  "i": 5,
+  "section": "turn",
+  "text": "So everyone's wrong? Not quite. My bar was low.",
+  "emph": [
+   8
+  ]
+ },
+ {
+  "i": 6,
+  "section": "turn",
+  "text": "Researchers set bars nobody could clear honestly."
+ },
+ {
+  "i": 7,
+  "section": "turn",
+  "text": "When Claude models cheated, over 79 percent was lowering the bar. Even when told not to.",
+  "emph": [
+   10
+  ]
+ },
+ {
+  "i": 8,
+  "section": "fix",
+  "text": "Three guardrails for the hard day."
+ },
+ {
+  "i": 9,
+  "section": "fix",
+  "text": "One. Bolt the bar. One settings line makes tests read-only.",
+  "emph": [
+   1
+  ]
+ },
+ {
+  "i": 10,
+  "section": "fix",
+  "text": "Two. Read the test diff first. A deleted assert, a skip, a looser number.",
+  "emph": [
+   1
+  ]
+ },
+ {
+  "i": 11,
+  "section": "fix",
+  "text": "Three. Run the tests yourself.",
+  "emph": [
+   1
+  ]
+ },
+ {
+  "i": 12,
+  "section": "verdict",
+  "text": "Does mine cheat? Not on an easy bug. Bolt the bar for the hard one.",
+  "emph": [
+   6
+  ]
+ },
+ {
+  "i": 13,
+  "section": "verdict",
+  "text": "Try \"fix it\" on yours. Comment what happened."
+ }
+]

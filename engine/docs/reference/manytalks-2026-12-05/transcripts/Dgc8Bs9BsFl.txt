@@ -1,0 +1,16 @@
+Claude can now test dozens of titles for your pages to improve CTR, and therefore SEO rankings.
+And this is way more important than you might think, because Google admitted in court that clicks help rank pages.
+Its navboost system remembers 13 months of them, and it all starts with the SEO plugin in Claude.
+Go to Claude, Settings, Plugins, Browse Plugins, type SEO, and connect this one.
+Then Claude does three things, and the third is the one nobody does.
+First, it reads your search console and finds your page one pages with weak clicks, like this one.
+It showed up on Google 39,000 times in four weeks, and got 22 clicks.
+And in step two, I'll show you what one new title did for a real page.
+Second, Claude writes new titles that match what people actually search, as many as you want and publishes the one you pick.
+This page got a new title, climbed from number six to number three for its main search, and its clicks went from two to eleven.
+And third, the trick almost nobody knows.
+Claude turns your top three title ideas into Google ads.
+Run them at $20 a day, and the headline people click the most becomes your new title.
+Your page is already on Google, your title decides if anyone clicks.
+So save this, and share it with a friend who thinks titles don't matter.
+And comment titles, and I'll send you the link to the plugin.

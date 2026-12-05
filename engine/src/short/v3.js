@@ -1,15 +1,25 @@
 // Look v3 Shorts scenes (owner decision 2026-12-05, channels/thecodeshinobi/channel.md section 3; reference frames in
 // channels/thecodeshinobi/look-v3/storyboard.jpg). Styled by the .v3 rules at the end of short.css.
-//   score    (E, Wada No. 325) the scoreboard: a run grid fixed at y 320, then rows, a log or the result columns.
-//   playbook (E) numbered steps and the 忍 stamp; the last frame.
-//   shot     (B, Wada No. 303) a real log, doc or post shown flat: path bar, one orange box, a credit line.
-//   poster   (D, Wada No. 295) huge words for the first 3 s; also the thumbnail.
+//   score    (E) the scoreboard: a run grid fixed at y 320, then rows, a log or the result columns.
+//   playbook (E) numbered steps and the shuriken stamp; the last frame.
+//   shot     (B) a real log, doc or post shown flat: path bar, one persimmon box, a credit line.
+//   poster   (D) huge words for the first 3 s; also the thumbnail.
+//   rig      (E) placed items around the isometric bar rig (rig.js).
+// Colours and fonts: the video's theme from the brand (src/brand.js), leak colour only for the leak; the .v3 div carries
+// the theme's CSS variables, read by the .v3 rules in short.css.
 // Motion: profile('thecodeshinobi'): arrivals easeOut, slide 40 px + scale 0.96 -> 1, no overshoot; hard cuts.
 import { at } from './beats.js';
+import { rigScene, rigErrors } from './rig.js';
+import { THEME_NAMES, theme as brandTheme, cssVars } from '../brand.js';
+
+// the channel mark: a faceted shuriken (owner decision 2026-12-05, replaces the 忍 seal)
+export const SHURIKEN = '<svg viewBox="-110 -110 220 220"><path class="lit" d="M0,-104 L34,-34 L104,0 L34,34 L0,104 L-34,34 L-104,0 L-34,-34Z"/><path class="mid" d="M0,0 L0,-104 L34,-34Z M0,0 L104,0 L34,34Z M0,0 L0,104 L-34,34Z M0,0 L-104,0 L-34,-34Z"/><circle class="hole" r="16"/></svg>';
 import { clamp01, easeOut, stagger } from '../kit/motion.js';
 
-export const V3_TYPES = ['score', 'playbook', 'shot', 'poster'];
-const TEMPLATE = { score: 'E', playbook: 'E', shot: 'B', poster: 'D' };
+export const V3_TYPES = ['score', 'playbook', 'shot', 'poster', 'rig'];
+// Themes the owner rotates (2026-12-05), from brand.json; no theme in scenes.json is the brand default (Indigo).
+export const V3_THEMES = THEME_NAMES;
+const TEMPLATE = { score: 'E', playbook: 'E', shot: 'B', poster: 'D', rig: 'E' };
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const lerp = (a, b, p) => a + (b - a) * p;
@@ -45,7 +55,7 @@ function score(scene, ctx, t) {
   }
   o += '</div>';
   if (S.now === 'result') {
-    // the big count fills its column: about 0.6 em per Charter digit, 44 px of padding
+    // the big count fills its column: about 0.6 em per Inter digit, 44 px of padding
     const fs = Math.min(230, Math.floor((858 / S.runs.length - 44) / (0.6 * Math.max(...S.runs.map(r => String(r.value).length)))));
     o += `<div class="cols" style="grid-template-columns:repeat(${S.runs.length},1fr)">${S.runs.map((r, i) => {
       const a = stagger(t, t0 + 0.2, i, S.runs.length, 0.35);
@@ -58,10 +68,14 @@ function score(scene, ctx, t) {
 
 function playbook(scene, ctx, t) {
   const P = scene.playbook, t0 = ctx.start, ts = at(P.stampAt, scene, ctx, ctx.end - 1.5);
-  let o = `<h2 style="top:340px;${enter(t, t0)}">${esc(P.head ?? 'What I do now')}</h2><div class="play">` +
+  // verdict {text, at}: at its anchor the steps cut away and the verdict fills the frame, biggest type on the channel
+  const tv = P.verdict ? at(P.verdict.at, scene, ctx, ctx.end - 3) : Infinity;
+  let o;
+  if (t >= tv) o = `<div class="verdict3" style="${enter(t, tv)}">${P.verdict.text.split('\n').map(l => `<span>${esc(l)}</span>`).join('')}</div>`;
+  else o = `<h2 style="top:340px;${enter(t, t0)}">${esc(P.head ?? 'What I do now')}</h2><div class="play">` +
     P.steps.map((s, i) => `<div style="${enter(t, at(s.at, scene, ctx, t0 + 0.3 + i * 0.15))}"><b>${i + 1}</b><p>${esc(s.text)}${s.note ? `<small>${esc(s.note)}</small>` : ''}</p></div>`).join('') + '</div>';
-  // the one punch on the channel: the seal stamps at 1.06 and settles to 1 (punch 0.06, profile thecodeshinobi)
-  if (t >= ts) { const a = easeOut((t - ts) / 0.18); o += `<div class="stamp3" style="opacity:${a.toFixed(3)};transform:rotate(-7deg) scale(${lerp(1.06, 1, a).toFixed(4)})">忍</div>`; }
+  // the one punch on the channel: the shuriken stamps at 1.06 and settles to 1 (punch 0.06, profile thecodeshinobi)
+  if (t >= ts) { const a = easeOut((t - ts) / 0.18); o += `<div class="stamp3" style="opacity:${a.toFixed(3)};transform:rotate(-14deg) scale(${lerp(1.06, 1, a).toFixed(4)})">${SHURIKEN}</div>`; }
   return o;
 }
 
@@ -96,15 +110,17 @@ function caption(groups, t, top) {
 
 // One v3 frame. ctx as in frame.js; groups are the caption groups; source is the current source line or null.
 // No push-in and no white flash: v3 cuts hard between beats.
-export function renderV3Frame(scene, ctx, t, { groups, source, evidence, mock }) {
+// hud is the HUD layer from hud.js (or null): it replaces the corner mark and draws the source as a small tag.
+export function renderV3Frame(scene, ctx, t, { groups, source, evidence, mock, theme, hud }) {
   const kind = TEMPLATE[scene.type];
-  const inner = scene.type === 'score' ? score(scene, ctx, t) : scene.type === 'playbook' ? playbook(scene, ctx, t)
+  const inner = scene.type === 'rig' ? rigScene(scene, ctx, t, theme) : scene.type === 'score' ? score(scene, ctx, t) : scene.type === 'playbook' ? playbook(scene, ctx, t)
     : scene.type === 'shot' ? shot(scene, ctx, t, evidence) : poster(scene, ctx, t);
   // a poster's small line sits in the caption slot, so a poster with one shows no caption
-  const cap = scene.type === 'poster' && scene.poster.small ? '' : caption(groups, t, scene.capTop ?? (kind === 'D' ? 1330 : kind === 'B' ? 1290 : null));
-  return `<div class="v3 ${kind}"><div class="stage3">${inner}</div>` +
-    `<div class="mark3"><div class="seal">忍</div>THE CODE SHINOBI</div>${cap}` +
-    (source ? `<div class="src3"${scene.srcTop ? ` style="top:${scene.srcTop}px"` : ''}>${esc(source)}</div>` : '') +
+  const cap = scene.type === 'poster' && scene.poster.small ? '' : caption(groups, t, scene.capTop ?? (kind === 'D' ? 1316 : kind === 'B' ? 1290 : null));
+  const th = brandTheme(theme);
+  return `<div style="${cssVars(th.name)}" class="v3 ${kind} t-${th.name}${th.light ? ' light' : ''}${scene.type === 'rig' ? ' rg' : ''}${hud ? ' hud' : ''}"><div class="stage3">${inner}</div>` +
+    (hud ?? `<div class="mark3"><div class="seal">${SHURIKEN}</div>THE CODE SHINOBI</div>`) + cap +
+    (source && !hud ? `<div class="src3"${scene.srcTop ? ` style="top:${scene.srcTop}px"` : ''}>${esc(source)}</div>` : '') +
     (mock ? `<div class="mock3">${esc(mock)}</div>` : '') + '</div>';
 }
 
@@ -117,6 +133,7 @@ export function v3Errors(sc, evidence) {
     else if (S.now != null && S.now !== 'result' && !S.runs.some(r => r.id === S.now)) e.push(`${sc.id}: score.now '${S.now}' is not one of its runs`);
     if (S.log) for (const h of S.hl ?? []) if (!S.log.includes(h)) e.push(`${sc.id}: highlight '${h}' is not in the log`);
   }
+  if (sc.type === 'rig') e.push(...rigErrors(sc));
   if (sc.type === 'playbook' && !sc.playbook?.steps?.length) e.push(`${sc.id}: playbook scene has no steps`);
   if (sc.type === 'poster' && !sc.poster?.big) e.push(`${sc.id}: poster scene has no big text`);
   if (sc.type === 'shot') {

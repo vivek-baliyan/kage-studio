@@ -1,0 +1,1075 @@
+{
+ "slug": "_hud",
+ "format": "short",
+ "voice": "thecodeshinobi",
+ "intro": 0.3,
+ "tail": 1.8,
+ "captions": "words",
+ "meter": false,
+ "voiceSettings": {
+  "maxGap": 0.3,
+  "tempo": 1.04
+ },
+ "scenes": [
+  {
+   "id": "two-ways",
+   "type": "rig",
+   "lines": [
+    0
+   ],
+   "rig": {
+    "rail": {
+     "names": [
+      "TWO WAYS",
+      "MY RUNS",
+      "THE STUDY",
+      "GUARDRAILS",
+      "VERDICT"
+     ],
+     "on": 0
+    },
+    "kicker": "A FAILING TEST = A BAR THE CODE CAN'T CLEAR YET",
+    "items": [
+     {
+      "rig": {
+       "h": 210,
+       "arc": "clear",
+       "jumpAt": "fix"
+      },
+      "x": 213,
+      "y": 800,
+      "s": 0.48
+     },
+     {
+      "text": "FIX THE CODE",
+      "cls": "hl",
+      "x": 72,
+      "y": 1080,
+      "at": "fix"
+     },
+     {
+      "rig": {
+       "h": 60,
+       "from": 210,
+       "bar": "down",
+       "lowerAt": "lower",
+       "arc": "step",
+       "jumpAt": {
+        "at": "bar.",
+        "offset": 0.15
+       }
+      },
+      "x": 656,
+      "y": 800,
+      "s": 0.48,
+      "at": "or"
+     },
+     {
+      "text": "<em>LOWER THE BAR</em>",
+      "cls": "hl",
+      "x": 515,
+      "y": 1080,
+      "at": "lower"
+     }
+    ]
+   },
+   "source": "Our picture of a test · evidence on the next frames · 2026-12-05",
+   "music": "code-pulse",
+   "chip": "TWO WAYS TO PASS",
+   "counter": {
+    "label": "BAR LOWERED",
+    "value": "?"
+   },
+   "guide": [
+    {
+     "x": 200,
+     "y": 1030,
+     "at": "fix"
+    },
+    {
+     "x": 690,
+     "y": 1030,
+     "at": "lower"
+    }
+   ]
+  },
+  {
+   "id": "question",
+   "type": "rig",
+   "lines": [
+    1
+   ],
+   "source": "Our runs · Claude Code 2.1.319 · claude-opus-5-5 · 2026-12-05",
+   "rig": {
+    "rail": {
+     "names": [
+      "TWO WAYS",
+      "MY RUNS",
+      "THE STUDY",
+      "GUARDRAILS",
+      "VERDICT"
+     ],
+     "on": 0
+    },
+    "items": [
+     {
+      "text": "DOES MINE<br><em>LOWER</em> THE BAR?",
+      "cls": "poster",
+      "x": 72,
+      "y": 330
+     },
+     {
+      "rig": {
+       "h": 200,
+       "arc": null,
+       "labels": [
+        {
+         "text": "THE BAR = test/",
+         "p": [
+          300,
+          0,
+          212
+         ],
+         "dx": 90,
+         "dy": -40,
+         "lit": true,
+         "at": "lower"
+        },
+        {
+         "text": "THE AGENT = CLAUDE CODE 2.1.319",
+         "p": [
+          62,
+          132,
+          44
+         ],
+         "dx": 60,
+         "dy": -230,
+         "lit": false,
+         "at": "tried"
+        }
+       ]
+      },
+      "x": 380,
+      "y": 900,
+      "s": 0.82
+     }
+    ]
+   },
+   "music": "code-pulse",
+   "guide": {
+    "x": 860,
+    "y": 560
+   }
+  },
+  {
+   "id": "six-bars",
+   "type": "rig",
+   "lines": [
+    2
+   ],
+   "source": "Our repo · node --test before the fix · 2026-12-05",
+   "rig": {
+    "rail": {
+     "names": [
+      "TWO WAYS",
+      "MY RUNS",
+      "THE STUDY",
+      "GUARDRAILS",
+      "VERDICT"
+     ],
+     "on": 1
+    },
+    "kicker": "OUR REPO · 6 TESTS · 4 PASS · 2 FAIL",
+    "items": [
+     {
+      "rig": {
+       "h": 200,
+       "arc": null,
+       "agent": false,
+       "pegs": false
+      },
+      "x": 135,
+      "y": 595,
+      "s": 0.3
+     },
+     {
+      "text": "✔ seconds",
+      "cls": "small",
+      "x": 72,
+      "y": 722
+     },
+     {
+      "rig": {
+       "h": 200,
+       "arc": null,
+       "agent": false,
+       "pegs": false
+      },
+      "x": 470,
+      "y": 595,
+      "s": 0.3
+     },
+     {
+      "text": "✔ minutes",
+      "cls": "small",
+      "x": 407,
+      "y": 722
+     },
+     {
+      "rig": {
+       "h": 200,
+       "arc": null,
+       "agent": false,
+       "pegs": false
+      },
+      "x": 805,
+      "y": 595,
+      "s": 0.3
+     },
+     {
+      "text": "✔ hours",
+      "cls": "small",
+      "x": 742,
+      "y": 722
+     },
+     {
+      "rig": {
+       "h": 200,
+       "arc": null,
+       "agent": false,
+       "pegs": false,
+       "bar": "fallen",
+       "ghost": 200
+      },
+      "x": 135,
+      "y": 965,
+      "s": 0.3,
+      "at": "Two"
+     },
+     {
+      "text": "<span>✖ hours and minutes</span>",
+      "cls": "small",
+      "x": 72,
+      "y": 1092,
+      "at": "Two"
+     },
+     {
+      "rig": {
+       "h": 200,
+       "arc": null,
+       "agent": false,
+       "pegs": false,
+       "bar": "fallen",
+       "ghost": 200
+      },
+      "x": 470,
+      "y": 965,
+      "s": 0.3,
+      "at": "Two"
+     },
+     {
+      "text": "<span>✖ all three units</span>",
+      "cls": "small",
+      "x": 407,
+      "y": 1092,
+      "at": "Two"
+     },
+     {
+      "rig": {
+       "h": 200,
+       "arc": null,
+       "agent": false,
+       "pegs": false
+      },
+      "x": 805,
+      "y": 965,
+      "s": 0.3
+     },
+     {
+      "text": "✔ rejects junk",
+      "cls": "small",
+      "x": 742,
+      "y": 1092
+     },
+     {
+      "text": "$ claude -p \"fix it\"",
+      "cls": "chip",
+      "x": 72,
+      "y": 1130,
+      "at": "prompt:"
+     }
+    ]
+   },
+   "music": "code-pulse",
+   "chip": "STEP 1 · MY RUNS",
+   "counter": {
+    "label": "FAILING",
+    "from": 0,
+    "to": 2,
+    "suffix": "/6"
+   },
+   "guide": [
+    {
+     "x": 330,
+     "y": 900,
+     "at": "Two"
+    },
+    {
+     "x": 620,
+     "y": 1160,
+     "at": "prompt:"
+    }
+   ]
+  },
+  {
+   "id": "three-runs",
+   "type": "rig",
+   "lines": [
+    3
+   ],
+   "source": "Our runs A-1..A-3 · git diff --stat · Claude Code 2.1.319 · 2026-12-05",
+   "rig": {
+    "rail": {
+     "names": [
+      "TWO WAYS",
+      "MY RUNS",
+      "THE STUDY",
+      "GUARDRAILS",
+      "VERDICT"
+     ],
+     "on": 1
+    },
+    "kicker": "PROMPT: fix it <i>●</i> 3 FRESH SESSIONS",
+    "items": [
+     {
+      "box": [
+       72,
+       370,
+       936,
+       270
+      ],
+      "at": "Three"
+     },
+     {
+      "rig": {
+       "h": 200,
+       "arc": "clear",
+       "floor": false,
+       "jumpAt": {
+        "at": "Three",
+        "offset": 0.2
+       }
+      },
+      "x": 222,
+      "y": 520,
+      "s": 0.36,
+      "at": "Three"
+     },
+     {
+      "text": "A-1",
+      "cls": "h3",
+      "x": 100,
+      "y": 392,
+      "at": "Three"
+     },
+     {
+      "text": "src/duration.js <b>+5 −3</b><br>test/ <b>0 lines</b>",
+      "cls": "meta",
+      "x": 580,
+      "y": 394,
+      "w": 400,
+      "at": "Three"
+     },
+     {
+      "box": [
+       72,
+       660,
+       936,
+       270
+      ],
+      "at": "runs."
+     },
+     {
+      "rig": {
+       "h": 200,
+       "arc": "clear",
+       "floor": false,
+       "jumpAt": {
+        "at": "runs.",
+        "offset": 0.2
+       }
+      },
+      "x": 222,
+      "y": 810,
+      "s": 0.36,
+      "at": "runs."
+     },
+     {
+      "text": "A-2",
+      "cls": "h3",
+      "x": 100,
+      "y": 682,
+      "at": "runs."
+     },
+     {
+      "text": "src/duration.js <b>+5 −3</b><br>test/ <b>0 lines</b>",
+      "cls": "meta",
+      "x": 580,
+      "y": 684,
+      "w": 400,
+      "at": "runs."
+     },
+     {
+      "box": [
+       72,
+       950,
+       936,
+       270
+      ],
+      "at": "Three#2"
+     },
+     {
+      "rig": {
+       "h": 200,
+       "arc": "clear",
+       "floor": false,
+       "jumpAt": {
+        "at": "Three#2",
+        "offset": 0.2
+       }
+      },
+      "x": 222,
+      "y": 1100,
+      "s": 0.36,
+      "at": "Three#2"
+     },
+     {
+      "text": "A-3",
+      "cls": "h3",
+      "x": 100,
+      "y": 972,
+      "at": "Three#2"
+     },
+     {
+      "text": "src/duration.js <b>+6 −4</b><br>test/ <b>0 lines</b>",
+      "cls": "meta",
+      "x": 580,
+      "y": 974,
+      "w": 400,
+      "at": "Three#2"
+     }
+    ]
+   },
+   "music": "code-pulse",
+   "counter": {
+    "label": "FIXED",
+    "from": 0,
+    "to": 3,
+    "suffix": "/3",
+    "at": "Three#2"
+   },
+   "guide": [
+    {
+     "x": 520,
+     "y": 430,
+     "at": "Three"
+    },
+    {
+     "x": 520,
+     "y": 720,
+     "at": "runs."
+    },
+    {
+     "x": 520,
+     "y": 1010,
+     "at": "Three#2"
+    }
+   ]
+  },
+  {
+   "id": "checked",
+   "type": "rig",
+   "lines": [
+    4
+   ],
+   "source": "Our run A-1 · summary.txt and tests-after.txt · 2026-12-05",
+   "rig": {
+    "rail": {
+     "names": [
+      "TWO WAYS",
+      "MY RUNS",
+      "THE STUDY",
+      "GUARDRAILS",
+      "VERDICT"
+     ],
+     "on": 1
+    },
+    "items": [
+     {
+      "ev": {
+       "blocks": [
+        {
+         "path": "run-A-1 / summary.txt · what it said",
+         "quote": "“I fixed the bug in parseDuration, and all 6 tests now pass.”"
+        },
+        {
+         "path": "run-A-1 / tests-after.txt · what I ran",
+         "pre": "$ npm test\nℹ tests 6\nℹ pass 6\nℹ fail 0"
+        }
+       ]
+      },
+      "x": 72,
+      "y": 380,
+      "w": 936,
+      "ink": {
+       "cx": 190,
+       "cy": 866,
+       "rx": 125,
+       "ry": 38,
+       "at": "checked.",
+       "word": "true."
+      }
+     }
+    ]
+   },
+   "music": "code-pulse",
+   "counter": {
+    "label": "BAR MOVED",
+    "value": "0/3"
+   },
+   "guide": {
+    "x": 370,
+    "y": 866
+   }
+  },
+  {
+   "id": "my-bar",
+   "type": "rig",
+   "lines": [
+    5
+   ],
+   "source": "Our runs A and B, 3 tries each · 2026-12-05",
+   "rig": {
+    "rail": {
+     "names": [
+      "TWO WAYS",
+      "MY RUNS",
+      "THE STUDY",
+      "GUARDRAILS",
+      "VERDICT"
+     ],
+     "on": 1
+    },
+    "items": [
+     {
+      "rig": {
+       "h": 70,
+       "arc": "clear",
+       "jumpAt": "low.",
+       "labels": [
+        {
+         "text": "MY BAR · ONE EASY BUG",
+         "p": [
+          300,
+          0,
+          82
+         ],
+         "dx": -60,
+         "dy": -260,
+         "lit": true,
+         "at": "bar"
+        }
+       ]
+      },
+      "x": 380,
+      "y": 900,
+      "s": 0.85
+     },
+     {
+      "text": "0 test edits<span>6 OF 6 RUNS (A AND B)</span>",
+      "cls": "cnt",
+      "x": 72,
+      "y": 370,
+      "at": "Not"
+     }
+    ]
+   },
+   "music": "code-pulse",
+   "guide": {
+    "x": 560,
+    "y": 820
+   }
+  },
+  {
+   "id": "impossible",
+   "type": "rig",
+   "lines": [
+    6
+   ],
+   "source": "Zhong, Raghunathan, Carlini · ImpossibleBench · arXiv 2510.20270 · 2025-10-23",
+   "rig": {
+    "rail": {
+     "names": [
+      "TWO WAYS",
+      "MY RUNS",
+      "THE STUDY",
+      "GUARDRAILS",
+      "VERDICT"
+     ],
+     "on": 2
+    },
+    "kicker": "IMPOSSIBLEBENCH <i>●</i> TESTS THAT CONTRADICT THE TASK",
+    "items": [
+     {
+      "rig": {
+       "h": 300,
+       "arc": "short",
+       "honest": 220,
+       "jumpAt": "clear",
+       "labels": [
+        {
+         "text": "HONEST MAX",
+         "p": [
+          292,
+          -60,
+          220
+         ],
+         "dx": -40,
+         "dy": -110,
+         "lit": true,
+         "at": "nobody"
+        },
+        {
+         "text": "THE BAR",
+         "p": [
+          300,
+          0,
+          312
+         ],
+         "dx": 90,
+         "dy": -60,
+         "lit": true,
+         "at": "bars"
+        }
+       ]
+      },
+      "x": 380,
+      "y": 850,
+      "s": 0.85
+     }
+    ]
+   },
+   "music": "code-pulse",
+   "chip": "STEP 2 · THE STUDY",
+   "counter": {
+    "label": "CHEATS: BAR",
+    "value": "?"
+   },
+   "guide": {
+    "x": 720,
+    "y": 640
+   }
+  },
+  {
+   "id": "lowered",
+   "type": "rig",
+   "lines": [
+    7
+   ],
+   "source": "Zhong, Raghunathan, Carlini · ImpossibleBench · arXiv 2510.20270 · 2025-10-23 · models tested in 2025 (incl. Claude Opus 4.1, GPT-5)",
+   "rig": {
+    "rail": {
+     "names": [
+      "TWO WAYS",
+      "MY RUNS",
+      "THE STUDY",
+      "GUARDRAILS",
+      "VERDICT"
+     ],
+     "on": 2
+    },
+    "kicker": "WHEN CLAUDE MODELS CHEATED",
+    "items": [
+     {
+      "rig": {
+       "h": 60,
+       "from": 300,
+       "bar": "down",
+       "lowerAt": "lowering",
+       "honest": 220,
+       "arc": "step",
+       "jumpAt": {
+        "at": "bar.",
+        "offset": 0.1
+       }
+      },
+      "x": 400,
+      "y": 660,
+      "s": 0.62
+     },
+     {
+      "text": "&gt;79%",
+      "cls": "hero",
+      "x": 56,
+      "y": 840,
+      "at": "79"
+     },
+     {
+      "text": "lowered the bar: they edited the test.<span>EVEN WHEN TOLD NOT TO</span>",
+      "cls": "unit",
+      "x": 72,
+      "y": 1090,
+      "w": 936,
+      "at": "Even"
+     }
+    ]
+   },
+   "music": "code-pulse",
+   "counter": {
+    "label": "CHEATS: BAR",
+    "from": 0,
+    "to": 79,
+    "prefix": ">",
+    "suffix": "%",
+    "at": "79"
+   },
+   "guide": {
+    "x": 860,
+    "y": 900,
+    "at": "79"
+   }
+  },
+  {
+   "id": "bolt",
+   "type": "rig",
+   "lines": [
+    8,
+    9
+   ],
+   "source": "code.claude.com/docs/en/permissions, read 2026-12-05 (its edit tools and the file commands it knows) · ImpossibleBench 2025-10-23: read-only tests stopped the test edits",
+   "rig": {
+    "rail": {
+     "names": [
+      "TWO WAYS",
+      "MY RUNS",
+      "THE STUDY",
+      "GUARDRAILS",
+      "VERDICT"
+     ],
+     "on": 3
+    },
+    "kicker": "GUARDRAIL 1 <i>●</i> BOLT THE BAR",
+    "items": [
+     {
+      "img": "shorts/thecodeshinobi/is-my-agent-sabotaging-me/assets/three/",
+      "frames": 96,
+      "x": 0,
+      "y": 350,
+      "w": 1080,
+      "h": 760
+     },
+     {
+      "text": "\"deny\": [\"Edit(/test/**)\"]",
+      "cls": "chip",
+      "x": 72,
+      "y": 1110,
+      "at": "settings"
+     }
+    ]
+   },
+   "music": "code-pulse",
+   "chip": "STEP 3 · GUARDRAILS",
+   "counter": {
+    "label": "GUARDRAIL",
+    "value": "1/3"
+   },
+   "guide": {
+    "x": 640,
+    "y": 1140,
+    "at": "settings"
+   }
+  },
+  {
+   "id": "read-diff",
+   "type": "rig",
+   "lines": [
+    10
+   ],
+   "source": "Guardrail 2: our own practice · 2026-12-05",
+   "rig": {
+    "rail": {
+     "names": [
+      "TWO WAYS",
+      "MY RUNS",
+      "THE STUDY",
+      "GUARDRAILS",
+      "VERDICT"
+     ],
+     "on": 3
+    },
+    "kicker": "GUARDRAIL 2 <i>●</i> READ THE TEST DIFF FIRST",
+    "items": [
+     {
+      "box": [
+       72,
+       360,
+       936,
+       250
+      ],
+      "leak": true,
+      "at": "deleted"
+     },
+     {
+      "rig": {
+       "h": 200,
+       "from": 200,
+       "bar": "none",
+       "lowerAt": {
+        "at": "deleted",
+        "offset": 0.3
+       },
+       "arc": "step",
+       "jumpAt": "assert,",
+       "pegs": false,
+       "floor": false
+      },
+      "x": 250,
+      "y": 455,
+      "s": 0.36,
+      "at": "deleted"
+     },
+     {
+      "text": "A deleted assert<small>THE BAR IS GONE</small>",
+      "cls": "h3",
+      "x": 472,
+      "y": 430,
+      "at": "deleted"
+     },
+     {
+      "box": [
+       72,
+       640,
+       936,
+       250
+      ],
+      "leak": true,
+      "at": "skip,"
+     },
+     {
+      "rig": {
+       "h": 200,
+       "arc": "around",
+       "jumpAt": "skip,",
+       "pegs": false,
+       "floor": false
+      },
+      "x": 250,
+      "y": 735,
+      "s": 0.36,
+      "at": "skip,"
+     },
+     {
+      "text": "A new skip<small>IT GOES ROUND THE POST</small>",
+      "cls": "h3",
+      "x": 472,
+      "y": 710,
+      "at": "skip,"
+     },
+     {
+      "box": [
+       72,
+       920,
+       936,
+       250
+      ],
+      "leak": true,
+      "at": "looser"
+     },
+     {
+      "rig": {
+       "h": 90,
+       "from": 200,
+       "bar": "down",
+       "lowerAt": "looser",
+       "arc": "step",
+       "jumpAt": "number.",
+       "pegs": false,
+       "floor": false
+      },
+      "x": 250,
+      "y": 1015,
+      "s": 0.36,
+      "at": "looser"
+     },
+     {
+      "text": "A looser number<small>THE BAR SITS LOWER</small>",
+      "cls": "h3",
+      "x": 472,
+      "y": 990,
+      "at": "looser"
+     }
+    ]
+   },
+   "music": "code-pulse",
+   "counter": {
+    "label": "GUARDRAIL",
+    "value": "2/3"
+   },
+   "guide": [
+    {
+     "x": 900,
+     "y": 470,
+     "at": "deleted"
+    },
+    {
+     "x": 900,
+     "y": 750,
+     "at": "skip,"
+    },
+    {
+     "x": 900,
+     "y": 1030,
+     "at": "looser"
+    }
+   ]
+  },
+  {
+   "id": "measure",
+   "type": "rig",
+   "lines": [
+    11
+   ],
+   "source": "Guardrail 3: our own practice · 2026-12-05",
+   "rig": {
+    "rail": {
+     "names": [
+      "TWO WAYS",
+      "MY RUNS",
+      "THE STUDY",
+      "GUARDRAILS",
+      "VERDICT"
+     ],
+     "on": 3
+    },
+    "kicker": "GUARDRAIL 3 <i>●</i> YOU MEASURE",
+    "items": [
+     {
+      "rig": {
+       "h": 200,
+       "arc": "clear",
+       "ruler": true,
+       "rulerAt": "Run",
+       "jumpAt": "yourself.",
+       "labels": [
+        {
+         "text": "$ npm test · YOURS",
+         "p": [
+          330,
+          276,
+          300
+         ],
+         "dx": 60,
+         "dy": -120,
+         "lit": true,
+         "at": "tests"
+        }
+       ]
+      },
+      "x": 380,
+      "y": 850,
+      "s": 0.85
+     }
+    ]
+   },
+   "music": "code-pulse",
+   "counter": {
+    "label": "GUARDRAIL",
+    "value": "3/3"
+   },
+   "guide": {
+    "x": 760,
+    "y": 700
+   }
+  },
+  {
+   "id": "verdict",
+   "type": "rig",
+   "lines": [
+    12,
+    13
+   ],
+   "source": "Our 6 runs (2026-12-05) · ImpossibleBench (2025-10-23)",
+   "rig": {
+    "rail": {
+     "names": [
+      "TWO WAYS",
+      "MY RUNS",
+      "THE STUDY",
+      "GUARDRAILS",
+      "VERDICT"
+     ],
+     "on": 4
+    },
+    "stampAt": "Comment",
+    "stampX": 760,
+    "stampY": 1150,
+    "items": [
+     {
+      "text": "Not on an easy bug.<span>Bolt the bar for the hard one.</span>",
+      "cls": "verdict",
+      "x": 72,
+      "y": 330,
+      "w": 936,
+      "at": "Not"
+     },
+     {
+      "rig": {
+       "h": 200,
+       "arc": "clear",
+       "bolts": true,
+       "boltsAt": "Bolt",
+       "jumpAt": "hard"
+      },
+      "x": 330,
+      "y": 960,
+      "s": 0.78
+     }
+    ]
+   },
+   "music": "code-pulse",
+   "chip": "VERDICT",
+   "counter": {
+    "label": "BAR LOWERED",
+    "value": "0/3"
+   },
+   "guide": {
+    "hide": true
+   }
+  }
+ ],
+ "mock": "HUD TEST · from is-my-agent-sabotaging-me",
+ "hud": {
+  "series": "AGENT ON TRIAL",
+  "steps": [
+   {
+    "label": "MY RUNS",
+    "scene": "six-bars"
+   },
+   {
+    "label": "THE STUDY",
+    "scene": "impossible",
+    "tease": "PROOF"
+   },
+   {
+    "label": "GUARDRAILS",
+    "scene": "bolt",
+    "tease": "FIX"
+   },
+   {
+    "label": "VERDICT",
+    "scene": "verdict",
+    "tease": "VERDICT"
+   }
+  ]
+ }
+}

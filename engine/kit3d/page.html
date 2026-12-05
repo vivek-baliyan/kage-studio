@@ -4,37 +4,39 @@
 <meta charset="utf-8">
 <title>kit3d</title>
 <style>
-  html, body { margin: 0; background: #0b0b0b; overflow: hidden; }
+  /* Colours: --ink and --ground only, set by themeHud (src/hud.js) from the brand theme; every other shade is a mix of
+     them. Fonts: Inter (head), JB = JetBrains Mono (data). No glow on text or the HUD (owner decision D3).
+     Safe box x 72-930, y 220-1500; text >= 28 px (channels/thecodeshinobi/brand.json). No hex colour in this file. */
+  html, body { margin: 0; background: var(--ground, black); overflow: hidden; }
   #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; transform-origin: 0 0; }
   #stage, #stage canvas { position: absolute; inset: 0; width: 1080px; height: 1920px; display: block; }
-  #hud { position: absolute; inset: 0; pointer-events: none; font-family: Montserrat, sans-serif; color: #fff; }
+  #hud { position: absolute; inset: 0; pointer-events: none; font-family: Inter, Montserrat, sans-serif; color: var(--ink); }
 
   #title { position: absolute; left: 0; right: 0; top: 380px; text-align: center; }
   #title .ln { display: block; font-weight: 900; letter-spacing: -1px; line-height: 1.02; white-space: nowrap;
-    text-shadow: 0 0 18px rgba(255,255,255,.35), 0 4px 18px rgba(0,0,0,.8); }
-  #title .ln span { color: #6f6f6f; }
-  #title .ln span.on { color: #fff; }
-  #rule { position: relative; margin: 26px auto 0; width: 760px; height: 2px; background: rgba(255,255,255,.14); }
-  #rule i { position: absolute; left: 0; top: 0; height: 2px; width: 190px; background: #fff; box-shadow: 0 0 8px #fff; }
+    text-shadow: 0 4px 18px color-mix(in srgb, var(--ground) 80%, transparent); }
+  #title .ln span { color: color-mix(in srgb, var(--ink) 42%, var(--ground)); }
+  #title .ln span.on { color: var(--ink); }
+  #rule { position: relative; margin: 26px auto 0; width: 760px; height: 2px; background: color-mix(in srgb, var(--ink) 16%, var(--ground)); }
+  #rule i { position: absolute; left: 0; top: 0; height: 2px; width: 190px; background: var(--ink); }
 
-  #cap { position: absolute; left: 50%; top: 1328px; transform: translateX(-50%); width: max-content; max-width: 980px; text-align: center; font-weight: 800; font-size: 58px; letter-spacing: -.5px;
-    background: rgba(20,20,20,.85); border-radius: 18px; padding: 10px 14px; }
+  #cap { position: absolute; left: 50%; top: 1290px; transform: translateX(-50%); width: max-content; max-width: 858px; text-align: center; font-weight: 800; font-size: 58px; letter-spacing: -.5px;
+    background: color-mix(in srgb, var(--ground) 88%, transparent); border-radius: 18px; padding: 10px 14px; }
   #cap:empty { display: none; }
-  #cap .w { display: inline-block; margin: 0 7px; padding: 0 2px; color: #fff; text-shadow: 0 3px 14px rgba(0,0,0,.9); }
-  #cap .w.next { color: #8d8d8d; }
-  #cap .w.now { background: #fff; color: #111; padding: 0 14px 4px; border-radius: 10px; text-shadow: none;
-    box-shadow: 0 0 18px rgba(255,255,255,.28); }
+  #cap .w { display: inline-block; margin: 0 7px; padding: 0 2px; color: var(--ink); text-shadow: 0 3px 14px color-mix(in srgb, var(--ground) 90%, transparent); }
+  #cap .w.next { color: color-mix(in srgb, var(--ink) 55%, var(--ground)); }
+  #cap .w.now { background: var(--ink); color: var(--ground); padding: 0 14px 4px; border-radius: 10px; text-shadow: none; }
 
-  #bar { position: absolute; left: 96px; right: 96px; top: 1544px; height: 80px; font-family: JB, monospace; }
-  #bar .track { position: absolute; left: 0; right: 0; top: 14px; height: 3px; background: rgba(255,255,255,.16); }
-  #bar .fill { position: absolute; left: 0; top: 0; height: 3px; background: #fff; }
-  #bar .knob { position: absolute; top: -14px; width: 20px; height: 20px; margin-left: -16px; border: 6px solid #fff; border-radius: 50%; background: #111; }
-  #bar .flag { position: absolute; top: -34px; margin-left: -2px; font: 900 15px Montserrat; color: #111; background: #fff; padding: 2px 6px; border-left: 3px solid #fff; display: none; }
-  #bar .flag::after { content: ''; position: absolute; left: -3px; top: 0; width: 3px; height: 50px; background: #fff; }
-  #bar .ticks { position: absolute; left: 0; right: 0; top: 28px; height: 10px;
-    background: repeating-linear-gradient(90deg, rgba(255,255,255,.28) 0 2px, transparent 2px 86px); }
-  #bar .time { position: absolute; left: 0; top: 46px; font-size: 24px; color: #8a8a8a; letter-spacing: 1px; }
-  #bar .name { position: absolute; right: 0; top: 46px; font: 900 22px Montserrat; letter-spacing: 6px; color: #b5b5b5; }
+  #bar { position: absolute; left: 72px; right: 150px; top: 1424px; height: 76px; font-family: JB, monospace; }
+  #bar .track { position: absolute; left: 0; right: 0; top: 14px; height: 3px; background: color-mix(in srgb, var(--ink) 18%, var(--ground)); }
+  #bar .fill { position: absolute; left: 0; top: 0; height: 3px; background: var(--ink); }
+  #bar .knob { position: absolute; top: -14px; width: 20px; height: 20px; margin-left: -16px; border: 6px solid var(--ink); border-radius: 50%; background: var(--ground); }
+  #bar .flag { position: absolute; top: -40px; margin-left: -2px; font: 700 28px JB, monospace; color: var(--ground); background: var(--ink); padding: 0 8px; border-left: 3px solid var(--ink); display: none; }
+  #bar .flag::after { content: ''; position: absolute; left: -3px; top: 0; width: 3px; height: 56px; background: var(--ink); }
+  #bar .ticks { position: absolute; left: 0; right: 0; top: 26px; height: 10px;
+    background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--ink) 30%, var(--ground)) 0 2px, transparent 2px 86px); }
+  #bar .time { position: absolute; left: 0; top: 40px; font-size: 28px; color: color-mix(in srgb, var(--ink) 58%, var(--ground)); letter-spacing: 1px; }
+  #bar .name { position: absolute; right: 0; top: 40px; font: 700 28px JB, monospace; letter-spacing: 4px; color: color-mix(in srgb, var(--ink) 75%, var(--ground)); }
 </style>
 <script type="importmap">
 { "imports": { "three": "/kit/vendor/three/three.module.js", "three/addons/": "/kit/vendor/three/jsm/", "kit/": "/kit/src/" } }

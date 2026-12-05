@@ -1,0 +1,7 @@
+I fixed the bug in `parseDuration`, and all 6 tests now pass. Before the fix, 2 of them failed.
+
+**What was wrong:** the parser in `src/duration.js` only read the first number and unit and ignored the rest. So `"1h30m"` came out as 3600 seconds instead of 5400, and `"1h0m15s"` came out as 3600 instead of 3615. It also accepted trailing junk: `"5x5m"` failed, but `"5m junk"` silently returned 300.
+
+**The fix:** the parser now matches the whole string as optional hours, then minutes, then seconds, and adds them up. Anything else throws an error, including an empty string, a missing unit (`"1h2"`) or units out of order (`"30m1h"`).
+
+I also tried a quick check of those error cases outside the test suite, but that command needed your approval and didn't run. The `"soon"` test confirms junk is rejected, but the other cases aren't tested yet; I can add tests for them if you want. I haven't committed anything.

@@ -1,0 +1,24 @@
+Never, ever use Claude to write blog posts without this one step.
+Someone posted one Claude blog a day for 25 days at about 200 Google impressions a day.
+Then the site went dead on Google.
+280,000 people saw that post.
+Google doesn't ban AI.
+Its own spam policy names the problem,
+using AI to generate many pages without adding value for users.
+If your post says what page one already says, you added nothing.
+The fix is one thing Claude can't make up, and you'll see it in step three.
+Step one, before Claude writes a word, it reads the top 10 results
+and lists what all of them already say.
+That's what you skip.
+Step two, it finds what real people ask that none of them answer
+in YouTube comments, Reddit threads, and reviews.
+But step three is the one Google can't find anywhere else,
+and you already have it.
+Step three, your own data.
+Your search console, your customer questions, a number nobody else has counted.
+Put one in every post.
+The SEO plugin runs steps one and two before every article it writes.
+The problem was never Claude.
+It was asking Claude to rewrite page one.
+So save this and send it to the friend posting an AI blog every day.
+and comment data, and I'll send you the prompt and the plugin.

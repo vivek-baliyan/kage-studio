@@ -22,5 +22,13 @@ Before you film, read your script and check each line:
 - Is the biggest payoff saved for the end?
 - Did you cut every line that answers a question nobody asked yet?
 
+**Spoken, not captioned** (added 2026-12-05, `../manytalks-study-2026-12-05.md`)
+- Read it out loud. Does it sound like one person talking, in full sentences joined by and / so / because?
+- At most one fragment per beat, and it is the punch line.
+- Is the structure said in the first 10 s ("three steps, and step three is the one…")?
+- Is there a planted "in step three I'll show you…" before step two?
+- Does the ending call back to the hook's number?
+- About 220 words a minute: a 55 s Short is about 200 words.
+
 **After you post**
 - Which opening did best this week, and what did it have in common with your other best ones?

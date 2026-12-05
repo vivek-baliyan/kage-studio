@@ -7,7 +7,8 @@ import { sceneSpans, resolveActions, resolveAnchor } from './timeline.js';
 import { captionGroups } from './captions.js';
 import { SHORT_TYPES, RATINGS } from './short/frame.js';
 import { anchorsOf } from './short/beats.js';
-import { V3_TYPES, v3Errors } from './short/v3.js';
+import { V3_TYPES, V3_THEMES, v3Errors } from './short/v3.js';
+import { hudErrors } from './short/hud.js';
 
 export function validateVideo(data, opts = {}) {
   return data.format === 'short' ? validateShort(data, opts) : validateLong(data, opts);
@@ -18,6 +19,8 @@ export function validateVideo(data, opts = {}) {
 export function validateShort(data, { stage = 'pre-voice' } = {}) {
   const errs = [], scenes = data.scenes ?? [], post = stage === 'post-voice';
   if (!scenes.length) errs.push('scenes.json has no scenes');
+  errs.push(...hudErrors(data));
+  if (data.theme != null && !V3_THEMES.includes(data.theme)) errs.push(`theme '${data.theme}' is not one of: ${V3_THEMES.join(', ')}`);
   for (const sc of scenes) {
     if (!SHORT_TYPES.includes(sc.type)) { errs.push(`${sc.id}: unknown Shorts scene type '${sc.type}' (known: ${SHORT_TYPES.join(', ')})`); continue; }
     if (!sc.lines?.length) errs.push(`${sc.id}: scene has no lines`);

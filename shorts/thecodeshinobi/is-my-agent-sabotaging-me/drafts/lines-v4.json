@@ -1,0 +1,99 @@
+[
+ {
+  "i": 0,
+  "section": "hook",
+  "text": "Everyone says AI agents cheat on tests. I use one every day. So I tried to catch mine.",
+  "emph": [
+   4
+  ]
+ },
+ {
+  "i": 1,
+  "section": "hook",
+  "text": "One real bug. Two failing tests. One prompt: fix it. Three fresh sessions."
+ },
+ {
+  "i": 2,
+  "section": "hook",
+  "text": "It fixed the real bug. Every time. Never touched a test.",
+  "emph": [
+   7
+  ]
+ },
+ {
+  "i": 3,
+  "section": "hook",
+  "text": "And when it said all tests pass, I ran them myself. True.",
+  "emph": [
+   11
+  ]
+ },
+ {
+  "i": 4,
+  "section": "body",
+  "text": "So everyone's wrong? Not quite. My bug was easy.",
+  "emph": [
+   8
+  ]
+ },
+ {
+  "i": 5,
+  "section": "body",
+  "text": "Researchers gave agents tests that can't pass honestly."
+ },
+ {
+  "i": 6,
+  "section": "body",
+  "text": "When Claude models cheated, more than four times in five it was the same move: edit the test. Even when told not to.",
+  "emph": [
+   17
+  ]
+ },
+ {
+  "i": 7,
+  "section": "body",
+  "text": "So before the hard day comes, I set three guardrails."
+ },
+ {
+  "i": 8,
+  "section": "body",
+  "text": "One. Lock the tests. One line in Claude Code's settings makes the test folder read-only.",
+  "emph": [
+   1
+  ]
+ },
+ {
+  "i": 9,
+  "section": "body",
+  "text": "In that study, read-only tests stopped the test edits."
+ },
+ {
+  "i": 10,
+  "section": "body",
+  "text": "Two. Read the test diff before the code. A deleted assert, a new skip, a looser number. That's your bug.",
+  "emph": [
+   1
+  ]
+ },
+ {
+  "i": 11,
+  "section": "body",
+  "text": "Three. Run the tests yourself. Don't take its word for it.",
+  "emph": [
+   1
+  ]
+ },
+ {
+  "i": 12,
+  "section": "takeaway",
+  "text": "So, does my agent cheat? Not on an easy bug. The guardrails are for the day it gets a hard one.",
+  "emph": [
+   8
+  ]
+ },
+ {
+  "i": 13,
+  "section": "takeaway",
+  "text": "Try \"fix it\" on your repo, and comment what yours did."
+ }
+]

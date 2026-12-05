@@ -1,0 +1,31 @@
+Claude can now manage your whole YouTube channel.
+And this is way more important than you might think,
+because YouTube says over 500 hours of video go up every minute.
+So to match yours to a search, it reads your title,
+your description, and your video.
+Your tags play a minimal role.
+You can do all of this with the posi plugin in Claude.
+Go to Claude, Settings, Plugins, and paste the posi link.
+Now Claude will do three things to your videos.
+And the third is the one nobody does.
+First, it reads each video's transcript
+and finds the words you actually say.
+Second, it rewrites your titles and descriptions
+around those words and updates them on YouTube.
+Even on videos you posted years ago.
+And in step three, I'll show you the trick that puts your videos
+on Google too.
+Third, it writes your chapters from the transcript's
+own timestamps.
+The first one starts at zero.
+There are at least three, and each runs 10 seconds or more,
+exactly as YouTube asks.
+And here's the trick almost nobody knows.
+Google shows key moments in its search results,
+and it uses your YouTube chapters first.
+500 hours a minute.
+And now yours says exactly what it's about.
+So save this, and send it to the friend who still
+stuffs tags into every upload.
+And comment YouTube, and I'll send you the prompts
+and the posy plug-in.

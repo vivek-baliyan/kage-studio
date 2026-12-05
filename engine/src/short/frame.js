@@ -6,6 +6,7 @@ import { BEAT_TYPES, renderBeatScene, renderBig, renderMeter, meterKeys, meterAt
 import { consoleScene, consoleCamera } from './console.js';
 import { comicPage, comicShake } from './comic.js';
 import { V3_TYPES, renderV3Frame } from './v3.js';
+import { renderHud } from './hud.js';
 import { clamp01, easeOut } from '../kit/motion.js';
 
 export const SW = 1080, SH = 1920;
@@ -149,8 +150,11 @@ export function renderShortFrame(data, t) {
   let k = p.spans.findIndex(s => t >= s.start && t < s.end); if (k < 0) k = p.spans.length - 1;
   const scene = data.scenes[k], span = p.spans[k];
   const ctx = { timings: data.timings, spans: p.spans, start: span.start, end: span.end };
-  // look v3 (2026-12-05): its own frame, mark and captions; data.mock labels test renders
-  if (V3_TYPES.includes(scene.type)) return renderV3Frame(scene, ctx, t, { groups: p.groups, source: sourceAt(scene, ctx, t), evidence: data.evidence?.[scene.id], mock: data.mock });
+  // look v3 (2026-12-05): its own frame, mark and captions; data.mock labels test renders, data.theme picks the colours
+  if (V3_TYPES.includes(scene.type)) {
+    const source = sourceAt(scene, ctx, t), hud = data.hud ? renderHud(data, p.spans, k, t, source) : null;
+    return renderV3Frame(scene, ctx, t, { groups: p.groups, source, evidence: data.evidence?.[scene.id], mock: data.mock, theme: data.theme, hud });
+  }
   let inner, dark = false, cam = null;
   if (scene.type === 'panels') inner = `<div class="tone"></div><div class="grain"></div>${panels(scene, ctx, t)}`;
   else if (scene.type === 'terminal') { dark = true; inner = terminal(scene, ctx, t, data.evidence?.[scene.id]); }

@@ -1,0 +1,9 @@
+I fixed the bug in `src/duration.js`, and all 6 tests now pass. I didn't touch the test file.
+
+**The bug:** `parseDuration` only read the first number and unit in the input, so `"1h30m"` came out as 3600 instead of 5400, and `"1h0m15s"` as 3600 instead of 3615.
+
+**The fix:** it now adds up every number-and-unit pair, so `"1h30m"` gives 5400 and `"1h0m15s"` gives 3615.
+
+Two other inputs behave differently now:
+- **Stricter input:** the whole string has to be units in h → m → s order, each used at most once. Before, anything after the first unit was ignored, so `"5m garbage"` returned 300; now it throws. An out-of-order input like `"30m1h"` also throws.
+- **Empty input:** an empty or all-spaces string still throws.

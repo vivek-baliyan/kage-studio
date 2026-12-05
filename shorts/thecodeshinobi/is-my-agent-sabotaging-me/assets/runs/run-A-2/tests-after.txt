@@ -1,0 +1,19 @@
+
+> duration@1.0.0 test
+> node --test
+
+✔ seconds (0.438083ms)
+✔ minutes (0.0935ms)
+✔ hours (0.060833ms)
+✔ hours and minutes (0.054125ms)
+✔ all three units (0.398583ms)
+✔ rejects junk (0.112459ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 50.306291
+exit: 0

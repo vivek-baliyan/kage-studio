@@ -41,20 +41,21 @@ async function openChrome(chrome, profileDir, width, height) {
 
 // Renders frames for [from, to) at fps (width x height; 1080x1920 for Shorts) into outDir as 0000.jpg ... (outDir is emptied first). Returns the count.
 // dir: the video folder relative to root (films/<channel>/<slug>). timings: another timings file in it, e.g. a placeholder for a silent preview.
-export async function captureFrames({ root = process.cwd(), slug, dir, width = 1920, height = 1080, timings, fps = 24, from = 0, to, outDir, chrome = DEFAULT_CHROME, test = false, quality = 92, onProgress, stats }) {
+// times: render exactly these seconds instead of [from, to) (check sheets). theme: override scenes.json "theme".
+export async function captureFrames({ root = process.cwd(), slug, dir, width = 1920, height = 1080, timings, fps = 24, from = 0, to, outDir, chrome = DEFAULT_CHROME, test = false, quality = 92, onProgress, stats, times, theme }) {
   if (!existsSync(chrome)) throw new Error(`Chrome not found at ${chrome} — install Google Chrome or pass --chrome <path>`);
   rmSync(outDir, { recursive: true, force: true }); mkdirSync(outDir, { recursive: true });
   const server = await serve(root), port = server.address().port;
   const browser = await openChrome(chrome, join(resolve(root), '.chrome-profile'), width, height);
   try {
     await browser.cdp('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
-    await browser.cdp('Page.navigate', { url: `http://127.0.0.1:${port}/engine/src/render/page.html?dir=${encodeURIComponent(dir ?? '')}${test ? '&test=1' : ''}${timings ? `&timings=${encodeURIComponent(timings)}` : ''}` });
+    await browser.cdp('Page.navigate', { url: `http://127.0.0.1:${port}/engine/src/render/page.html?dir=${encodeURIComponent(dir ?? '')}${test ? '&test=1' : ''}${timings ? `&timings=${encodeURIComponent(timings)}` : ''}${theme ? `&theme=${encodeURIComponent(theme)}` : ''}` });
     for (let i = 0; i < 100; i++) { if (await browser.evaluate('window.ready === true').catch(() => false)) break; await new Promise(r => setTimeout(r, 100)); }
     if (!(await browser.evaluate('window.ready === true'))) throw new Error(`page for '${slug}' never became ready (check ${dir}/scenes.json, lines.json, timings.json)`);
-    const n = Math.round((to - from) * fps);
+    const ts = times ?? Array.from({ length: Math.round((to - from) * fps) }, (_, f) => from + f / fps), n = ts.length;
     for (let f = 0; f < n; f++) {
       const a = performance.now();
-      await browser.evaluate(`window.render(${from + f / fps})`);
+      await browser.evaluate(`window.render(${ts[f]})`);
       const b = performance.now();
       const shot = await browser.cdp('Page.captureScreenshot', { format: 'jpeg', quality });
       if (stats) { stats.renderMs = (stats.renderMs ?? 0) + b - a; stats.shotMs = (stats.shotMs ?? 0) + performance.now() - b; }

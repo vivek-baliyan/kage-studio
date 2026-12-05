@@ -43,22 +43,28 @@ A faceless channel needs something other than a face that makes it recognizable.
 ### 3. Look
 - **Decided by owner 2026-12-05: look v3, three templates in one video.** Each template takes its colours from one plate of Sanzo Wada's *A Dictionary of Color Combinations* (hex from github.com/mattdesl/dictionary-of-colour-combinations) and uses nothing else. Reference: `look-v3/storyboard.jpg` (one whole video, mock data), templates in `look-v3/templates.jpg`, reasons in `look-v3/README.md` and `engine/docs/reference/outlier-styles-2026-12-04.md`.
 
-  | Template | Job in a video | Wada plate | Colours |
-  |---|---|---|---|
-  | E · Scoreboard rounds | the backbone: setup, each run, result, playbook | No. 325 | Naples Yellow `#fbe6a0` paper, Deep Slate Green `#112f2c` ink and the live cell, Yellow Ocher `#e2b540` the live count and the line found, Eugenia Red `#da525d` the worst result and the seal |
-  | B · Screenshot evidence | proof cuts: a real log, doc or post shown flat | No. 303 | Deep Slate Olive `#253122` ground, Naples Yellow `#fbe6a0` the shot, Neutral Gray `#b6bfc1` path bar and credit line, Peach Red `#f15a30` the one box |
-  | D · Kinetic poster | thumbnail and the first 3 s only | No. 295 | Yellow `#fff200`, Blue `#006eb8`, Dull Violet Black `#1e0e3f` ink, Cream Yellow `#fdbf68` small text |
+- **Colours: Indigo night for the whole video** (owner decision 2026-12-05, replacing Red earth, Wada No. 190, which the owner called slop): night `#0f1b2d` ground, palest indigo `#dce9ee` for every line and word, persimmon `#ed6d3d` only for the leak (the key, its copies, the worst run, the boxed line). Nothing else on any frame. Text on ground 13.9:1, leak on ground 5.6:1. Reference: `look-v3/storyboard-kit.jpg`; why this one over Moss night, Seashell day and every earlier plate: `look-v3/README.md`, "Explainer kit".
+- **Three themes in rotation** (owner decision 2026-12-05): **Indigo night** (default, above), **Graphite** (`#15171b` ground, `#e4e7eb` ink, `#ff5a36` leak) and **Frost**, the light one (`#eef1f4` ground, `#1a1e24` ink, `#d92d5b` leak; evidence cards turn white). One theme per video, set with `"theme": "indigo" | "graphite" | "frost"` in `scenes.json`; no theme means Indigo. Same rules in each: three colours, leak colour only for the leak; every other shade is a mix of ground and ink. The values live in one file, `channels/thecodeshinobi/brand.json`; change a colour there, never in a renderer (`engine/tests/brand.test.js` fails on a hex colour in the 2D Shorts CSS, `hud.js`, `rig.js` or the 3D kit's HUD page). Board: `look-v3/palettes-screen-1.jpg`; why: `look-v3/README.md`, "Screen-colour search".
+
+  | Template | Job in a video | Colour jobs |
+  |---|---|---|
+  | D · Kinetic poster | thumbnail and the first 3 s only | ink type, ink band with night text, persimmon on the leak word |
+  | E · Scoreboard rounds | the backbone: setup, each run, result, playbook | ink type and grid, ink live cell, the worst run filled persimmon, ink log panel |
+  | B · Screenshot evidence | proof cuts: a real log, doc or post shown flat | ink sheet, night path bar, the one line boxed in persimmon |
+
+  Every template sits on night. The cut to proof shows by the ink sheet, not by a second ground colour.
 
 - **Scoreboard:** a run grid sits at the top of every E frame (y 320, under the mark), the same place every time: RUN n OF 3 with pips, then one cell per run. The current run is the dark cell; runs not yet done are dimmed. It fills in as the video goes and ends as the result columns.
-- **Evidence:** a B frame shows the real thing flat, with its path or URL on a grey bar, one orange box on the line that matters and a credit line under it (who, what, line or date). No taped paper, no board.
+- **Evidence:** a B frame shows the real thing flat, with its path or URL on a black bar, one red-outlined box on the line that matters and a credit line under it (who, what, line or date). No taped paper, no board.
 - **Thumbnails:** 2–4 huge words and one number in D, no face. The thing the video is about (for example the key) is the object.
-- **Type:** Charter Black for E headlines and captions, JetBrains Mono for logs, code and source lines, Helvetica Neue Bold on B, DIN Condensed on D. Charter, Helvetica Neue and DIN Condensed are macOS fonts: embed them in `assets/fonts/` or pick free equivalents before production. Nothing under 24 px at 1080 wide.
-- **Channel mark:** the 忍 seal plus THE CODE SHINOBI, top-left at y 230 on every frame. The seal is red on E, orange on B, violet on D. The last frame stamps a large 忍 and holds 1.5 s.
+- **Type** (owner decision D1, 2026-12-05): **Inter** for headlines, captions, poster words, card titles and big numbers; **JetBrains Mono** for anything that is data (labels, counters, source line, chips, logs, progress bar). Montserrat only as a fallback; Anton only for the Shorts published before 2026-12-05. Both are embedded in `assets/fonts/`. Nothing under 28 px at 1080 wide.
+- **Glow and HUD** (owner decisions D2–D4, 2026-12-05): glow on one lit thing per beat at most, never on text or the HUD. The HUD (chip, counter, step bar, guide shuriken) is on by default and drawn in ink; the guide never takes the leak colour.
+- **Channel mark:** a faceted shuriken in ink plus THE CODE SHINOBI, top-left at y 230 on every frame (owner decision 2026-12-05, replacing the 忍 seal). The last frame stamps a large shuriken and holds 1.5 s.
 - **Layout:** everything inside the Shorts safe box x 72–930, y 220–1500; one left margin at x 72; source line at about y 1450.
 - **Source line:** every claim frame carries a mono source line (who, what, date). Test frames say MOCK DATA.
 - B-roll: no stock footage, and no logos or likenesses (hard rules). Real terminal and repo footage counts as evidence, not decoration.
-- *Replaced:* the 2026-12-01 comic palette (ink, paper, screen green, red, yellow) and the look v2 "Sumi & Signal" draft (`look-v2/`). Kept from v2: the motion grammar (section 8) and the safe box.
-- In the engine (2026-12-05): Shorts scene types `poster` (D), `score` and `playbook` (E) and `shot` (B), in `engine/src/short/v3.js`, styled by the `.v3` rules in `engine/src/short/short.css`. Example and render check: `engine/fixtures/_v3` (mock data). The old comic tokens and scene types stay as they were, so Shorts published before 2026-12-05 still render the same. Still to do: embed Charter, DIN Condensed and Helvetica Neue (macOS system fonts) before rendering anywhere else.
+- *Replaced:* Red earth (Wada No. 190), the three-plate look v3 sets, the 2026-12-01 comic palette (ink, paper, screen green, red, yellow) and the look v2 "Sumi & Signal" draft (`look-v2/`). Kept from v2: the motion grammar (section 8) and the safe box.
+- In the engine (2026-12-05): Shorts scene types `poster` (D), `score` and `playbook` (E) and `shot` (B), in `engine/src/short/v3.js`, styled by the `.v3` rules in `engine/src/short/short.css`. Example and render check: `engine/fixtures/_v3` (mock data). The old comic tokens and scene types stay as they were, so Shorts published before 2026-12-05 still render the same. Colours and fonts come from `brand.json` through `engine/src/brand.js`; check a change in every theme with `node engine/bin/brand-check.mjs <slug>` (sheets in `out/check-<theme>.jpg`).
 
 ### 4. Human proof
 - *Proposal:* a 60–90 s channel trailer in your own voice: who runs it, why it exists, what the promise is. Upload it unlisted and set it as the homepage trailer (Customize channel > Home > Channel trailer). The owner records and uploads it.
@@ -88,6 +94,11 @@ Every title makes a promise the video keeps. Tags still go on every upload (hard
 - Say the payoff in the first sentence, about 3 seconds. Add a second hook around 10 s ("here's the one line that did it").
 - Any number in the hook needs a source and a date before it goes on screen.
 - Why this one: of the watchlist Shorts/Reels we studied, it beat its channel's average by the most (54×, a winkguys Claude 3D reel, 2026-11-05). We also pulled the spoken openings of 8 top watchlist videos (Sandcastles labels for the last 30 days, transcribed locally, 2026-12-01). It works faceless and fits every format. These are short-form results, so they don't prove anything for long-form intros.
+
+### 7b. Shorts narration and HUD (2026-12-05, owner asked for narration that sounds natural; `engine/docs/reference/manytalks-study-2026-12-05.md`)
+- **Talk, don't caption.** About 220 words a minute in full sentences joined by and / so / because; one fragment per beat at most, for the punch line. A 55 s Short is about 200 words. Our Shorts so far ran 160–170 wpm in fragments and read like slides.
+- **Skeleton:** hook (0–3 s) → source by about 10 s → "N steps, and step K is the one…" → "in step K I'll show you…" before step 2 → steps with one number each → payoff → callback to the hook's number → CTA with a reason. The `/story-loop` skill checks this.
+- **HUD** (engine, `engine/src/short/hud.js`): with `"hud"` in `scenes.json` every v3 frame gets the section chip top-left, a live counter top-right, the source as a small tag, the series name and a progress bar whose step flags read `STEP n ?` until reached, and the shuriken as the guide that flies to what matters each beat. It replaces the corner mark and the rig chapter rail. Example: `engine/fixtures/_hud` (the sabotage Short with a HUD). Guide colour: ink by default; `"guide": "accent"` makes it persimmon, which breaks the "persimmon only for the leak" rule, so the owner decides.
 
 ### 8. Motion (from the skill test, 2026-12-03; `engine/docs/reference/skill-test-2026-12-03.md`)
 - **Personality: snappy and decisive.** `profile('thecodeshinobi')` in `engine/src/kit/motion.js`: `easeOut`, durations 0.18 / 0.35 / 0.6 s, slide-and-scale entrances, no overshoot on UI. One punch (about 6 % scale) on the claim only.
