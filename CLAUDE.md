@@ -22,6 +22,7 @@ Four top-level folders, plus the channel registry:
 - `npm test`: engine tests. `cd engine/pipeline && python3 -m unittest test_voice`: voice tests.
 - `engine/bin/new.sh <channel> <film|short> <slug> "<title>"`: start a video
 - `engine/bin/stats.py [id ...]`: pull public stats with yt-dlp (installed at /opt/homebrew/bin/yt-dlp)
+- New video idea: follow `engine/docs/reference/growth-playbook-2026-12-05.md` (pain map from `/last30days`, outliers, filter, proof list, two numbers). Per-channel audience research goes in `channels/<id>/research/`, candidates in `channels/<id>/ideas.md`.
 - `engine/bin/outliers.py search "q1" "q2" | channels @h ...`: free Sandcastles-style outlier search (views ÷ channel median). Method and last results: `engine/docs/reference/outliers-2026-12-03.md`
 
 ## Rules
