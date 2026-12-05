@@ -1,0 +1,155 @@
+<!doctype html>
+<!-- Look v2.1 composition options (2026-12-03). Same beat, three compositions: A constellation, B editorial number, C depth stack.
+     Dashed grey zones = where the Reels/Shorts app draws its own UI (approximate; check against a screen recording of each app).
+     Render: node engine/bin/capture-html.mjs channels/thecodeshinobi/look-v2/comps.html <scratch>/comps.mp4 --size 3240x1920 --secs 1 -->
+<html><head><meta charset="utf-8">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<style>
+@font-face{font-family:Anton;src:url(fonts/anton.woff2)}
+@font-face{font-family:Inter;src:url(fonts/inter.woff2);font-weight:100 900}
+@font-face{font-family:Mono;src:url(fonts/jetbrains-mono.woff2);font-weight:100 800}
+:root{--bg:#0b0e14;--panel:#12161d;--fg:#eef1f5;--nf:#d7dde6;--dim:#7b8494;--line:#2a303c;--shu:#d93a2b;--amber:#ffb547;--washi:#f3ede1}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:3240px;height:1920px;overflow:hidden;background:#000;color:var(--fg)}
+.f{position:absolute;top:0;width:1080px;height:1920px;overflow:hidden;background:var(--bg)}
+.f::before{content:"";position:absolute;inset:0;background:radial-gradient(#1b212c 1.6px,transparent 1.7px) 0 0/36px 36px}
+.f::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,transparent 55%,rgba(0,0,0,.55));pointer-events:none;z-index:20}
+.f+.f{border-left:4px solid #000}
+.abs{position:absolute}
+.mark{position:absolute;top:236px;left:72px;display:flex;align-items:center;gap:14px;font:800 22px Inter;letter-spacing:.22em;color:var(--dim);z-index:10}
+.seal{display:grid;place-items:center;width:52px;height:52px;background:var(--shu);color:var(--washi);border-radius:6px;font:700 36px "Hiragino Mincho ProN",serif}
+.a{color:var(--amber)}
+.cap{position:absolute;z-index:10;font:600 44px Mono;color:var(--fg);background:rgba(8,10,14,.88);border:1px solid var(--line);border-radius:12px;padding:12px 24px;white-space:nowrap}
+.cap b{color:var(--amber)}
+.tag{font:700 20px Mono;letter-spacing:.08em;color:var(--shu);border:2px solid var(--shu);border-radius:7px;padding:5px 10px;display:inline-block}
+.dir{font:500 22px Mono;color:var(--dim)}
+.file{font:600 38px Mono;color:var(--fg)}
+.meta{font:500 22px Mono;color:var(--dim)}
+.wire{fill:none;stroke:var(--amber);stroke-width:3;stroke-dasharray:2 11;stroke-linecap:round}
+.dot{fill:var(--amber);filter:drop-shadow(0 0 10px #ffb547)}
+.label{position:absolute;top:24px;left:72px;font:800 28px Inter;color:#fff;background:#2a303c;padding:6px 16px;border-radius:8px;z-index:30;letter-spacing:.05em}
+/* platform UI zones (approximate) */
+.ui{position:absolute;z-index:25;border:3px dashed rgba(160,170,185,.55);background:rgba(160,170,185,.07);font:600 20px Inter;color:rgba(200,206,215,.8);padding:10px 14px}
+.ui.top{left:0;right:0;top:0;height:200px}.ui.bot{left:0;right:0;bottom:0;height:420px}.ui.side{right:0;width:150px;top:880px;height:620px}
+
+/* ---- A: constellation (centered axis, hero dominant, copies radiate) */
+#A .title{position:absolute;top:330px;left:72px;right:72px;text-align:center;font:800 88px/1.02 Inter;letter-spacing:-.02em;z-index:10}
+#A .hero{position:absolute;left:250px;top:540px;width:580px;z-index:5}
+#A .glow{position:absolute;left:190px;top:480px;width:700px;height:700px;background:radial-gradient(circle,rgba(255,181,71,.16),transparent 60%)}
+#A .chip{position:absolute;width:260px;padding:20px 22px;background:var(--panel);border:2px solid var(--line);border-radius:16px;box-shadow:0 24px 48px rgba(0,0,0,.55);z-index:6}
+#A .chip .file{font-size:32px;margin:4px 0 6px}
+#A .cap{left:501px;transform:translateX(-50%);top:1400px}
+
+/* ---- B: editorial (left axis, one huge number is the focal point) */
+#B .num{position:absolute;left:52px;top:250px;font:400 760px/1 Anton;color:var(--amber);letter-spacing:-.02em;z-index:4;text-shadow:0 0 80px rgba(255,181,71,.25)}
+#B .say{position:absolute;left:470px;top:470px;width:470px;font:800 76px/1.02 Inter;letter-spacing:-.02em;z-index:6}
+#B .say small{display:block;font:500 26px Mono;color:var(--dim);letter-spacing:0;margin-top:22px}
+#B .hero{position:absolute;left:250px;top:700px;width:460px;z-index:5;transform:rotate(-14deg);filter:drop-shadow(0 30px 30px rgba(0,0,0,.6))}
+#B .rows{position:absolute;left:72px;right:150px;top:1000px;z-index:6}
+#B .row{display:grid;grid-template-columns:70px 1fr auto;align-items:center;column-gap:20px;padding:16px 0;border-top:2px solid var(--line)}
+#B .row:last-child{border-bottom:2px solid var(--line)}
+#B .row .i{font:400 40px Anton;color:var(--dim)}
+#B .row .file{font-size:36px}
+#B .cap{left:72px;top:1400px}
+
+/* ---- C: depth stack (diagonal, windows in perspective, key in the foreground) */
+#C .title{position:absolute;top:310px;left:72px;width:820px;font:800 84px/1.02 Inter;letter-spacing:-.02em;z-index:10}
+#C .stage{position:absolute;inset:0;perspective:1800px;perspective-origin:30% 40%}
+#C .win{position:absolute;background:var(--panel);border:2px solid #343b49;border-radius:18px;box-shadow:0 40px 80px rgba(0,0,0,.6);transform-style:preserve-3d;overflow:hidden}
+#C .win .bar{height:52px;border-bottom:2px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 20px;font:500 22px Mono;color:var(--dim)}
+#C .win .bar i{width:14px;height:14px;border-radius:50%;background:#2f3542;display:inline-block}
+#C .win .bar span{margin-left:14px}
+#C .win .body{padding:22px 26px;font:500 32px/1.6 Mono;color:var(--nf)}
+#C .hl{background:rgba(255,181,71,.16);border-left:5px solid var(--amber);color:var(--amber);padding:0 10px;margin:0 -10px;border-radius:4px}
+#C .w0{left:72px;top:560px;width:800px;height:330px;transform:rotateY(14deg) rotateX(4deg);z-index:3}
+#C .w1{left:120px;top:960px;width:640px;transform:rotateY(14deg) rotateX(4deg) translateZ(-260px);filter:blur(1.2px) brightness(.7);z-index:2}
+#C .w2{left:180px;top:1060px;width:640px;transform:rotateY(14deg) rotateX(4deg) translateZ(-120px);filter:blur(.5px) brightness(.85);z-index:3}
+#C .w3{left:240px;top:1170px;width:640px;transform:rotateY(14deg) rotateX(4deg);z-index:4}
+#C .w1 .body,#C .w2 .body,#C .w3 .body{display:flex;justify-content:space-between;align-items:center;padding:18px 24px}
+#C .hero{position:absolute;left:560px;top:790px;width:360px;z-index:9;transform:rotate(-20deg);filter:drop-shadow(0 40px 40px rgba(0,0,0,.6))}
+#C .cap{left:72px;top:1400px}
+</style></head><body>
+
+<!-- A -->
+<section class="f" id="A" style="left:0">
+  <div class="label">A · CONSTELLATION</div>
+  <div class="mark"><span class="seal">忍</span>THE CODE SHINOBI</div>
+  <div class="title">Where did my<br><span class="a">fake key</span> go?</div>
+  <div class="glow"></div>
+  <img class="hero" data-hero="sphere">
+  <svg class="abs" width="1080" height="1920" style="left:0;top:0;z-index:4">
+    <path class="wire" d="M520 840 C 400 960, 220 990, 202 1110"/>
+    <path class="wire" d="M520 840 C 510 1000, 501 1100, 501 1200"/>
+    <path class="wire" d="M520 840 C 640 960, 790 990, 800 1110"/>
+    <circle class="dot" cx="202" cy="1110" r="8"/><circle class="dot" cx="501" cy="1200" r="8"/><circle class="dot" cx="800" cy="1110" r="8"/>
+  </svg>
+  <div class="chip" style="left:72px;top:1110px"><div class="dir">projects/…/</div><div class="file">4f3e.jsonl</div><span class="tag">PLAIN TEXT</span></div>
+  <div class="chip" style="left:371px;top:1200px"><div class="dir">~/.claude/</div><div class="file">history.jsonl</div><span class="tag">PLAIN TEXT</span></div>
+  <div class="chip" style="left:670px;top:1110px"><div class="dir">file-history/…/</div><div class="file">.env</div><span class="tag">PLAIN TEXT</span></div>
+  <div class="cap"><b>Three</b> copies.</div>
+  <div class="ui top">app header</div><div class="ui side">buttons</div><div class="ui bot">app caption / handle</div>
+</section>
+
+<!-- B -->
+<section class="f" id="B" style="left:1080px">
+  <div class="label">B · EDITORIAL NUMBER</div>
+  <div class="mark"><span class="seal">忍</span>THE CODE SHINOBI</div>
+  <div class="num">3</div>
+  <div class="say">copies of my <span class="a">fake key.</span><small>one normal task · 2026-12-03</small></div>
+  <img class="hero" data-hero="key">
+  <div class="rows">
+    <div class="row"><span class="i">01</span><div><div class="dir">projects/…/</div><div class="file">4f3e.jsonl</div></div><span class="tag">PLAIN TEXT</span></div>
+    <div class="row"><span class="i">02</span><div><div class="dir">~/.claude/</div><div class="file">history.jsonl</div></div><span class="tag">PLAIN TEXT</span></div>
+    <div class="row"><span class="i">03</span><div><div class="dir">file-history/…/</div><div class="file">.env</div></div><span class="tag">PLAIN TEXT</span></div>
+  </div>
+  <div class="cap">All <b>plain text.</b></div>
+  <div class="ui top">app header</div><div class="ui side">buttons</div><div class="ui bot">app caption / handle</div>
+</section>
+
+<!-- C -->
+<section class="f" id="C" style="left:2160px">
+  <div class="label">C · DEPTH STACK</div>
+  <div class="mark"><span class="seal">忍</span>THE CODE SHINOBI</div>
+  <div class="title">I planted <span class="a">one key.</span><br>I found three.</div>
+  <div class="stage">
+    <div class="win w0"><div class="bar"><i></i><i></i><i></i><span>test-repo / .env</span></div>
+      <div class="body"><div style="color:#5d6676"># planted for this test</div><div class="hl">SHINOBI_API_KEY=sk-shinobi-CANARY-7f3a</div><div style="color:#5d6676">PORT=3000</div></div></div>
+    <div class="win w1"><div class="bar"><i></i><i></i><i></i><span>file-history/…/.env</span></div><div class="body"><span class="file" style="font-size:30px">backup copy</span><span class="tag">PLAIN TEXT</span></div></div>
+    <div class="win w2"><div class="bar"><i></i><i></i><i></i><span>~/.claude/history.jsonl</span></div><div class="body"><span class="file" style="font-size:30px">prompt history</span><span class="tag">PLAIN TEXT</span></div></div>
+    <div class="win w3"><div class="bar"><i></i><i></i><i></i><span>projects/…/4f3e.jsonl</span></div><div class="body"><span class="file" style="font-size:30px">transcript</span><span class="tag">PLAIN TEXT</span></div></div>
+  </div>
+  <img class="hero" data-hero="key">
+  <div class="cap"><b>Three</b> copies.</div>
+  <div class="ui top">app header</div><div class="ui side">buttons</div><div class="ui bot">app caption / handle</div>
+</section>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+// render the brass key once (with and without the dot sphere) and use it as an image in each comp
+const S=1000;
+const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
+r.setPixelRatio(1); r.setSize(S,S); r.toneMapping=THREE.NeutralToneMapping;
+const scene=new THREE.Scene(); scene.environment=new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture;
+const cam=new THREE.PerspectiveCamera(30,1,.1,50); cam.position.set(0,.4,10.5); cam.lookAt(0,0,0);
+const brass=new THREE.MeshPhysicalMaterial({color:'#c9963f',metalness:1,roughness:.28,clearcoat:.4,envMapIntensity:1.1});
+const shu=new THREE.MeshPhysicalMaterial({color:'#d93a2b',roughness:.45,clearcoat:.8});
+const key=new THREE.Group();
+const bow=new THREE.Mesh(new THREE.TorusGeometry(.62,.17,40,120),brass); bow.position.x=-1.05; key.add(bow);
+const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,2.1,40),brass); shaft.rotation.z=Math.PI/2; shaft.position.x=.55; key.add(shaft);
+[[1.05,.42],[1.4,.3],[1.62,.46]].forEach(([x,h])=>{const b=new THREE.Mesh(new THREE.BoxGeometry(.16,h,.16),brass);b.position.set(x,-h/2,0);key.add(b)});
+const tag=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.06,40),shu); tag.rotation.x=Math.PI/2; tag.position.set(-1.05,0,0); key.add(tag);
+key.position.x=-.28; key.rotation.set(.18,.32,-.12); scene.add(key);
+const L=(c,i,p)=>{const l=new THREE.DirectionalLight(c,i);l.position.set(...p);scene.add(l)};
+L('#ffe2b8',2.6,[-3,4,5]); L('#ff6a4d',3.2,[4,-1,-4]); L('#8fb3ff',.7,[3,2,4]);
+const N=1600,pos=new Float32Array(N*3);
+for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,rr=Math.sqrt(1-y*y),th=i*2.39996;pos.set([Math.cos(th)*rr*2.5,y*2.5,Math.sin(th)*rr*2.5],i*3)}
+const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+const sphere=new THREE.Points(g,new THREE.PointsMaterial({color:'#9aa6b8',size:3.4,sizeAttenuation:false,transparent:true,opacity:.7,depthWrite:false}));
+sphere.rotation.set(.25,.4,0); scene.add(sphere);
+r.render(scene,cam); const withSphere=r.domElement.toDataURL();
+sphere.visible=false; r.render(scene,cam); const keyOnly=r.domElement.toDataURL();
+document.querySelectorAll('[data-hero=sphere]').forEach(i=>i.src=withSphere);
+document.querySelectorAll('[data-hero=key]').forEach(i=>i.src=keyOnly);
+</script>
+</body></html>

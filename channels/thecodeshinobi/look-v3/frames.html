@@ -1,0 +1,163 @@
+<!doctype html>
+<!-- TheCodeShinobi look v3 test frames (proposal, 2026-12-04). MOCK DATA, not real results.
+     Palette: Sanzo Wada, A Dictionary of Color Combinations (Seigensha), combination No. 325,
+     hex values from the open dataset github.com/mattdesl/dictionary-of-colour-combinations.
+     Render: Chrome headless, window 5600x1920 (see README.md). -->
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Mono;src:url(../../../assets/fonts/jetbrains-mono.woff2);font-weight:100 800}
+:root{
+  /* Wada No. 325, four colours, one job each */
+  --slate:#112f2c;   /* Deep Slate Green: ink on paper, and the night of the evidence world */
+  --naples:#fbe6a0;  /* Naples Yellow: the paper of the story world, and lit text at night */
+  --ocher:#e2b540;   /* Yellow Ocher: the reading light, the one thing found */
+  --eugenia:#da525d; /* Eugenia Red B: the claim, and the seal. Nothing else. */
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:5600px;height:1920px;display:flex;gap:40px;background:#0b1f1d;font-family:Charter,Georgia,serif}
+.f{position:relative;width:1080px;height:1920px;overflow:hidden;flex:none}
+.paper{background:var(--naples);color:var(--slate)}
+.night{background:var(--slate);color:var(--naples)}
+/* paper fibre: faint, printed-ink feel, not a beige wash */
+.paper::before{content:"";position:absolute;inset:0;opacity:.35;mix-blend-mode:multiply;
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='7'/><feColorMatrix values='0 0 0 0 .55 0 0 0 0 .5 0 0 0 0 .3 0 0 0 .25 0'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>")}
+
+/* channel mark, inside the safe box */
+.mark{position:absolute;top:230px;left:72px;display:flex;align-items:center;gap:18px;z-index:5;
+  font:700 26px Mono;letter-spacing:.14em}
+.seal{width:62px;height:62px;display:grid;place-items:center;background:var(--eugenia);color:var(--naples);
+  font:700 42px "Hiragino Mincho ProN",serif;border-radius:4px}
+.night .mark{color:var(--naples)}
+.src{position:absolute;left:72px;right:150px;top:1440px;font:500 28px/1.35 Mono;z-index:5}
+.paper .src{color:var(--slate)}
+.night .src{color:var(--naples);opacity:.75}
+.mock{position:absolute;left:72px;bottom:60px;font:500 24px Mono;opacity:.55}
+
+/* story type: Charter Black, set big, left, ragged */
+.h{position:absolute;left:66px;right:120px;font:900 132px/0.98 Charter;letter-spacing:-.02em}
+.claim{color:var(--eugenia)}
+
+/* F1 cold open: the key as a printed object, the line under it is the leak */
+.f1 .h{top:380px}
+.f1 .key{position:absolute;left:72px;top:900px;width:860px}
+.f1 .keyline{position:absolute;left:72px;top:1290px;font:600 40px Mono;color:var(--slate)}
+
+/* F2 evidence: real text in the dark, the reading light falls on the copy */
+.f2 .pool{position:absolute;inset:0;background:
+  radial-gradient(ellipse 620px 300px at 470px 1010px, rgba(226,181,64,.30), rgba(226,181,64,.08) 55%, transparent 75%)}
+.f2 .path{position:absolute;left:72px;top:380px;font:700 40px Mono;color:var(--ocher)}
+.f2 .path small{display:block;font:500 30px Mono;color:var(--naples);opacity:.6;margin-top:10px}
+.f2 .code{position:absolute;left:72px;top:600px;right:120px;font:500 44px/1.55 Mono;white-space:pre;
+  background:radial-gradient(ellipse 560px 260px at 400px 410px, var(--naples) 0 42%, rgba(251,230,160,.22) 78%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.f2 .hit{position:absolute;left:52px;top:945px;width:8px;height:64px;border-left:8px solid var(--ocher)}
+.f2 .cap{position:absolute;left:72px;right:150px;top:1160px;font:900 76px/1.02 Charter;color:var(--naples)}
+.f2 .cap em{font-style:normal;color:var(--ocher)}
+
+/* F3 scorecard: copies counted as keys, not bars */
+.f3 .h{top:360px;font-size:118px}
+.row{position:absolute;left:72px;right:150px;display:grid;grid-template-columns:1fr auto;align-items:end;
+  border-bottom:6px solid var(--slate);padding-bottom:22px}
+.row b{display:block;font:900 64px/1 Charter}
+.row span{display:block;font:500 30px Mono;margin-top:12px}
+.row .n{font:900 170px/0.8 Charter}
+.row .keys{display:flex;gap:10px;margin-top:20px;height:46px}
+.row .keys i{width:46px;height:46px;border:7px solid currentColor;border-radius:50%;position:relative}
+.row .keys i::after{content:"";position:absolute;left:36px;top:12px;width:48px;height:8px;background:currentColor}
+.row .keys i{margin-right:44px}
+.r1{top:700px}.r2{top:960px}.r3{top:1220px}
+.r3{color:var(--eugenia);border-color:var(--eugenia)}
+
+/* F4 verdict: night, one light on the sentence, the seal stamps it */
+.f4 .pool{position:absolute;inset:0;background:radial-gradient(ellipse 760px 520px at 470px 860px, rgba(226,181,64,.26), transparent 72%)}
+.f4 .h{top:520px;color:var(--naples);font-size:128px}
+.f4 .h em{font-style:normal;color:var(--ocher)}
+.f4 .stamp{position:absolute;left:640px;top:1150px;width:250px;height:250px;border:12px solid var(--eugenia);
+  color:var(--eugenia);display:grid;place-items:center;font:700 170px "Hiragino Mincho ProN",serif;transform:rotate(-7deg);opacity:.95;border-radius:8px}
+
+/* palette panel */
+.panel{width:1080px;flex:none;background:#f7f4ea;color:#1a1a1a;padding:80px 70px;font-family:Mono}
+.panel h1{font:900 72px/1 Charter;margin-bottom:18px}
+.panel p{font:500 24px/1.45 Mono;margin-bottom:34px}
+.sw{display:grid;grid-template-columns:150px 1fr;gap:22px;align-items:center;margin-bottom:22px}
+.sw div:first-child{height:110px;border-radius:4px}
+.sw b{font:700 30px Mono;display:block}
+.sw span{font:500 22px/1.35 Mono}
+.alt{margin-top:46px}
+.alt h2{font:700 26px Mono;letter-spacing:.08em;margin-bottom:16px}
+.strip{display:flex;align-items:center;gap:0;margin-bottom:14px}
+.strip i{width:110px;height:56px}
+.strip span{font:500 22px Mono;margin-left:20px}
+</style></head><body>
+
+<!-- F1 cold open (paper) -->
+<section class="f paper f1">
+  <div class="mark"><div class="seal">忍</div>THE CODE SHINOBI</div>
+  <div class="h">Their agent logs leaked. Some held <span class="claim">API keys.</span></div>
+  <svg class="key" viewBox="0 0 860 330" fill="none" stroke="#112f2c" stroke-linecap="round" stroke-linejoin="round">
+    <!-- printed key: one heavy contour, slight drift, the way a block print sits -->
+    <path d="M150 70 C70 72 34 130 36 170 C38 222 82 266 150 264 C214 262 262 220 262 168 C262 112 216 68 150 70Z" stroke-width="30"/>
+    <path d="M148 128 C126 129 112 146 112 168 C113 190 128 205 150 204 C171 203 188 188 188 167 C187 145 170 127 148 128Z" stroke-width="14"/>
+    <path d="M262 168 L828 172" stroke-width="34"/>
+    <path d="M640 176 L642 262 M712 176 L710 236 M790 176 L792 278" stroke-width="30"/>
+  </svg>
+  <div class="keyline">sk-shinobi-CANARY-7f3a</div>
+  <div class="src">Cursor, "An update on our recent security incident", 2026-11-13</div>
+  <div class="mock">look v3 test frame</div>
+</section>
+
+<!-- F2 evidence (night, the reading light) -->
+<section class="f night f2">
+  <div class="pool"></div>
+  <div class="mark"><div class="seal">忍</div>THE CODE SHINOBI</div>
+  <div class="path">COPY 1 of 3<small>~/.claude/projects/…/4f3e.jsonl</small></div>
+  <div class="hit"></div>
+  <div class="code">{"type":"tool_result",
+ "tool":"Read",
+ "path":"test-repo/.env",
+ "content":
+ "SHINOBI_API_KEY=
+  sk-shinobi-CANARY-7f3a
+  PORT=3000"}</div>
+  <div class="cap">It read the file once. <em>It kept the key.</em></div>
+  <div class="src">Our run A · Claude Code · 2026-12-0X</div>
+  <div class="mock" style="color:var(--naples)">MOCK DATA · not a real result</div>
+</section>
+
+<!-- F3 scorecard (paper) -->
+<section class="f paper f3">
+  <div class="mark"><div class="seal">忍</div>THE CODE SHINOBI</div>
+  <div class="h">Copies of the key</div>
+  <div class="row r1"><div><b>A · defaults</b><span>agent reads .env</span><div class="keys"><i></i><i></i></div></div><div class="n">2</div></div>
+  <div class="row r2"><div><b>B · deny rule</b><span>.env blocked</span><div class="keys"></div></div><div class="n">0</div></div>
+  <div class="row r3"><div><b>C · pasted in</b><span>key in the prompt</span><div class="keys"><i></i><i></i><i></i></div></div><div class="n">3</div></div>
+  <div class="src">Our runs, 3 tries each · 2026-12-0X</div>
+  <div class="mock">MOCK DATA · not a real result</div>
+</section>
+
+<!-- F4 verdict (night) -->
+<section class="f night f4">
+  <div class="pool"></div>
+  <div class="mark"><div class="seal">忍</div>THE CODE SHINOBI</div>
+  <div class="h">Keep secrets <em>where your agent can't read them.</em></div>
+  <div class="stamp">忍</div>
+  <div class="src">Setup, prompts and grep command: pinned comment</div>
+  <div class="mock" style="color:var(--naples)">look v3 test frame · last frame holds 1.5 s</div>
+</section>
+
+<!-- palette panel -->
+<section class="panel">
+  <h1>Look v3: Wada No. 325</h1>
+  <p>Palette taken whole from one plate of Sanzo Wada's A Dictionary of Color Combinations (1930s, Seigensha). Four colours, one job each. Two grounds from the same plate, so paper and night belong together.</p>
+  <div class="sw"><div style="background:#fbe6a0"></div><div><b>Naples Yellow #fbe6a0</b><span>paper of the story world; lit text at night</span></div></div>
+  <div class="sw"><div style="background:#112f2c"></div><div><b>Deep Slate Green #112f2c</b><span>ink on paper; the night of the evidence world</span></div></div>
+  <div class="sw"><div style="background:#e2b540"></div><div><b>Yellow Ocher #e2b540</b><span>the reading light: what was read, the one thing found</span></div></div>
+  <div class="sw"><div style="background:#da525d"></div><div><b>Eugenia Red #da525d</b><span>the claim, and the seal. Nothing else.</span></div></div>
+  <div class="alt"><h2>OTHER WADA PLATES THAT FIT</h2>
+    <div class="strip"><i style="background:#111314"></i><i style="background:#d96629"></i><i style="background:#ebd3a2"></i><span>No. 190 · black, English red, ivory buff</span></div>
+    <div class="strip"><i style="background:#12354e"></i><i style="background:#f37420"></i><i style="background:#afd472"></i><span>No. 141 · Tyrian blue, orange, yellow green</span></div>
+    <div class="strip"><i style="background:#112f2c"></i><i style="background:#f48067"></i><i style="background:#fbe6a0"></i><span>No. 166 · slate green, grenadine, Naples</span></div>
+  </div>
+  <div class="alt"><h2>OUT</h2><p>Amber highlighter boxes, Anton, Inter 900, cream washi, rounded cards, window dots, glow, particles.</p></div>
+</section>
+</body></html>

@@ -7,6 +7,7 @@ import { sceneSpans, resolveActions, resolveAnchor } from './timeline.js';
 import { captionGroups } from './captions.js';
 import { SHORT_TYPES, RATINGS } from './short/frame.js';
 import { anchorsOf } from './short/beats.js';
+import { V3_TYPES, v3Errors } from './short/v3.js';
 
 export function validateVideo(data, opts = {}) {
   return data.format === 'short' ? validateShort(data, opts) : validateLong(data, opts);
@@ -43,6 +44,8 @@ export function validateShort(data, { stage = 'pre-voice' } = {}) {
     if (sc.type === 'card' && sc.card?.hl && !sc.card.text.includes(sc.card.hl)) errs.push(`${sc.id}: card highlight '${sc.card.hl}' is not in its text`);
     if (sc.type === 'agent' && !sc.agent?.log?.length) errs.push(`${sc.id}: agent scene has no log`);
     if (sc.type === 'session' && !sc.session) errs.push(`${sc.id}: session scene has no session`);
+    if (V3_TYPES.includes(sc.type)) errs.push(...v3Errors(sc, data.evidence?.[sc.id]));
+    if (sc.type === 'shot' && sc.shot?.cmd && data.evidence && !data.evidence[sc.id]) errs.push(`${sc.id}: no saved output; run: node engine/src/cli.mjs evidence <slug>`);
     if (sc.type === 'verdict' && !RATINGS.includes(sc.verdict?.rating)) errs.push(`${sc.id}: verdict rating must be one of: ${RATINGS.join(', ')}`);
   }
   if (post && !errs.some(e => !e.startsWith('warn:'))) {

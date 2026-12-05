@@ -41,46 +41,24 @@ A faceless channel needs something other than a face that makes it recognizable.
 - Each script's `brief.md` states the video's verdict in one sentence before the script is written.
 
 ### 3. Look
-- Decided in kage (coding-channel spec): comic story layer (Noir, Ligne claire, Manga ink), with a fixed look for each format. The rule is to change at least two of opening scene type, comic look and music mood from one video to the next.
-- **Palette: locked by owner 2026-12-01.** Taken from the approved round-2 comic spikes (`spike/code-comic.html`). Every look and format uses these five colours, each for one job only:
+- **Decided by owner 2026-12-05: look v3, three templates in one video.** Each template takes its colours from one plate of Sanzo Wada's *A Dictionary of Color Combinations* (hex from github.com/mattdesl/dictionary-of-colour-combinations) and uses nothing else. Reference: `look-v3/storyboard.jpg` (one whole video, mock data), templates in `look-v3/templates.jpg`, reasons in `look-v3/README.md` and `engine/docs/reference/outlier-styles-2026-12-04.md`.
 
-  | Colour | Hex | Job |
-  |---|---|---|
-  | Ink | `#050506` | Outlines, hatching, night. Every look is drawn in it. |
-  | Paper | `#fbf8f1` | Page and panel gutters, case files, caption boxes, evidence documents |
-  | Screen green | `#7cff6b` | Light from a screen only, inside an ink drawing. Never a whole green-on-black terminal world (the CRT look was rejected in round 1). |
-  | Red | `#e63946` | The claim: the hype number, "THE CLAIM" stamp, the circled line |
-  | Yellow | `#f6d55c` | What the evidence shows: narration boxes, the repo's real result, the one focus on screen |
+  | Template | Job in a video | Wada plate | Colours |
+  |---|---|---|---|
+  | E · Scoreboard rounds | the backbone: setup, each run, result, playbook | No. 325 | Naples Yellow `#fbe6a0` paper, Deep Slate Green `#112f2c` ink and the live cell, Yellow Ocher `#e2b540` the live count and the line found, Eugenia Red `#da525d` the worst result and the seal |
+  | B · Screenshot evidence | proof cuts: a real log, doc or post shown flat | No. 303 | Deep Slate Olive `#253122` ground, Naples Yellow `#fbe6a0` the shot, Neutral Gray `#b6bfc1` path bar and credit line, Peach Red `#f15a30` the one box |
+  | D · Kinetic poster | thumbnail and the first 3 s only | No. 295 | Yellow `#fff200`, Blue `#006eb8`, Dull Violet Black `#1e0e3f` ink, Cream Yellow `#fdbf68` small text |
 
-  Out: blueprint cyan, riso pink/blue, CRT phosphor green-on-black (all rejected in round 1), and green as a "pass" colour.
-- Still open: test frames approved for each look; one title font and one caption style across all looks, so a frame is recognizable with the sound off.
-- *Proposal:* add a single recurring channel mark (for example a shinobi glyph in one corner and a fixed end card) that appears in every format.
+- **Scoreboard:** a run grid sits at the top of every E frame (y 320, under the mark), the same place every time: RUN n OF 3 with pips, then one cell per run. The current run is the dark cell; runs not yet done are dimmed. It fills in as the video goes and ends as the result columns.
+- **Evidence:** a B frame shows the real thing flat, with its path or URL on a grey bar, one orange box on the line that matters and a credit line under it (who, what, line or date). No taped paper, no board.
+- **Thumbnails:** 2–4 huge words and one number in D, no face. The thing the video is about (for example the key) is the object.
+- **Type:** Charter Black for E headlines and captions, JetBrains Mono for logs, code and source lines, Helvetica Neue Bold on B, DIN Condensed on D. Charter, Helvetica Neue and DIN Condensed are macOS fonts: embed them in `assets/fonts/` or pick free equivalents before production. Nothing under 24 px at 1080 wide.
+- **Channel mark:** the 忍 seal plus THE CODE SHINOBI, top-left at y 230 on every frame. The seal is red on E, orange on B, violet on D. The last frame stamps a large 忍 and holds 1.5 s.
+- **Layout:** everything inside the Shorts safe box x 72–930, y 220–1500; one left margin at x 72; source line at about y 1450.
+- **Source line:** every claim frame carries a mono source line (who, what, date). Test frames say MOCK DATA.
 - B-roll: no stock footage, and no logos or likenesses (hard rules). Real terminal and repo footage counts as evidence, not decoration.
-- **Look v2.1 proposal (DRAFT, AWAITING OWNER APPROVAL, 2026-12-03): "Sumi & Signal", night edition.** Revised the same day after the owner said v2 looked worse overall; reasons and references in `engine/docs/reference/look-study-2026-12-03.md` (techie007.dev, aibutsimple, mr.pynk, winkguys). Test frames: `look-v2/frames.jpg` (source `look-v2/frames.html`) and motion test `look-v2/motion.mp4`; mock data. The locked palette above stays in force until the owner approves this.
-  - *Why:* the skill test (`engine/docs/reference/skill-test-2026-12-03.md`) gave us four pieces: anidoodle's sumi-ink crane (stroke-order brush on rice paper, red seal), HyperFrames' big slate terminal, the Motion Design grammar, and plain three.js for a rich hero object. The 99% Short's small terminal text was unreadable on a phone. The reels study asks for one background world with one accent and a constant channel mark.
-  - *One world, layered:* a night base (`#0b0e14`, faint dot grid, warm glow behind the hero, vignette) for every beat. Each beat stacks four layers: background (grid, particles), the 3D hero object, UI and code panels with deep shadows, then captions and the seal. The v2 washi story world is dropped; washi stays only as the seal's text colour.
-  - *Beat grammar (from the references):* a big white Inter 800 beat title at the top with one amber phrase; evidence as thin code panels (dotted border, grey file path header, one amber-highlighted line); a dotted diagram from the hero object to every finding, with a travelling dot; mono word captions (1–4 words) in a dark box near the bottom; small motion everywhere until the end hold.
-  - *Palette (seven, each one job):*
-
-    | Colour | Hex | Job | Replaces |
-    |---|---|---|---|
-    | Night base | `#0b0e14` | Every frame's background | Paper `#fbf8f1` |
-    | Washi | `#f3ede1` | Seal text and end card only | (new) |
-    | Text | `#eef1f5` | Titles and captions on night | Ink `#050506` |
-    | Night panel | `#12161d` | Code panels, finding cards | (new) |
-    | Shu red | `#d93a2b` | The claim, and the seal. Nothing else. | Red `#e63946` |
-    | Amber | `#ffb547` | What the evidence shows: the one focus | Yellow `#f6d55c` |
-    | Screen green | `#6ee7a0` | Only where the real tool prints green | Screen green `#7cff6b` |
-
-    Still out: cyan, riso, CRT green-on-black, green as our own "pass" colour.
-  - *Channel mark:* a red 忍 hanko seal plus THE CODE SHINOBI, top-left on every frame; the seal stamps the verdict end card, which holds 1.5 s.
-  - *Type:* Inter 800 beat titles with one amber phrase, JetBrains Mono word captions in a dark box, JetBrains Mono for terminals and source lines. Nothing under 28px at 1080 wide.
-  - *Source line:* every claim frame carries a mono source strip with a red edge (who, what, date).
-  - *Hero objects in 3D (three.js):* the one object a video is about (the key, a laptop, a server, the seal) is built in plain three.js: standard lights (warm key light, hemisphere fill, room environment), a warm key light, a red rim light and a cool fill on the night base, inside a dot-particle sphere, no post-processing. The skill test's Three.js run without the skill made the richer object; the skill's post-processing flattened it. Materials stay in palette: brass or sumi lacquer, a shu-red detail. One 3D object per scene, and it comes to rest before the end hold (stop rendering once it's still).
-  - *Motion (Motion Design grammar, `profile('thecodeshinobi')` in `engine/src/kit/motion.js`):* arrivals easeOut, exits easeIn, moves on screen easeInOut; durations 0.18 / 0.35 / 0.6 s. Finding cards arrive one by one, 0.7 s apart, each led in by a dot travelling its wire, and each new card makes the older ones recede (2.5% smaller, text dimmed), as notification stacks do. Three layers in every beat: the primary move, a secondary reaction (cards receding), and an ambient one (the particle sphere and dotted ring turning, decelerating to rest by the end hold). No overshoot on cards or UI; the only punch is the seal stamping the claim (6%).
-  - *Motion test:* `look-v2/motion.mp4` (7 s, source `look-v2/motion.html`, mock data; v2.1). `review`: first move 0.0 s, no dead air, end hold 1.6 s.
-  - *Replaces* the comic-noir halftone layer (Noir, Ligne claire, Manga ink). The "change two of three each video" rule then applies to opening scene, ink subject and music mood.
-  - *On approval:* update the palette table above, `engine/src/short/short.css` tokens, and the `thecodeshinobi` profile notes in `engine/src/kit/motion.js`.
+- *Replaced:* the 2026-12-01 comic palette (ink, paper, screen green, red, yellow) and the look v2 "Sumi & Signal" draft (`look-v2/`). Kept from v2: the motion grammar (section 8) and the safe box.
+- In the engine (2026-12-05): Shorts scene types `poster` (D), `score` and `playbook` (E) and `shot` (B), in `engine/src/short/v3.js`, styled by the `.v3` rules in `engine/src/short/short.css`. Example and render check: `engine/fixtures/_v3` (mock data). The old comic tokens and scene types stay as they were, so Shorts published before 2026-12-05 still render the same. Still to do: embed Charter, DIN Condensed and Helvetica Neue (macOS system fonts) before rendering anywhere else.
 
 ### 4. Human proof
 - *Proposal:* a 60–90 s channel trailer in your own voice: who runs it, why it exists, what the promise is. Upload it unlisted and set it as the homepage trailer (Customize channel > Home > Channel trailer). The owner records and uploads it.

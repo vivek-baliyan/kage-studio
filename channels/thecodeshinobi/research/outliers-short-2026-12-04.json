@@ -1,0 +1,104 @@
+[
+ {
+  "id": "hekcPkCgi_4",
+  "title": "CodeRabbit Verify: AI Testing for Your Running Application",
+  "duration": 112,
+  "channel_id": "UC6OjqCItgT9EgMdOQ31xseQ",
+  "channel": "CodeRabbit",
+  "view_count": 812156,
+  "queries": [
+   "AI coding experiment"
+  ],
+  "subs": 5180,
+  "median": 332.5,
+  "baseline_n": 30,
+  "outlier": 2442.6,
+  "format_guess": "other",
+  "date": "2026-11-19"
+ },
+ {
+  "id": "Onhwec0-h5g",
+  "title": "Teenagers vibe coding a GTA6 PC port like",
+  "duration": 26,
+  "channel_id": "UCN6lBBO-sn2mRyjWRCz0Qtg",
+  "channel": "Sir Swag Academy",
+  "view_count": 460014,
+  "queries": [
+   "vibe coding"
+  ],
+  "subs": 32200,
+  "median": 2250.0,
+  "baseline_n": 30,
+  "outlier": 204.5,
+  "format_guess": "other",
+  "date": "2026-11-26"
+ },
+ {
+  "id": "f1yXmnPRS-E",
+  "title": "GitHub Copilot vs Claude Code: Which One Do You Actually Need?",
+  "duration": 53,
+  "channel_id": "UCCymWVaTozpEng_ep0mdUyw",
+  "channel": "TestMu AI (Formerly LambdaTest)",
+  "view_count": 7752,
+  "queries": [
+   "github copilot agent"
+  ],
+  "subs": 42400,
+  "median": 136.0,
+  "baseline_n": 30,
+  "outlier": 57.0,
+  "format_guess": "comparison",
+  "date": "2026-11-04"
+ },
+ {
+  "id": "HFx1uh9cDcg",
+  "title": "Students Can Use AI Coding Agents Free with GitHub Copilot #Shorts",
+  "duration": 60,
+  "channel_id": "UCJI_T0aXy9exGFqLnptkVkQ",
+  "channel": "Mugilan Sakthivel",
+  "view_count": 6112,
+  "queries": [
+   "github copilot agent"
+  ],
+  "subs": 987,
+  "median": 712.5,
+  "baseline_n": 30,
+  "outlier": 8.6,
+  "format_guess": "free / cost hack",
+  "date": "2026-11-12"
+ },
+ {
+  "id": "hF1MgxqmlUs",
+  "title": "Lovable vs Vibe96: Is There More to AI App Building? | Same Prompt Challenge",
+  "duration": 24,
+  "channel_id": "UCy_uWgT5Is4Qebn0Ff8Zssw",
+  "channel": "Vibe96: Buy & Sell Vibe-Coded Apps, Get It Live",
+  "view_count": 11831,
+  "queries": [
+   "vibe coded app"
+  ],
+  "subs": 311,
+  "median": 1563.0,
+  "baseline_n": 12,
+  "outlier": 7.6,
+  "format_guess": "first-person experiment",
+  "date": "2026-11-17"
+ },
+ {
+  "id": "w3izNU0pdls",
+  "title": "Build Any App, Website, or Software With Just a Prompt | Vibe Studio by Vibe96",
+  "duration": 82,
+  "channel_id": "UCy_uWgT5Is4Qebn0Ff8Zssw",
+  "channel": "Vibe96: Buy & Sell Vibe-Coded Apps, Get It Live",
+  "view_count": 11001,
+  "queries": [
+   "built app with AI no code"
+  ],
+  "subs": 311,
+  "median": 1563.0,
+  "baseline_n": 12,
+  "outlier": 7.0,
+  "format_guess": "other",
+  "date": "2026-11-12"
+ }
+]

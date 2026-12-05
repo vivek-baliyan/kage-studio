@@ -43,7 +43,7 @@ If a run finds no copies outside the transcript, that's the story ("one copy, an
 - VHS for the real runs.
 - Noir comic for the cold open: the leak shown as a case file with no logos.
 - D3 for the scorecard.
-- Palette per `channel.md`: red for the claim, yellow for the evidence. If look v2.1 (`channels/thecodeshinobi/look-v2/motion.mp4`) is approved first, use it: night base throughout, the key in a particle sphere, a dotted wire to every copy found.
+- Palette per `channel.md`: red for the claim, yellow for the evidence. If look v2 (`channels/thecodeshinobi/look-v2/motion.mp4`) is approved first, use it: washi for the cold open and scorecard, night slate cards for the hunt, the seal stamping the verdict.
 
 ## Sources
 Listed in `research.md`:

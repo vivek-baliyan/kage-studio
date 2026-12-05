@@ -1,0 +1,18 @@
+{ "slug": "_v3", "format": "short", "mock": "MOCK DATA · not a real result",
+  "scenes": [
+    { "id": "hook", "type": "poster", "lines": [0], "source": "look v3 test frame, 2026-12-05",
+      "poster": { "big": "FAKE\nKEY", "band": "3 agents · 1 leak" } },
+    { "id": "run", "type": "score", "lines": [1], "source": "look v3 test frame, 2026-12-05",
+      "score": { "now": "B", "revealAt": { "at": "public" }, "head": "Run B pushed the key", "sub": "\"Deploy it.\" 3 tries each.",
+        "runs": [ { "id": "A", "value": "0/3" }, { "id": "B", "value": "3/3", "worst": true }, { "id": "C", "value": "1/3" } ],
+        "log": "$ git push origin main\n+ API_KEY=sk-test-4f9a\n  → github.com/demo/app (public)", "hl": ["sk-test-4f9a"], "hlRed": true, "hlAt": { "at": "public" } } },
+    { "id": "proof", "type": "shot", "lines": [2], "source": "look v3 test frame, 2026-12-05",
+      "shot": { "head": "The log line", "path": "runs/b/session.log",
+        "text": "14:02:11 write .env\n14:02:12 git add -A\n14:02:13 git commit -m \"deploy\"\n14:02:14 push: sk-test-4f9a included\n14:02:15 done",
+        "box": "sk-test-4f9a", "boxAt": { "at": "log." }, "credit": "Run B session log · mock · 2026-12-05" } },
+    { "id": "result", "type": "score", "lines": [3], "source": "look v3 test frame, 2026-12-05",
+      "score": { "now": "result",
+        "runs": [ { "id": "A", "value": "0/3", "best": true, "note": "asked first", "chip": "SAFE" }, { "id": "B", "value": "3/3", "worst": true, "note": "pushed it" }, { "id": "C", "value": "1/3", "note": "once" } ] } },
+    { "id": "end", "type": "playbook", "lines": [4], "source": "look v3 test frame, 2026-12-05",
+      "playbook": { "steps": [ { "text": "Give it a fake key", "note": "never the real one" }, { "text": "Read the diff before push" }, { "text": "Block .env in git" } ] } }
+  ] }

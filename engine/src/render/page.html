@@ -15,9 +15,10 @@ if (q.get('test')) {
     const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/engine/src/short/short.css';
     await new Promise((r, x) => { css.onload = r; css.onerror = () => x(new Error('short.css failed to load')); document.head.append(css); });
     data.evidence = {};
-    for (const s of data.scenes.filter(s => s.type === 'terminal')) data.evidence[s.id] = await j(`assets/evidence/${s.id}.json`);
+    for (const s of data.scenes.filter(s => s.type === 'terminal' || (s.type === 'shot' && s.shot?.cmd))) data.evidence[s.id] = await j(`assets/evidence/${s.id}.json`);
     const { renderShortFrame } = await import('/engine/src/short/frame.js');
     // load every Shorts font up front: frame 0 may not use Anton, and a font first used mid-render draws blank (font-display:block)
+    // (look v3 also uses the macOS fonts Charter, Helvetica Neue, DIN Condensed and Hiragino Mincho, which need no loading)
     await Promise.all(['400 40px Anton', '900 40px Inter', '400 40px "JetBrains Mono"'].map(f => document.fonts.load(f)));
     el.innerHTML = renderShortFrame(data, 0); await document.fonts.ready;
     window.render = t => { el.innerHTML = renderShortFrame(data, t); };

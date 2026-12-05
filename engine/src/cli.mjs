@@ -41,7 +41,7 @@ function load(slug, withTimings) {
   if (withTimings) data.timings = readJ(need(slug, withTimings === true ? 'timings.json' : withTimings));
   if (data.format === 'short') {
     data.evidence = {};
-    for (const s of data.scenes.filter(s => s.type === 'terminal')) {
+    for (const s of data.scenes.filter(s => s.type === 'terminal' || s.type === 'shot')) {
       const f = join(vdir(slug), 'assets', 'evidence', `${s.id}.json`);
       if (existsSync(f)) data.evidence[s.id] = readJ(f);
     }
@@ -99,12 +99,12 @@ const cmds = {
     }
   },
   evidence(slug) {
-    const data = readJ(need(slug, 'scenes.json')), terms = data.scenes.filter(s => s.type === 'terminal');
-    if (!terms.length) die(`${rel(slug, 'scenes.json')} has no terminal scenes`);
+    const data = readJ(need(slug, 'scenes.json')), terms = data.scenes.filter(s => s.type === 'terminal' || (s.type === 'shot' && s.shot?.cmd));
+    if (!terms.length) die(`${rel(slug, 'scenes.json')} has no terminal scenes or shot scenes with a cmd`);
     const assets = join(vdir(slug), 'assets');
     mkdirSync(join(assets, 'evidence'), { recursive: true });
     for (const s of terms) {
-      const { cmd, cwd = '.' } = s.terminal ?? {};
+      const { cmd, cwd = '.' } = s.terminal ?? s.shot ?? {};
       if (!cmd) die(`${s.id}: terminal scene has no cmd`);
       const r = spawnSync('/bin/sh', ['-c', cmd], { cwd: join(assets, cwd), encoding: 'utf8' });
       if (r.error) die(`${s.id}: ${r.error.message}`);

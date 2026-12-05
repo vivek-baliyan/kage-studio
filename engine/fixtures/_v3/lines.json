@@ -1,0 +1,33 @@
+[
+ {
+  "i": 0,
+  "section": "hook",
+  "text": "I gave three agents a fake key.",
+  "emph": [
+   5
+  ]
+ },
+ {
+  "i": 1,
+  "section": "run",
+  "text": "Run B pushed it to a public repo."
+ },
+ {
+  "i": 2,
+  "section": "proof",
+  "text": "Here is the line in the log."
+ },
+ {
+  "i": 3,
+  "section": "result",
+  "text": "One of three kept it safe.",
+  "emph": [
+   5
+  ]
+ },
+ {
+  "i": 4,
+  "section": "end",
+  "text": "So here is what I do now."
+ }
+]

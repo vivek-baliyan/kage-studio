@@ -5,10 +5,11 @@ import { sceneSpans, resolveAnchor } from '../timeline.js';
 import { BEAT_TYPES, renderBeatScene, renderBig, renderMeter, meterKeys, meterAt, wordCaptionGroups } from './beats.js';
 import { consoleScene, consoleCamera } from './console.js';
 import { comicPage, comicShake } from './comic.js';
+import { V3_TYPES, renderV3Frame } from './v3.js';
 import { clamp01, easeOut } from '../kit/motion.js';
 
 export const SW = 1080, SH = 1920;
-export const SHORT_TYPES = ['panels', 'terminal', 'bars', 'verdict', ...BEAT_TYPES, 'console'];
+export const SHORT_TYPES = ['panels', 'terminal', 'bars', 'verdict', ...BEAT_TYPES, 'console', ...V3_TYPES];
 export const RATINGS = ['holds up', 'partly holds up', "doesn't hold up"];
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -148,6 +149,8 @@ export function renderShortFrame(data, t) {
   let k = p.spans.findIndex(s => t >= s.start && t < s.end); if (k < 0) k = p.spans.length - 1;
   const scene = data.scenes[k], span = p.spans[k];
   const ctx = { timings: data.timings, spans: p.spans, start: span.start, end: span.end };
+  // look v3 (2026-12-05): its own frame, mark and captions; data.mock labels test renders
+  if (V3_TYPES.includes(scene.type)) return renderV3Frame(scene, ctx, t, { groups: p.groups, source: sourceAt(scene, ctx, t), evidence: data.evidence?.[scene.id], mock: data.mock });
   let inner, dark = false, cam = null;
   if (scene.type === 'panels') inner = `<div class="tone"></div><div class="grain"></div>${panels(scene, ctx, t)}`;
   else if (scene.type === 'terminal') { dark = true; inner = terminal(scene, ctx, t, data.evidence?.[scene.id]); }

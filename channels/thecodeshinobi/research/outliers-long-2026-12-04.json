@@ -1,0 +1,384 @@
+[
+ {
+  "id": "MV46Nvh9IEg",
+  "title": "Refactor legacy code with AI",
+  "duration": 673,
+  "channel_id": "UC3L23SlbXIkxvttMI-mDOsw",
+  "channel": "Google Cloud APAC",
+  "view_count": 401855,
+  "queries": [
+   "AI coding assistant"
+  ],
+  "subs": 66700,
+  "median": 284,
+  "baseline_n": 29,
+  "outlier": 1415.0,
+  "format_guess": "other",
+  "date": ""
+ },
+ {
+  "id": "xcuV3nztVTs",
+  "title": "How to Use Claude Code for FREE with 7.4B Tokens 🚀 | Complete Setup Guide",
+  "duration": 761,
+  "channel_id": "UCLgNSEj8NY4GZLydDEkqhNA",
+  "channel": "Aru Code",
+  "view_count": 103204,
+  "queries": [
+   "AI wrote my code"
+  ],
+  "subs": 65200,
+  "median": 555.5,
+  "baseline_n": 10,
+  "outlier": 185.8,
+  "format_guess": "free / cost hack",
+  "date": ""
+ },
+ {
+  "id": "fGDZybX81Pk",
+  "title": "Cursor vs Claude Code vs Codex AI Coding Agents: 10-Round SHOWDOWN",
+  "duration": 443,
+  "channel_id": "UCGYVoU8zbj9SXgwhxHobOjA",
+  "channel": "Lifey Guy",
+  "view_count": 6124,
+  "queries": [
+   "AI coding agent",
+   "cursor AI",
+   "coding agents",
+   "claude code vs codex"
+  ],
+  "subs": 29500,
+  "median": 42.0,
+  "baseline_n": 30,
+  "outlier": 145.8,
+  "format_guess": "comparison",
+  "date": ""
+ },
+ {
+  "id": "z9nHVS5vcJg",
+  "title": "ChatGPT vs Claude vs Gemini vs Grok — I Tested All 4 So You Don't Have To (Clear Winner)",
+  "duration": 651,
+  "channel_id": "UC1kMU4-I3UEj7BFQalGxwvA",
+  "channel": "AI Academy",
+  "view_count": 23180,
+  "queries": [
+   "claude code vs codex",
+   "gemini cli"
+  ],
+  "subs": 5110,
+  "median": 189,
+  "baseline_n": 29,
+  "outlier": 122.6,
+  "format_guess": "first-person experiment",
+  "date": ""
+ },
+ {
+  "id": "pgDz0khIkZs",
+  "title": "Hugging Face Harness Adapters: Better Local Coding Agents With Fewer Tokens",
+  "duration": 1289,
+  "channel_id": "UCDq4JavbpO888YrbdsNArCQ",
+  "channel": "Sam Arden AI",
+  "view_count": 27036,
+  "queries": [
+   "AI coding agent"
+  ],
+  "subs": 459,
+  "median": 323,
+  "baseline_n": 29,
+  "outlier": 83.7,
+  "format_guess": "other",
+  "date": ""
+ },
+ {
+  "id": "r_1VdoUa2-g",
+  "title": "How to Use Gemini Like Claude Code (INSTALLATION + STEP-BY-STEP)",
+  "duration": 1020,
+  "channel_id": "UCIGyb1WsznvLG3Y49mN6e3A",
+  "channel": "Lobo WP",
+  "view_count": 37133,
+  "queries": [
+   "gemini cli"
+  ],
+  "subs": 2600,
+  "median": 609,
+  "baseline_n": 29,
+  "outlier": 61.0,
+  "format_guess": "tutorial / explainer",
+  "date": ""
+ },
+ {
+  "id": "4Hgs8YWZfl4",
+  "title": "I Tested OpenCode 2.0 Against Claude Code and Codex",
+  "duration": 1262,
+  "channel_id": "UC65A-3cHJAzefdUfTHxttHg",
+  "channel": "I am Fabian | English videos from @IchBinFabian",
+  "view_count": 11913,
+  "queries": [
+   "claude code vs codex"
+  ],
+  "subs": 97,
+  "median": 230,
+  "baseline_n": 25,
+  "outlier": 51.8,
+  "format_guess": "first-person experiment",
+  "date": ""
+ },
+ {
+  "id": "jlqBR91AiFI",
+  "title": "Something Strange Is Happening to Developers Who Work With AI",
+  "duration": 672,
+  "channel_id": "UC4H0cmgTsb0E4xeBBtd7jaQ",
+  "channel": "Alex - a1crew",
+  "view_count": 384995,
+  "queries": [
+   "AI wrote my code",
+   "AI coding mistakes"
+  ],
+  "subs": 21700,
+  "median": 8100,
+  "baseline_n": 25,
+  "outlier": 47.5,
+  "format_guess": "opinion / reversal",
+  "date": ""
+ },
+ {
+  "id": "BAQF3J7B09w",
+  "title": "Claude Code vs Codex vs Gemini: the same request, 57 seconds vs 18 minutes",
+  "duration": 409,
+  "channel_id": "UCEFKh3MTykfdua3IhvgoCnA",
+  "channel": "Daily AI Minute",
+  "view_count": 6129,
+  "queries": [
+   "claude code vs codex",
+   "gemini cli"
+  ],
+  "subs": 10800,
+  "median": 149.0,
+  "baseline_n": 22,
+  "outlier": 41.1,
+  "format_guess": "comparison",
+  "date": ""
+ },
+ {
+  "id": "vAzcFVSGGJM",
+  "title": "Laid off as an AI engineer (don't make my mistake)",
+  "duration": 573,
+  "channel_id": "UCJdD5FkMqQJuXaJU1I5yN_A",
+  "channel": "Michael Hoff",
+  "view_count": 260284,
+  "queries": [
+   "AI coding mistakes"
+  ],
+  "subs": 3200,
+  "median": 7400,
+  "baseline_n": 15,
+  "outlier": 35.2,
+  "format_guess": "opinion / reversal",
+  "date": ""
+ },
+ {
+  "id": "UdKBjAnfPfE",
+  "title": "Claude Code for FREE: No Subscription, No Card (Hidden Setting)",
+  "duration": 353,
+  "channel_id": "UCAi_4-apx6TTHVDVyj9X3bQ",
+  "channel": "ReachMora",
+  "view_count": 238853,
+  "queries": [
+   "claude code vs codex"
+  ],
+  "subs": 77300,
+  "median": 7500,
+  "baseline_n": 29,
+  "outlier": 31.8,
+  "format_guess": "free / cost hack",
+  "date": ""
+ },
+ {
+  "id": "RiaTyJ2POVo",
+  "title": "Build a Better Software Factory with Claude Code",
+  "duration": 1942,
+  "channel_id": "UC4wbCxRPSrkbp5BNsNczbIQ",
+  "channel": "ZazenCodes",
+  "view_count": 150599,
+  "queries": [
+   "claude code vs codex",
+   "AI wrote my code",
+   "agentic coding"
+  ],
+  "subs": 27400,
+  "median": 4900,
+  "baseline_n": 29,
+  "outlier": 30.7,
+  "format_guess": "other",
+  "date": ""
+ },
+ {
+  "id": "Mo22eMMfhtc",
+  "title": "Why AI Is Being Rewritten in Rust",
+  "duration": 561,
+  "channel_id": "UC4H0cmgTsb0E4xeBBtd7jaQ",
+  "channel": "Alex - a1crew",
+  "view_count": 211926,
+  "queries": [
+   "AI wrote my code"
+  ],
+  "subs": 21700,
+  "median": 8100,
+  "baseline_n": 25,
+  "outlier": 26.2,
+  "format_guess": "other",
+  "date": ""
+ },
+ {
+  "id": "X_Zmkg2_xr8",
+  "title": "Where to move after a Claude Code ban — my story: Kimi, Codex, Antigravity",
+  "duration": 839,
+  "channel_id": "UCDIpZ1P48Y9xSBL_OLQdFjw",
+  "channel": "ai Nova Sapiens",
+  "view_count": 124324,
+  "queries": [
+   "claude code vs codex"
+  ],
+  "subs": 40200,
+  "median": 10000,
+  "baseline_n": 29,
+  "outlier": 12.4,
+  "format_guess": "other",
+  "date": ""
+ },
+ {
+  "id": "iDUhGEwyFIo",
+  "title": "Google Antigravity Is a Whole New App Now 🤯 (Full Tutorial)",
+  "duration": 723,
+  "channel_id": "UCI4xxi0p97BghIqgEPYx6sw",
+  "channel": "Your AI Workflow",
+  "view_count": 221953,
+  "queries": [
+   "gemini cli"
+  ],
+  "subs": 32400,
+  "median": 20000,
+  "baseline_n": 29,
+  "outlier": 11.1,
+  "format_guess": "tutorial / explainer",
+  "date": ""
+ },
+ {
+  "id": "nWtk1dtUhgI",
+  "title": "Build External & Internal Panels With AI 🔥 OpenCode Agent, UI Design & .CS Setup | Krishu X Cheats",
+  "duration": 2724,
+  "channel_id": "UCHSIY_TIqw_wH_9mud6UDyQ",
+  "channel": "KRISHU X TUTORIALS",
+  "view_count": 12795,
+  "queries": [
+   "AI agent deleted"
+  ],
+  "subs": 1830,
+  "median": 1400,
+  "baseline_n": 29,
+  "outlier": 9.1,
+  "format_guess": "tutorial / explainer",
+  "date": ""
+ },
+ {
+  "id": "nbW5g-3XHrY",
+  "title": "VIBE CODING vs. AGENTIC CODING: The end of simple code generation!",
+  "duration": 1450,
+  "channel_id": "UCIQne9yW4TvCCNYQLszfXCQ",
+  "channel": "Sandeco",
+  "view_count": 94065,
+  "queries": [
+   "agentic coding"
+  ],
+  "subs": 89000,
+  "median": 11000,
+  "baseline_n": 29,
+  "outlier": 8.6,
+  "format_guess": "opinion / reversal",
+  "date": ""
+ },
+ {
+  "id": "Gu9lO8oqGYU",
+  "title": "I Made VIRAL 3D Animation Videos Using ONLY Claude AI (FREE Plugin)",
+  "duration": 1520,
+  "channel_id": "UCKOTiVw2u_e5LK40-YBTVlQ",
+  "channel": "Jacksons AI",
+  "view_count": 309913,
+  "queries": [
+   "claude code tutorial"
+  ],
+  "subs": 78300,
+  "median": 40000,
+  "baseline_n": 29,
+  "outlier": 7.7,
+  "format_guess": "free / cost hack",
+  "date": ""
+ },
+ {
+  "id": "k0aWdTYdopw",
+  "title": "Copilot Studio Tutorial: Build AI Agents | New Copilot Studio (Full Walkthrough)",
+  "duration": 3052,
+  "channel_id": "UC3f0L_fUSQe8vAQwJowJ6-g",
+  "channel": "Automation Feed",
+  "view_count": 7936,
+  "queries": [
+   "github copilot agent"
+  ],
+  "subs": 9660,
+  "median": 1100,
+  "baseline_n": 29,
+  "outlier": 7.2,
+  "format_guess": "tutorial / explainer",
+  "date": ""
+ },
+ {
+  "id": "PHswiY3YUO0",
+  "title": "Understand EVERY Line of Code Your AI Writes (DuckyHelper + Opus 5.5 / full guide)",
+  "duration": 1463,
+  "channel_id": "UC5ty1e0B5cOqHTtAi21H14A",
+  "channel": "Olly Rosewell",
+  "view_count": 8253,
+  "queries": [
+   "AI wrote my code"
+  ],
+  "subs": 34200,
+  "median": 1300,
+  "baseline_n": 29,
+  "outlier": 6.3,
+  "format_guess": "tutorial / explainer",
+  "date": ""
+ },
+ {
+  "id": "hDT-B__q678",
+  "title": "Claude Animation Tutorial: Make AI Animated Videos Step by Step (Hindi)",
+  "duration": 1364,
+  "channel_id": "UCB6ix-6Z_NKgYuBccT7N6uQ",
+  "channel": "Saurabh Saini",
+  "view_count": 52842,
+  "queries": [
+   "claude code tutorial"
+  ],
+  "subs": 63800,
+  "median": 10000,
+  "baseline_n": 29,
+  "outlier": 5.3,
+  "format_guess": "tutorial / explainer",
+  "date": ""
+ },
+ {
+  "id": "lLcnHgoYRlo",
+  "title": "Gemini 4 Carbon Is Insane! A Complete Guide: From Installing Antigravity to Website Creation and ...",
+  "duration": 771,
+  "channel_id": "UCJLpESF9bY9EyM7bK-04N5g",
+  "channel": "ソラのAIマーケ教室",
+  "view_count": 3509,
+  "queries": [
+   "gemini cli"
+  ],
+  "subs": 362,
+  "median": 682.5,
+  "baseline_n": 26,
+  "outlier": 5.1,
+  "format_guess": "tutorial / explainer",
+  "date": ""
+ }
+]

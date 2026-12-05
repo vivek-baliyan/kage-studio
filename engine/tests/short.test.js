@@ -143,3 +143,47 @@ test('console scene: one stage, sources switch on words, big words leave at outA
   data.scenes[0].sources[1].text = 'ClaudeDevs, undated';
   assert.ok(validateShort(data).some(e => /source has no YYYY-MM-DD date/.test(e)));
 });
+
+// look v3 scenes (2026-12-05)
+const v3lines = parseScript('## [a]\n> Three tries each.\n## [b]\n> Run B leaked the key.\n## [c]\n> Here is the log.\n## [d]\n> What I do now.\n## [e]\n> Thanks.\n');
+const v3 = () => ({
+  format: 'short', lines: v3lines, timings: placeholderTimings(v3lines), mock: 'MOCK DATA · not a real result',
+  scenes: [
+    { id: 'p', type: 'poster', lines: [0], source: 'channel test 2026-12-05', poster: { big: 'FAKE\nKEY', band: '3 agents' } },
+    { id: 's', type: 'score', lines: [1], source: 'channel test 2026-12-05', score: { now: 'B', head: 'Run B', runs: [{ id: 'A', value: '0/3' }, { id: 'B', value: '3/3', worst: true }, { id: 'C', value: '1/3' }], log: 'sk-test-123 pushed', hl: ['sk-test-123'], hlRed: true } },
+    { id: 'sh', type: 'shot', lines: [2], source: 'channel test 2026-12-05', shot: { path: 'run-b.log', text: 'line 1\nsk-test-123 pushed\n', box: 'sk-test-123', credit: 'run B log, 2026-12-05' } },
+    { id: 'pb', type: 'playbook', lines: [3], source: 'channel test 2026-12-05', playbook: { steps: [{ text: 'Use a fake key' }, { text: 'Read the diff' }], stampAt: { at: 'now.' } } },
+    { id: 'r', type: 'score', lines: [4], source: 'channel test 2026-12-05', score: { now: 'result', runs: [{ id: 'A', value: '0/3', best: true, chip: 'SAFE' }, { id: 'B', value: '3/3', worst: true }, { id: 'C', value: '1/3' }] } },
+  ],
+});
+const v3at = (d, id, end) => { const k = d.scenes.findIndex(s => s.id === id), w = d.timings[d.timings.length - 1]; const ts = d.timings.filter(x => x.line === d.scenes[k].lines[0]); return (end ? ts[ts.length - 1].end : ts[0].start) + (end ? -0.01 : 0.05); };
+
+test('v3 scenes render in their template with mark, source and mock label', () => {
+  const d = v3();
+  const f = id => renderShortFrame(d, v3at(d, id, true));
+  assert.match(f('p'), /class="v3 D"[\s\S]*FAKE[\s\S]*class="band"/);
+  assert.match(f('s'), /class="v3 E"[\s\S]*RUN 2 OF 3[\s\S]*class="now"[\s\S]*<em class="r">sk-test-123<\/em>/);
+  assert.match(f('sh'), /class="v3 B"[\s\S]*<span class="box">sk-test-123<\/span>[\s\S]*run B log, 2026-12-05/);
+  assert.match(f('pb'), /class="stamp3"/);
+  assert.match(f('r'), /RESULT[\s\S]*class="col best"[\s\S]*SAFE/);
+  for (const id of ['p', 's', 'sh', 'pb', 'r']) { assert.match(f(id), /THE CODE SHINOBI/); assert.match(f(id), /channel test 2026-12-05/); assert.match(f(id), /MOCK DATA/); }
+});
+
+test('v3 score hides the current run until revealAt, and a shot needs text or saved output', () => {
+  const d = v3();
+  assert.match(renderShortFrame(d, v3at(d, 's')), /RUN B<b>–<\/b>/);
+  d.scenes[2].shot.text = undefined;
+  assert.throws(() => renderShortFrame(d, v3at(d, 'sh')), /no text and no saved evidence/);
+  d.evidence = { sh: { output: 'sk-test-123 pushed\n' } };
+  assert.match(renderShortFrame(d, v3at(d, 'sh', true)), /class="box"/);
+});
+
+test('validateShort checks v3 scenes', () => {
+  const d = v3();
+  assert.deepEqual(validateShort(d).filter(e => /^(p|s|sh|pb|r):/.test(e)), []);
+  d.scenes[1].score.now = 'Z'; d.scenes[1].score.hl = ['nope'];
+  d.scenes[2].shot.box = 'missing'; d.scenes[2].shot.credit = '';
+  d.scenes[3].playbook.steps = []; d.scenes[0].poster.big = '';
+  const errs = validateShort(d).join('\n');
+  for (const re of [/not one of its runs/, /'nope' is not in the log/, /box 'missing'/, /no credit line/, /no steps/, /no big text/]) assert.match(errs, re);
+});
