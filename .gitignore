@@ -9,6 +9,8 @@ frames/
 .venv/
 node_modules/
 .chrome-profile/
+.chrome/
+/engine/fixtures/*/out/
 __pycache__/
 .superpowers/
 .DS_Store

@@ -19,6 +19,7 @@ Four top-level folders, plus the channel registry:
 ## Commands
 - `node engine/src/cli.mjs <cmd> <slug>`: lines, validate, voice, evidence, render, mix, package, review, all, still. The slug is found in `films/` or `shorts/`.
 - `node engine/src/cli.mjs review <slug|file.mp4> [--short]`: motion check (opening, dead air, end hold) and `out/review.jpg`. Look at the sheet before showing a render. Motion rules for every channel: `engine/docs/reference/skill-test-2026-12-03.md`; shared easings and channel profiles: `engine/src/kit/motion.js`.
+- `node engine/kit3d/render.mjs <slug> [--serve | --still 1,4.5 | --theme indigo]`: 3D Shorts in the @many.talks.biz style, from a `scene3d.js` in the video folder. Guide: `engine/kit3d/README.md`.
 - `npm test`: engine tests. `cd engine/pipeline && python3 -m unittest test_voice`: voice tests.
 - `engine/bin/new.sh <channel> <film|short> <slug> "<title>"`: start a video
 - `engine/bin/stats.py [id ...]`: pull public stats with yt-dlp (installed at /opt/homebrew/bin/yt-dlp)
