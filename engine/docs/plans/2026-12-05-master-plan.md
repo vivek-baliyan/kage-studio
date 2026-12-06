@@ -267,6 +267,9 @@ Engine-upgrade Phase 2. CodeShinobi's kit is the Earshot `ui` set plus a short w
 
 Reel-tips Part A2–A4: beat and bar snaps within 0.15 s of the word, `bar:N` anchors, `ctx.beatPhase` for the drummer and attendant, optional `"pulse": "beat"` and `"cuts": "beat"`. The pulse strength lives in the motion profile.
 
+- [x] Built 2026-12-06 (CodeShinobi only; the Kathputli drummer and attendant keep their fixed 112 BPM until that channel is taken up): `timeline.js` `gridAt`, `snapTo`, `phaseAt`, `resolveSpec`; an anchor `{ "at": "word", "snap": "beat" | "bar", "offset" }` snaps within 0.15 s, `"bar:N"` is bar N of the scene's music segment (1-based); `ctx.music`, `ctx.grid`, `ctx.beatPhase(t)`, `ctx.barPhase(t)` in Shorts frames (no grid: 112 BPM from 0, snaps skipped, `bar:N` = scene start); `out/music.json` loads into `data.music` in `cli.mjs` and the capture page (not for previews); scene `"pulse": "beat"` scales the v3 stage by `profile.pulse` (0.012) on each beat; top-level `"cuts": "beat"` moves scene starts to the nearest beat (voice unmoved); `validate` errors on an unknown bar and warns on a snap that missed or has no grid; `review` prints "cuts on the beat". Tests in `timeline.test.js`.
+- [ ] Not done: re-render one Short with snapped big moves for the owner to watch.
+
 ### Phase 7: Brief, rhythm sheet, ranked cold review
 
 - [ ] `engine/templates/brief.md` gains, in this order: **Verdict** (one sentence), **Shot list** (Phase 3b), **Rhythm** (route, energy per scene, hook, burst, silence; engine-upgrade 4a), **Look** (theme, HUD on/off, references; reel-tips D4), **Rules** (frame from `t`, real data, sources dated).

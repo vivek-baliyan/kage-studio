@@ -31,7 +31,7 @@ import { join, relative, basename, dirname } from 'node:path';
 import { ROOT, GLOBAL_ASSETS, videoDir, allVideos } from './paths.mjs';
 import { parseScript } from './script.js';
 import { validateVideo } from './validate.js';
-import { sceneSpans } from './timeline.js';
+import { sceneSpans, gridAt } from './timeline.js';
 import { captionGroups } from './captions.js';
 import { shortCaptionGroups, placeholderTimings } from './short/frame.js';
 import { captureFrames, encodeVideo, requireFfmpeg, auditText, auditLeak } from './render/capture.mjs';
@@ -40,7 +40,7 @@ import { placeSfx, checkSfx, sfxGain, measureSfx, guessRole, ROLES } from './sfx
 import { at as beatAt } from './short/beats.js';
 import { makeCue } from '../kit3d/src/cue.js';
 import { toSrt, buildDescription, buildShortDescription, writeCredits, contactSheet } from './package.mjs';
-import { LIMITS, motionReport, measureDiffs, videoInfo, reviewSheet, pops, cutSheet, measureBasics, basicsFindings, measurePalette, paletteFindings, leakFindings } from './review.mjs';
+import { LIMITS, motionReport, measureDiffs, videoInfo, reviewSheet, pops, cutsOnBeat, cutSheet, measureBasics, basicsFindings, measurePalette, paletteFindings, leakFindings } from './review.mjs';
 import { textFindings, ROLE_SELECTOR, roleOf } from './textcheck.js';
 import { transcribe, missedWords, whisperAvailable } from './speech.mjs';
 import { is3d, loadScene3d, spans3d, validate3d } from './kit3d.mjs';
@@ -61,6 +61,8 @@ function load(slug, withTimings) {
   const data = readJ(need(slug, 'scenes.json'));
   data.lines = readJ(need(slug, 'lines.json'));
   if (withTimings) data.timings = readJ(need(slug, withTimings === true ? 'timings.json' : withTimings));
+  const mj = join(vdir(slug), 'out', 'music.json');   // the beat grid: snaps, bar:N anchors, "cuts": "beat"
+  if (withTimings === true && existsSync(mj)) data.music = readJ(mj);
   if (data.format === 'short') {
     data.evidence = {};
     for (const s of data.scenes.filter(s => s.type === 'terminal' || s.type === 'shot')) {
@@ -181,7 +183,8 @@ const cmds = {
     console.log(`render: ${n} frames in ${((Date.now() - t0) / 1000).toFixed(0)} s -> out/${file}`);
   },
   async music(slug) {
-    const data = load(slug, true), { scenes, spans } = await spansOf(slug, data);
+    const data = load(slug, true); delete data.music;   // the music is picked from the unsnapped spans
+    const { scenes, spans } = await spansOf(slug, data);
     const cues = readJ(MUSIC), byId = Object.fromEntries(cues.map(c => [c.id, c]));
     const prev = previousVideo(slug), prevIds = prev && existsSync(join(prev, 'cues-used.json')) ? readJ(join(prev, 'cues-used.json')) : [];
     let picked; try { picked = pickCues(scenes, spans, cues, prevIds); } catch (e) { die(e.message); }
@@ -288,6 +291,7 @@ const cmds = {
     const three = !!d && is3d(d), spans = data ? (await spansOf(slug, data)).spans : [], cuts = spans.slice(1).map(s => s.start);
     const sceneAt = t => t == null ? null : spans.find(s => t >= s.start && t < s.end)?.id ?? null;
     F.push(...pops(diffs, fps, { cuts }));
+    if (data?.music) { const b = cutsOnBeat(cuts, data.music, fps, gridAt); if (b.graded) console.log(`  cuts on the beat: ${b.on} of ${b.graded} within one frame of a beat${b.total > b.graded ? ` (${b.total - b.graded} outside a beat grid)` : ''}`); }
     const cs = d && cuts.length ? cutSheet(video, out(slug, 'cuts.jpg'), cuts, fps, duration) : null;
     // picture and sound basics
     const basics = measureBasics(video, duration);

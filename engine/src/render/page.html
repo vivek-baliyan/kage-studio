@@ -10,6 +10,8 @@ if (q.get('test')) {
 } else {
   const dir = q.get('dir'), j = p => fetch(`/${dir}/${p}`).then(r => { if (!r.ok) throw new Error(`missing ${dir}/${p}`); return r.json(); });
   const data = await j('scenes.json'); data.lines = await j('lines.json'); data.timings = await j(q.get('timings') ?? 'timings.json');
+  // beat grid for snaps, bar:N anchors and the pulse; a preview (placeholder timings) has none
+  if (!q.get('timings')) data.music = await j('out/music.json').catch(() => null);
   if (q.get('theme')) data.theme = q.get('theme'); // check sheets render one video in every theme
   if (data.format === 'short') {
     // Shorts: HTML frames styled by short.css; terminal scenes read their saved command output from assets/evidence/<id>.json

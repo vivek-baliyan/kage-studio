@@ -3,7 +3,7 @@
 // post-voice: also anchors, caption hold times (Shorts: reading time, a warning), total length 8–12 min.
 import { styleOf } from './styles/index.js';
 import { MOVES } from './moves.js';
-import { sceneSpans, resolveActions, resolveAnchor } from './timeline.js';
+import { sceneSpans, resolveActions, resolveAnchor, gridAt, snapTo } from './timeline.js';
 import { captionGroups } from './captions.js';
 import { SHORT_TYPES, RATINGS, shortCaptionGroups } from './short/frame.js';
 import { readTime } from './textcheck.js';
@@ -57,7 +57,16 @@ export function validateShort(data, { stage = 'pre-voice' } = {}) {
     try { spans = sceneSpans(data, data.timings); } catch (e) { errs.push(`scene timing: ${e.message}`); }
     if (spans) {
       const anchors = sc => anchorsOf(sc);
-      for (const sc of scenes) for (const a of anchors(sc)) { try { resolveAnchor(a, sc, data.timings, spans); } catch (e) { errs.push(e.message); } }
+      for (const sc of scenes) for (const a of anchors(sc)) { try { resolveAnchor(a, sc, data.timings, spans, data.music); } catch (e) { errs.push(e.message); } }
+      // moves on the beat: a snap needs a beat within 0.15 s of its word, else it keeps the word's time
+      const snaps = (o, out = []) => { if (Array.isArray(o)) o.forEach(x => snaps(x, out)); else if (o && typeof o === 'object') { if (o.snap && o.at) out.push(o); Object.values(o).forEach(x => snaps(x, out)); } return out; };
+      for (const sc of scenes) for (const x of snaps(sc)) {
+        let t; try { t = resolveAnchor(x.at, sc, data.timings, spans, data.music); } catch { continue; }
+        const g = gridAt(data.music, t), r = snapTo(t, g, x.snap);
+        if (!g) errs.push(`warn: ${sc.id}: snap '${x.at}' to a ${x.snap}: no beat grid (run: node engine/src/cli.mjs music <slug>); it keeps the word's time`);
+        else if (r.miss) errs.push(`warn: ${sc.id}: snap '${x.at}' to a ${x.snap} missed: no ${x.snap} within 0.15 s of ${t.toFixed(2)} s; it keeps the word's time`);
+      }
+      if (data.cuts === 'beat' && !data.music) errs.push('warn: "cuts": "beat" needs a beat grid (run: node engine/src/cli.mjs music <slug>); scene starts are not moved');
       // reading time: a caption must stay up long enough to read, even when the voice is quick. It is read along with the
       // voice, so it needs 70 % of the silent reading time (textcheck.js readTime; on-screen labels get all of it)
       for (const g of shortCaptionGroups(data.lines, data.timings)) {

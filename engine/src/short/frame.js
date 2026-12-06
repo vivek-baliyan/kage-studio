@@ -1,7 +1,7 @@
 // One Shorts frame (1080x1920) as an HTML string, styled by src/short/short.css (look approved 2026-12-01).
 // Scene types: panels, terminal, bars, verdict. data = { scenes, lines, timings, evidence, tail }.
 // evidence[sceneId] = the saved output of a terminal scene's command (written by `cli.mjs evidence <slug>`).
-import { sceneSpans, resolveAnchor } from '../timeline.js';
+import { sceneSpans, resolveSpec, gridAt, phaseAt } from '../timeline.js';
 import { BEAT_TYPES, renderBeatScene, renderBig, renderMeter, meterKeys, meterAt, wordCaptionGroups } from './beats.js';
 import { consoleScene, consoleCamera } from './console.js';
 import { comicPage, comicShake } from './comic.js';
@@ -59,8 +59,7 @@ function renderCaption(groups, t, top) {
 
 const at = (spec, scene, ctx, fallback) => {
   if (spec == null) return fallback;
-  if (typeof spec === 'object') return resolveAnchor(spec.at, scene, ctx.timings, ctx.spans) + (spec.offset ?? 0);
-  return resolveAnchor(spec, scene, ctx.timings, ctx.spans);
+  return resolveSpec(spec, scene, ctx.timings, ctx.spans, ctx.music);
 };
 
 function panels(scene, ctx, t) {
@@ -149,7 +148,9 @@ export function renderShortFrame(data, t) {
   const p = prep(data);
   let k = p.spans.findIndex(s => t >= s.start && t < s.end); if (k < 0) k = p.spans.length - 1;
   const scene = data.scenes[k], span = p.spans[k];
-  const ctx = { timings: data.timings, spans: p.spans, start: span.start, end: span.end };
+  const grid = gridAt(data.music, span.start);
+  // music: out/music.json (film seconds) for beat snaps and bar:N anchors; beatPhase/barPhase 0..1 since the last beat or bar line
+  const ctx = { timings: data.timings, spans: p.spans, start: span.start, end: span.end, music: data.music, grid, beatPhase: t => phaseAt(grid, t, 'beat'), barPhase: t => phaseAt(grid, t, 'bar') };
   // look v3 (2026-12-05): its own frame, mark and captions; data.mock labels test renders, data.theme picks the colours
   if (V3_TYPES.includes(scene.type)) {
     const source = sourceAt(scene, ctx, t), hud = data.hud ? renderHud(data, p.spans, k, t, source) : null;

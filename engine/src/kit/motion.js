@@ -24,11 +24,11 @@ export const stagger = (t, t0, i, n, dur, total = 0.5) => {
 };
 
 // One personality per channel. ease: the signature easing; dur: [fast, base, slow] in s;
-// entrance: how an element arrives; over: overshoot on arrival; ambient: the slow motion that keeps a frame alive.
+// entrance: how an element arrives; over: overshoot on arrival; pulse: scale kick on a beat for "pulse": "beat" scenes; ambient: the slow motion that keeps a frame alive.
 export const PROFILES = {
   // Code, comic panels, terminals: snappy, decisive, rigid UI with a little punch on the claim.
-  thecodeshinobi: { ease: 'easeOut', dur: [0.18, 0.35, 0.6], entrance: 'slide 40 px + scale 0.96 -> 1', over: 0, punch: 0.06, ambient: 'cursor blink until the end hold, panel drift 0.2-0.5 %/s' },
+  thecodeshinobi: { ease: 'easeOut', dur: [0.18, 0.35, 0.6], entrance: 'slide 40 px + scale 0.96 -> 1', over: 0, punch: 0.06, ambient: 'cursor blink until the end hold, panel drift 0.2-0.5 %/s', pulse: 0.012 },
   // Folk-art puppets and painted paper: calm and weighted, things are drawn or lowered in, never popped.
-  'katha-shankh': { ease: 'sine', dur: [0.4, 0.8, 1.4], entrance: 'drawn in stroke order, or lowered on strings', over: 0.04, punch: 0, ambient: 'puppet sway, lamp flicker, dust; a slow camera push' },
+  'katha-shankh': { ease: 'sine', dur: [0.4, 0.8, 1.4], entrance: 'drawn in stroke order, or lowered on strings', over: 0.04, punch: 0, ambient: 'puppet sway, lamp flicker, dust; a slow camera push', pulse: 0.006 },
 };
 export const profile = channel => PROFILES[channel] ?? PROFILES.thecodeshinobi;

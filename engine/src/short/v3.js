@@ -14,7 +14,7 @@ import { THEME_NAMES, theme as brandTheme, cssVars } from '../brand.js';
 
 // the channel mark: a faceted shuriken (owner decision 2026-12-05, replaces the 忍 seal)
 export const SHURIKEN = '<svg viewBox="-110 -110 220 220"><path class="lit" d="M0,-104 L34,-34 L104,0 L34,34 L0,104 L-34,34 L-104,0 L-34,-34Z"/><path class="mid" d="M0,0 L0,-104 L34,-34Z M0,0 L104,0 L34,34Z M0,0 L0,104 L-34,34Z M0,0 L-104,0 L-34,-34Z"/><circle class="hole" r="16"/></svg>';
-import { clamp01, easeOut, stagger } from '../kit/motion.js';
+import { clamp01, easeOut, stagger, profile } from '../kit/motion.js';
 
 export const V3_TYPES = ['score', 'playbook', 'shot', 'poster', 'rig'];
 // Themes the owner rotates (2026-12-05), from brand.json; no theme in scenes.json is the brand default (Indigo).
@@ -108,6 +108,13 @@ function caption(groups, t, top) {
   return `<div class="cap3"${top != null ? ` style="top:${top}px"` : ''}>${g.lines[0].map(w => `<span class="${t < w.start ? 'todo' : w.em ? 'em' : ''}"${w.em ? ' data-leak' : ''}>${esc(w.text)}</span>`).join(' ')}</div>`;
 }
 
+// "pulse": "beat" on a scene: the stage scales by profile.pulse on each beat and settles back (needs a beat grid; none, no pulse)
+const pulse = (scene, ctx, t) => {
+  if (scene.pulse !== 'beat' || !ctx.grid) return '';
+  const k = profile('thecodeshinobi').pulse * (1 - easeOut(ctx.beatPhase(t) * 2));   // kick, then back to rest by half a beat
+  return k > 1e-4 ? ` style="transform:scale(${(1 + k).toFixed(4)})"` : '';
+};
+
 // One v3 frame. ctx as in frame.js; groups are the caption groups; source is the current source line or null.
 // No push-in and no white flash: v3 cuts hard between beats.
 // hud is the HUD layer from hud.js (or null): it replaces the corner mark and draws the source as a small tag.
@@ -118,7 +125,7 @@ export function renderV3Frame(scene, ctx, t, { groups, source, evidence, mock, t
   // a poster's small line sits in the caption slot, so a poster with one shows no caption
   const cap = scene.type === 'poster' && scene.poster.small ? '' : caption(groups, t, scene.capTop ?? (kind === 'D' ? 1316 : kind === 'B' ? 1290 : null));
   const th = brandTheme(theme);
-  return `<div style="${cssVars(th.name)}" class="v3 ${kind} t-${th.name}${th.light ? ' light' : ''}${scene.type === 'rig' ? ' rg' : ''}${hud ? ' hud' : ''}"><div class="stage3">${inner}</div>` +
+  return `<div style="${cssVars(th.name)}" class="v3 ${kind} t-${th.name}${th.light ? ' light' : ''}${scene.type === 'rig' ? ' rg' : ''}${hud ? ' hud' : ''}"><div class="stage3"${pulse(scene, ctx, t)}>${inner}</div>` +
     (hud ?? `<div class="mark3"><div class="seal">${SHURIKEN}</div>THE CODE SHINOBI</div>`) + cap +
     (source && !hud ? `<div class="src3"${scene.srcTop ? ` style="top:${scene.srcTop}px"` : ''}>${esc(source)}</div>` : '') +
     (mock ? `<div class="mock3">${esc(mock)}</div>` : '') + '</div>';

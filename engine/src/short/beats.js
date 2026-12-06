@@ -1,6 +1,6 @@
 // v2 explainer pieces for Shorts (look approved 2026-12-01): the usage meter spine, word-by-word captions, top labels,
 // big-word pops, and the card, agent, words and session scene types. Times come from word anchors, like frame.js.
-import { resolveAnchor } from '../timeline.js';
+import { resolveSpec } from '../timeline.js';
 import { clamp01, easeOut } from '../kit/motion.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -12,8 +12,7 @@ export const BEAT_TYPES = ['card', 'agent', 'words', 'session'];
 
 export const at = (spec, scene, ctx, fallback) => {
   if (spec == null) return fallback;
-  if (typeof spec === 'object') return resolveAnchor(spec.at, scene, ctx.timings, ctx.spans) + (spec.offset ?? 0);
-  return resolveAnchor(spec, scene, ctx.timings, ctx.spans);
+  return resolveSpec(spec, scene, ctx.timings, ctx.spans, ctx.music);
 };
 
 // Every anchor a scene uses (keys "at" or ending in "At", strings or {at, offset}), for the validator.

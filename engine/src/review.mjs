@@ -104,6 +104,16 @@ export function pops(diffs, fps, { ratio = 4, min = 1, win = 12, cuts = [], near
   return out;
 }
 
+// How many cuts land within one frame of a beat of the music's grid (a note, not a failure). grid: gridAt() of out/music.json.
+export function cutsOnBeat(cuts, music, fps, gridAt) {
+  let on = 0, graded = 0;
+  for (const c of cuts) {
+    const g = gridAt(music, c); if (!g) continue;
+    graded++; if (g.beats.some(b => Math.abs(b - c) <= 1 / fps + 1e-6)) on++;
+  }
+  return { on, graded, total: cuts.length };
+}
+
 // 1c. Cut sheet: for each scene boundary, 2 frames before and 2 after it, one row per cut (out/cuts.jpg).
 export function cutFrameNumbers(cuts, fps, frames) {
   return cuts.map(c => Math.round(c * fps)).filter(n => n >= 2 && n + 2 <= frames).map(n => [n - 2, n - 1, n, n + 1]);
