@@ -5,6 +5,7 @@
 //   …&render=1                               1:1 frame for render.mjs (motion blur 5 by default; &mb=1 to turn off)
 //   …&theme=indigo|graphite|frost|grey        channel grade and HUD colours (none: the brand default; grey: no grade)
 // meta.words missing: captions are built from the video's timings.json and lines.json (src/words.js).
+// meta may be a function of word anchors and camera presets (src/cue.js, src/cam.js); kit.at/end/span/turn come with it.
 import * as THREE from 'three';
 import { createStage, THEMES } from './stage.js';
 import { BRAND } from '/engine/src/brand.js';
@@ -13,7 +14,11 @@ import { createHud, themeHud } from './hud.js';
 import * as util from './util.js';
 import * as draw from './draw.js';
 import * as props from './props.js';
+import * as shinobi from './props-shinobi.js';
 import { autoWords } from './words.js';
+import { makeCue } from './cue.js';
+import { resolveMeta, turnAt } from './cam.js';
+import { STATIONS } from './world-shinobi.js';
 
 const q = new URLSearchParams(location.search);
 const GREY = { ground: '#111111', ink: '#ffffff' };
@@ -22,21 +27,23 @@ const FONTS = [['Montserrat', 'montserrat-800.woff2', '800'], ['Montserrat', 'mo
 async function init() {
   await Promise.all(FONTS.map(async ([fam, file, weight]) => { const f = new FontFace(fam, `url(/fonts/${file})`, { weight }); await f.load(); document.fonts.add(f); }));
   const mod = await import(q.get('video') ?? '/v/scene3d.js');
-  const meta = { duration: 12, preview: 0, ...mod.meta };
+  const get = async f => { try { const r = await fetch('/v/' + f); return r.ok ? r.json() : null; } catch { return null; } };
+  const [timings, lines, scenes] = await Promise.all([get('timings.json'), get('lines.json'), get('scenes.json')]);
+  const cue = makeCue(timings, lines ?? [], { intro: scenes?.intro });
+  const meta = { preview: 0, ...resolveMeta(mod.meta, cue, { stations: STATIONS }) };
   // no hand-written words: captions from the voice (timings.json, lines.json in the video folder), if it has one
-  if (!meta.words) {
-    const get = async f => { const r = await fetch('/v/' + f); return r.ok ? r.json() : null; };
-    const [timings, lines] = await Promise.all([get('timings.json'), get('lines.json')]);
-    if (timings?.length) Object.assign(meta, autoWords(timings, lines ?? []), meta.groups ? { groups: meta.groups } : {});
-  }
+  if (!meta.words && timings?.length) Object.assign(meta, autoWords(timings, lines ?? []), meta.groups ? { groups: meta.groups } : {});
+  // saved evidence (cli.mjs evidence) for kit.evidence({ id }), as kit.saved: meta.evidence lists the ids
+  const evidence = Object.fromEntries(await Promise.all((meta.evidence ?? []).map(async id => [id, await get(`assets/evidence/${id}.json`)])));
   // grey is the ungraded many.talks reference look (white on near-black); every other name is a brand theme
   const tn = q.get('theme') ?? BRAND.defaultTheme;
   if (tn !== 'grey' && !THEMES[tn]) throw new Error(`theme '${tn}' is not grey or one of: ${Object.keys(THEMES).join(', ')}`);
   const theme = tn === 'grey' ? null : THEMES[tn];
 
   const stage = createStage({ ...meta.stage, theme });
-  const kit = { THREE, ...util, ...draw, ...stage, theme, meta };
-  for (const [name, fn] of Object.entries(props)) kit[name] = (...a) => fn(kit, ...a);
+  const kit = { THREE, ...util, ...draw, ...stage, theme, meta, saved: evidence, at: cue.at, end: cue.end, span: cue.span,
+    stations: meta.stations ?? {}, turn: (object, t) => turnAt(meta.turns, object, t), texts: [] };
+  for (const [name, fn] of [...Object.entries(props), ...Object.entries(shinobi)]) if (typeof fn === 'function' && !/^[A-Z]/.test(name)) kit[name] = (...a) => fn(kit, ...a);
 
   const update = mod.build(kit);
   const camera = meta.shots ? makeShots(meta.shots, meta.camera) : null;
@@ -47,6 +54,7 @@ async function init() {
   const render = t => {
     stage.frame(t, ts => { if (camera) camera(stage.camera, ts); update(ts, t); }, MB);
     hud(t);
+    for (const tx of kit.texts) tx(stage.camera);   // canvas-drawn text: place its DOM proxies for the text audit
   };
   window.render = render; window.meta = { duration: meta.duration, audio: meta.audio ?? null, cuts: camera?.cuts ?? [] };
 

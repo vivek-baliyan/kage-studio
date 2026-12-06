@@ -2,7 +2,12 @@
 // video: cli.mjs render/still call engine/kit3d/render.mjs, and mix, package, review and validate read the timing from
 // scene3d.js meta instead of the 2D scene list.
 //   is3d(dir)                     the folder holds scene3d.js
-//   loadScene3d(dir)              { meta, source }: meta from a dynamic import (scene3d.js imports nothing), source text
+//   loadScene3d(dir)              { meta, source, cue }: meta from a dynamic import (scene3d.js imports nothing), resolved
+//                                 against the voice (word anchors, kit3d/src/cue.js) and the camera presets (cam.js);
+//                                 source text
+//   shotList(brief)               the '## Shot list' table of brief.md as rows { beat, words, anchor, station, technique,
+//                                 move, source, energy, why }
+//   cameraChecks(meta, o)         the 1.7b camera counts on meta.plan / meta.shots, as validate lines
 //   spans3d(meta, scenes)         { scenes, spans }: one mix scene per shot ([shot cut-in, next cut-in or duration]),
 //                                 each with music and source from scenes.json; no scenes: one over the whole video with
 //                                 meta.music. Throws when scenes.json has scenes but not one per shot.
@@ -15,6 +20,9 @@ import { pathToFileURL } from 'node:url';
 import { autoWords } from '../kit3d/src/words.js';
 import { readTime } from './textcheck.js';
 import { BRAND } from './brand.js';
+import { makeCue } from '../kit3d/src/cue.js';
+import { resolveMeta, MOVES } from '../kit3d/src/cam.js';
+import { STATIONS } from '../kit3d/src/world-shinobi.js';
 
 const DATE = /\b\d{4}-\d{2}-\d{2}\b/;
 const readJ = p => JSON.parse(readFileSync(p, 'utf8'));
@@ -24,7 +32,89 @@ export const is3d = dir => !!dir && existsSync(join(dir, 'scene3d.js'));
 export async function loadScene3d(dir) {
   const file = join(dir, 'scene3d.js');
   const mod = await import(pathToFileURL(file).href + '?v=' + statSync(file).mtimeMs);
-  return { meta: { duration: 12, ...mod.meta }, source: readFileSync(file, 'utf8') };
+  const opt = f => existsSync(join(dir, f)) ? readJ(join(dir, f)) : null;
+  const cue = makeCue(opt('timings.json'), opt('lines.json') ?? [], { intro: opt('scenes.json')?.intro });
+  return { meta: resolveMeta(mod.meta, cue, { stations: STATIONS }), source: readFileSync(file, 'utf8'), cue };
+}
+
+// ---------- the shot list (brief.md) and the camera rules (master plan 1.7b) ----------
+export const TECHNIQUES = { mechanism: ['travel', 'push'], proof: ['hold'], claim: ['crash'], hero: ['turn', 'push'], opening: ['wide'] };
+const HEADS = { beat: /beat/, words: /word/, station: /station/, technique: /techni/, move: /move|camera/, source: /source/, energy: /energy/, why: /why|reason/ };
+
+export function shotList(brief = '') {
+  const at = brief.search(/^#{2,3}\s*shot list/im); if (at < 0) return null;
+  const rows = brief.slice(at).split('\n').slice(1).filter(l => /^\s*\|/.test(l));
+  const cells = l => l.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+  if (rows.length < 2) return [];
+  const head = cells(rows[0]).map(h => h.toLowerCase()), col = {};
+  for (const [k, re] of Object.entries(HEADS)) col[k] = head.findIndex(h => re.test(h));
+  return rows.slice(1).filter(l => !/^\s*\|[\s:|-]+\|\s*$/.test(l)).map(l => {
+    const c = cells(l), get = k => col[k] >= 0 ? (c[col[k]] ?? '').replace(/^[`"“]|[`"”]$/g, '') : '';
+    const words = get('words');
+    return { beat: get('beat'), words, anchor: words.split(/\s+/)[0]?.replace(/[^\p{L}\p{N}'#]/gu, '') ?? '', station: get('station'),
+      technique: get('technique').toLowerCase(), move: get('move').toLowerCase().replace(/\s+/g, ''), source: get('source').replace(/^[—–-]$/, ''),
+      energy: get('energy'), why: get('why').replace(/^[—–-]$/, '') };
+  });
+}
+
+// a research.md line naming the source id, with a date on it or in the nearest heading above
+function datedIn(research, id) {
+  const L = research.split('\n');
+  for (let i = 0; i < L.length; i++) {
+    if (!L[i].includes(id)) continue;
+    if (DATE.test(L[i])) return true;
+    for (let j = i - 1; j >= 0; j--) if (/^#/.test(L[j])) { if (DATE.test(L[j])) return true; break; }
+  }
+  return false;
+}
+
+const holdNeed = text => 1.0 + 0.045 * text.length;
+
+export function cameraChecks(meta, { rows = null } = {}) {
+  const out = [], warn = s => out.push('warn: ' + s), plan = meta.plan ?? [];
+  const cuts = Math.max(0, (meta.shots?.length ?? 1) - 1);
+  if (cuts > 10) warn(`${cuts} cuts; a Short has at most 10 (cut only to change world)`);
+  const crashes = plan.filter(m => m.move === 'crash');
+  if (crashes.length > 1) warn(`${crashes.length} crash moves; one per video (save it for the claim)`);
+  for (const m of plan) {
+    const d = +(m.to - m.from).toFixed(3), at = `${m.move} '${m.station}' at ${m.from.toFixed(2)} s`;
+    if (m.move === 'travel' && (d < .6 - 1e-9 || d > 1.0 + 1e-9)) warn(`${at} lasts ${d} s; travel takes 0.6–1.0 s`);
+    if (m.move === 'crash' && (d < .18 - 1e-9 || d > .35 + 1e-9)) warn(`${at} lasts ${d} s; a crash takes 0.18–0.35 s`);
+    if (m.move === 'push') { const r = m.rate ?? .045; if (r < .03 - 1e-9 || r > .06 + 1e-9) warn(`${at} pushes ${(r * 100).toFixed(1)} % a second; push 3–6 %`); }
+    if (m.move === 'turn' && Math.abs(m.deg ?? 20) > 30) warn(`${at} turns ${m.deg}°; turn at most 30°`);
+    // a hold is a proof beat: long enough to read what it shows
+    if (m.move === 'hold') {
+      const text = m.read ?? (meta.sources ?? []).filter(s => s.at != null && s.at >= m.from && s.at <= m.to).map(s => s.text ?? '').join(' ');
+      if (text && d < holdNeed(text) - 1e-9) warn(`${at} holds ${d} s; reading "${text.slice(0, 40)}" takes ${holdNeed(text).toFixed(2)} s (1.0 s + 0.045 s a character)`);
+    }
+  }
+  return out;
+}
+
+// the shot list against the plan: techniques, default moves, proof sources and holds
+function shotListChecks(rows, meta, cue, research) {
+  const out = [], warn = s => out.push('warn: ' + s), plan = meta.plan ?? [];
+  rows.forEach((r, k) => {
+    const name = `shot list row ${k + 1}${r.beat ? ` (${r.beat})` : ''}`;
+    const def = TECHNIQUES[r.technique];
+    if (!def) { out.push(`${name}: technique '${r.technique}' is not one of ${Object.keys(TECHNIQUES).join(', ')}`); return; }
+    const moves = r.move.split('+').filter(Boolean);
+    for (const m of moves) if (!MOVES.includes(m)) out.push(`${name}: camera move '${m}' is not one of ${MOVES.join(', ')}`);
+    const fits = moves.every(m => def.includes(m) || (m === 'cut' && ['proof', 'hero'].includes(r.technique)));
+    if (!fits && !r.why) warn(`${name}: ${r.technique} is ${def.join('/')} by default; '${r.move}' needs a reason in the why column`);
+    if (r.energy !== '' && !(+r.energy >= 0 && +r.energy <= 10)) warn(`${name}: energy '${r.energy}' is not 0–10`);
+    if (r.technique === 'proof') {
+      if (!r.source) out.push(`${name}: a proof beat needs a source id`);
+      else if (!datedIn(research, r.source)) out.push(`${name}: source '${r.source}' is not in research.md with a YYYY-MM-DD date`);
+    }
+    // the row against the compiled plan: the same move starting at its first word
+    if (!plan.length || !r.anchor) return;
+    let t; try { t = cue.at(r.anchor); } catch (e) { warn(`${name}: ${e.message}`); return; }
+    const hit = plan.find(m => moves.includes(m.move) && Math.abs(m.from - t) <= .15 && (!r.station || m.station === r.station));
+    if (!hit) warn(`${name}: no ${r.move}${r.station ? ` on '${r.station}'` : ''} in meta.moves at '${r.anchor}' (${t.toFixed(2)} s)`);
+    if (r.technique === 'proof' && !plan.some(m => m.move === 'hold' && m.from <= t + .15 && m.to > t)) warn(`${name}: a proof beat needs a hold at '${r.anchor}' (${t.toFixed(2)} s)`);
+  });
+  return out;
 }
 
 // cut-in of each shot: its first key's time
@@ -70,10 +160,21 @@ function papers(source) {
 
 export async function validate3d(dir, { stage = 'pre-voice' } = {}) {
   const errs = [], warn = s => errs.push('warn: ' + s), post = stage === 'post-voice';
-  let meta, source;
-  try { ({ meta, source } = await loadScene3d(dir)); } catch (e) { return [`scene3d.js does not load: ${e.message}`]; }
+  let meta, source, cue;
+  try { ({ meta, source, cue } = await loadScene3d(dir)); } catch (e) { return [`scene3d.js does not load: ${e.message}${existsSync(join(dir, 'timings.json')) ? '' : ' (no voice yet: word times are guessed from lines.json at 160 words a minute)'}`]; }
   const data = existsSync(join(dir, 'scenes.json')) ? readJ(join(dir, 'scenes.json')) : {};
   const scenes = data.scenes ?? [], research = existsSync(join(dir, 'research.md')) ? readFileSync(join(dir, 'research.md'), 'utf8') : '';
+
+  // timing: word anchors, not typed seconds, once the voice exists
+  const voiced = existsSync(join(dir, 'timings.json'));
+  if (!meta.anchored && voiced) warn('scene3d.js meta has hand-typed seconds; make it a function of the voice, meta = ({ at, cam }) => ({ ... at(\'word\') ... }), so a new take re-times it');
+  if (meta.anchored && cue.estimated) warn('no timings.json yet: word anchors use times guessed from lines.json; run voice before rendering');
+  // camera: the 1.7b counts, and the shot list of brief.md against the plan
+  errs.push(...cameraChecks(meta));
+  const brief = existsSync(join(dir, 'brief.md')) ? readFileSync(join(dir, 'brief.md'), 'utf8') : '';
+  const rows = shotList(brief);
+  if (rows) errs.push(...shotListChecks(rows, meta, cue, research));
+  else if (meta.moves) warn('brief.md has no "## Shot list" table (beat · words · station · technique · move · source · energy · why); the owner approves it with the script');
 
   if (data.theme != null && !BRAND.themes[data.theme]) errs.push(`theme '${data.theme}' is not one of: ${Object.keys(BRAND.themes).join(', ')}`);
   // shots: start at 0, keys in order, the last key reaches the end
