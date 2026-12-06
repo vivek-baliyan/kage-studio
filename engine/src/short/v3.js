@@ -51,7 +51,7 @@ function score(scene, ctx, t) {
   if (S.rows) o += `<div class="rows">${S.rows.map((r, i) => `<div style="${enter(t, at(r.at, scene, ctx, t0 + 0.3 + i * 0.12))}"><b>${esc(r.k)}</b><span>${esc(r.text)}</span></div>`).join('')}</div>`;
   if (S.log) {
     const lit = t >= at(S.hlAt, scene, ctx, t0 + 0.8);
-    o += `<div class="log" style="${enter(t, t0 + 0.25)}">${lit ? mark(esc(S.log), S.hl, `<em${S.hlRed ? ' class="r"' : ''}>`, '</em>') : esc(S.log)}</div>`;
+    o += `<div class="log" style="${enter(t, t0 + 0.25)}">${lit ? mark(esc(S.log), S.hl, `<em${S.hlRed ? ' class="r"' : ' data-leak'}>`, '</em>') : esc(S.log)}</div>`;
   }
   o += '</div>';
   if (S.now === 'result') {
@@ -105,7 +105,7 @@ function poster(scene, ctx, t) {
 
 function caption(groups, t, top) {
   const g = groups.find(x => t >= x.show && t < x.hide); if (!g) return '';
-  return `<div class="cap3"${top != null ? ` style="top:${top}px"` : ''}>${g.lines[0].map(w => `<span class="${t < w.start ? 'todo' : w.em ? 'em' : ''}">${esc(w.text)}</span>`).join(' ')}</div>`;
+  return `<div class="cap3"${top != null ? ` style="top:${top}px"` : ''}>${g.lines[0].map(w => `<span class="${t < w.start ? 'todo' : w.em ? 'em' : ''}"${w.em ? ' data-leak' : ''}>${esc(w.text)}</span>`).join(' ')}</div>`;
 }
 
 // One v3 frame. ctx as in frame.js; groups are the caption groups; source is the current source line or null.

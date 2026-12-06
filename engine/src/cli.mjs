@@ -7,24 +7,28 @@
 //   render <slug> [--preview] frames -> out/video-silent.mp4 (--preview: placeholder timings, no voice -> out/video-preview.mp4)
 //   mix <slug>              music cues + voice -> out/mix.wav (-14 LUFS)
 //   package <slug>          out/: video.mp4, captions.srt, description.md, CREDITS, contact.jpg; fails if loudness is off
-//   all <slug>              voice -> validate --post -> render -> mix -> package -> review
-//   review <slug|file.mp4>  motion check (opening, dead air, end hold) + out/review.jpg, 8 frames to look at
+//   all <slug>              voice -> validate --post -> render -> review --strict -> mix -> package -> review --strict
+//   review <slug|file.mp4> [--strict] [--short] [--script timings.json]  motion, cuts and pops, black and silence,
+//                           loudness and true peak, brand palette and leak colour, text (size, clipped, overlap, safe
+//                           box, reading time), speech (Whisper vs the script) -> out/review.json, review.jpg, cuts.jpg
 //   still <slug> <scene> <t> [--preview] one frame -> out/still.jpg (approval frames for new characters)
 //   approve-cue <id>        mark an assets/music cue approved after listening
 // <slug> is found in films/<channel>/<slug>/ or shorts/<channel>/<slug>/ (fixtures: engine/fixtures/_<name>/).
 import { readFileSync, writeFileSync, existsSync, statSync, copyFileSync, mkdirSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { join, relative } from 'node:path';
+import { join, relative, basename, dirname } from 'node:path';
 import { ROOT, GLOBAL_ASSETS, videoDir, allVideos } from './paths.mjs';
 import { parseScript } from './script.js';
 import { validateVideo } from './validate.js';
 import { sceneSpans } from './timeline.js';
 import { captionGroups } from './captions.js';
 import { shortCaptionGroups, placeholderTimings } from './short/frame.js';
-import { captureFrames, encodeVideo, requireFfmpeg } from './render/capture.mjs';
+import { captureFrames, encodeVideo, requireFfmpeg, auditText, auditLeak } from './render/capture.mjs';
 import { pickCues, runMix, measureLoudness } from './audio.mjs';
 import { toSrt, buildDescription, buildShortDescription, writeCredits, contactSheet } from './package.mjs';
-import { LIMITS, motionReport, measureDiffs, videoInfo, reviewSheet } from './review.mjs';
+import { LIMITS, motionReport, measureDiffs, videoInfo, reviewSheet, pops, cutSheet, measureBasics, basicsFindings, measurePalette, paletteFindings, leakFindings } from './review.mjs';
+import { textFindings, ROLE_SELECTOR, roleOf } from './textcheck.js';
+import { transcribe, missedWords, whisperAvailable } from './speech.mjs';
 
 const readJ = p => JSON.parse(readFileSync(p, 'utf8'));
 const die = msg => { console.error(msg); process.exit(1); };
@@ -134,6 +138,11 @@ const cmds = {
   package(slug) {
     requireFfmpeg();
     const data = load(slug, true), spans = sceneSpans(data, data.timings), dur = spans[spans.length - 1].end, d = vdir(slug), o = out(slug);
+    // the picture must have been reviewed since it was rendered, with no broken text and no missing words
+    const rj = join(o, 'review.json'), silent = need(slug, 'out/video-silent.mp4');
+    if (!existsSync(rj) || statSync(rj).mtimeMs < statSync(silent).mtimeMs) die(`out/video-silent.mp4 is newer than out/review.json; run review ${slug} first`);
+    const broken = readJ(rj).findings.filter(f => f.severity === 'fail' && f.kind !== 'peak');
+    if (broken.length) die(`out/review.json has ${broken.length} hard failure(s) (${[...new Set(broken.map(f => f.kind))].join(', ')}); fix them and re-run render and review`);
     const lufs = measureLoudness(need(slug, 'out/mix.wav'));
     if (Math.abs(lufs + 14) > 1) die(`out/mix.wav is ${lufs} LUFS; target -14 ±1 — re-run mix`);
     const r = spawnSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', need(slug, 'out/video-silent.mp4'), '-i', join(o, 'mix.wav'), '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', join(o, 'video.mp4')], { encoding: 'utf8' });
@@ -150,27 +159,84 @@ const cmds = {
     console.log(`package: out/video.mp4 (${data.format === 'short' ? `${dur.toFixed(1)} s` : `${(dur / 60).toFixed(1)} min`}, ${lufs} LUFS), captions.srt, description.md, CREDITS, contact.jpg`);
   },
   async all(slug) {
-    cmds.voice(slug); cmds.validate(slug, '--post'); await cmds.render(slug); cmds.mix(slug); cmds.package(slug); cmds.review(slug);
+    cmds.voice(slug); cmds.validate(slug, '--post'); await cmds.render(slug); await cmds.review(slug, '--strict'); cmds.mix(slug); cmds.package(slug); await cmds.review(slug, '--strict');
   },
-  // Measures; never fails the run. The newest of video.mp4 / video-silent.mp4 / video-preview.mp4, or any mp4 path.
-  review(slug, flag) {
+  // Measures, then says what to look at (out/review.json, hard failures first). The newest of video.mp4 /
+  // video-silent.mp4 / video-preview.mp4, or any mp4 path (--short for the Shorts limits, --script timings.json to
+  // check its speech). --strict: exit 1 when anything plainly broken was found (missing words, clipped or overlapping
+  // text, true peak over -1 dBTP).
+  async review(slug, ...flags) {
     requireFfmpeg();
-    let video, sheet, short;
-    if (slug.endsWith('.mp4')) {
+    const opt = k => { const i = flags.indexOf(k); return i < 0 ? null : flags[i + 1]; };
+    const strict = flags.includes('--strict'), F = [], d = slug.endsWith('.mp4') ? null : vdir(slug);
+    let video, sheet, short, data = null, timingsFile = null;
+    if (!d) {
       if (!existsSync(slug)) die(`no file ${slug}`);
-      video = slug; sheet = slug.replace(/\.mp4$/, '-review.jpg'); short = flag === '--short';
+      video = slug; sheet = slug.replace(/\.mp4$/, '-review.jpg'); short = flags.includes('--short');
     } else {
-      const d = vdir(slug), found = ['video.mp4', 'video-silent.mp4', 'video-preview.mp4'].map(f => join(d, 'out', f)).filter(existsSync);
+      const found = ['video.mp4', 'video-silent.mp4', 'video-preview.mp4'].map(f => join(d, 'out', f)).filter(existsSync);
       if (!found.length) die(`no rendered video in ${rel(slug, 'out')}; run render first`);
       video = found.sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0]; sheet = out(slug, 'review.jpg');
+      timingsFile = video.endsWith('video-preview.mp4') ? 'timings-preview.json' : 'timings.json';
+      data = existsSync(join(d, timingsFile)) ? load(slug, timingsFile) : null;
       short = readJ(need(slug, 'scenes.json')).format === 'short';
     }
-    const { fps, duration } = videoInfo(video), r = motionReport(measureDiffs(video), fps, short ? LIMITS.short : LIMITS.film);
+    const { fps, duration } = videoInfo(video), diffs = measureDiffs(video), r = motionReport(diffs, fps, short ? LIMITS.short : LIMITS.film);
     reviewSheet(video, sheet, duration);
     console.log(`review: ${relative(ROOT, video)} (${short ? 'short' : 'film'}, ${duration.toFixed(1)} s): first move ${r.firstMove == null ? 'never' : `${r.firstMove.toFixed(2)} s`}, end hold ${r.endHold.toFixed(1)} s, ${r.deadAir.length} dead-air stretch(es)`);
-    for (const p of r.problems) console.log(`  warn: ${p}`);
-    console.log(`  look at ${relative(ROOT, sheet)} before showing anyone (8 frames, the last one 0.1 s from the end)`);
-    return r;
+    for (const p of r.problems) F.push({ kind: 'motion', severity: 'warn', t: null, text: '', fix: p });
+    const spans = data ? sceneSpans(data, data.timings) : [], cuts = spans.slice(1).map(s => s.start);
+    const sceneAt = t => t == null ? null : spans.find(s => t >= s.start && t < s.end)?.id ?? null;
+    F.push(...pops(diffs, fps, { cuts }));
+    const cs = d && cuts.length ? cutSheet(video, out(slug, 'cuts.jpg'), cuts, fps, duration) : null;
+    // picture and sound basics
+    const basics = measureBasics(video, duration);
+    F.push(...basicsFindings({ ...basics, duration, short }));
+    // brand checks, when the channel has a brand.json: palette, leak colour, text floors and the safe box
+    const channel = d ? basename(dirname(d)) : null, brandFile = channel && join(ROOT, 'channels', channel, 'brand.json');
+    const brand = brandFile && existsSync(brandFile) ? readJ(brandFile) : null;
+    if (brand) {
+      const th = { ...brand.themes[data?.theme ?? brand.defaultTheme] };
+      F.push(...paletteFindings(measurePalette(video, duration, th)));
+      if (data) {
+        const page = { root: ROOT, slug, dir: relative(ROOT, d), ...size(data), timings: timingsFile === 'timings.json' ? undefined : timingsFile };
+        const times = Array.from({ length: Math.floor(duration / 0.25) }, (_, k) => k * 0.25);
+        F.push(...textFindings(await auditText({ ...page, times, selector: ROLE_SELECTOR, roleOf }), { brand, frame: size(data) }));
+        F.push(...leakFindings(await auditLeak({ ...page, times: times.filter((_, k) => k % 4 === 0), leak: th.leak }), th.leak));
+      }
+    }
+    // speech: did the voice say the script?
+    const words = data && timingsFile === 'timings.json' ? data.timings : opt('--script') ? readJ(opt('--script')) : null;
+    const wav = d && existsSync(join(d, 'out', 'voice.wav')) ? join(d, 'out', 'voice.wav') : d ? null : video;
+    let heardNote = 'skipped (no voice or timings)';
+    if (words && wav && !whisperAvailable()) heardNote = 'skipped (whisper-cli or ~/models/whisper/ggml-small.bin missing)';
+    else if (words && wav) {
+      const lang = readJ(join(ROOT, 'channels', 'channels.json')).channels.find(c => c.id === channel)?.language ?? 'en';
+      const prof = data?.voice ? readJ(VOICES)[data.voice] : null, lexF = prof?.lexicon && join(GLOBAL_ASSETS, 'voices', prof.lexicon);
+      const lexicon = lexF && existsSync(lexF) ? readJ(lexF) : {};
+      const heard = transcribe(wav, lang, { offset: wav === video ? 0 : (data?.intro ?? 0) });
+      const s = missedWords(words, heard, { lexicon });
+      for (const l of s.lines.filter(l => l.fail)) {
+        const lw = s.missed.filter(m => m.line === l.line);
+        F.push({ kind: 'speech', severity: 'fail', t: lw[0]?.t ?? null, text: lw.map(m => m.text).join(' '), fix: `line ${l.line}: ${l.missed} of ${l.words} words not heard; re-voice the line` });
+      }
+      const failed = new Set(s.lines.filter(l => l.fail).map(l => l.line));
+      for (const m of s.missed.filter(m => !failed.has(m.line))) F.push({ kind: 'speech', severity: 'warn', t: m.t, text: m.text, fix: `not heard (nearest: ${m.nearest ?? 'nothing'}); listen at ${m.t.toFixed(1)} s` });
+      if (s.close.length) F.push({ kind: 'speech', severity: 'warn', t: s.close[0].t, text: s.close.slice(0, 5).map(c => `${c.text}→${c.heard}`).join(', ') + (s.close.length > 5 ? ` (+${s.close.length - 5})` : ''), fix: `${s.close.length} word(s) heard close but not exact; listen if a name or number` });
+      heardNote = `${words.length} words, ${s.missed.length} not heard, ${s.close.length} close`;
+    }
+    for (const f of F) f.scene = sceneAt(f.t);
+    F.sort((a, b) => (a.severity === b.severity ? (a.t ?? -1) - (b.t ?? -1) : a.severity === 'fail' ? -1 : 1));
+    const jsonOut = d ? out(slug, 'review.json') : slug.replace(/\.mp4$/, '-review.json');
+    writeFileSync(jsonOut, JSON.stringify({ video: relative(ROOT, video), at: new Date().toISOString(), duration, loudness: basics.loud, findings: F }, null, 1));
+    const fails = F.filter(f => f.severity === 'fail');
+    if (basics.loud) console.log(`  sound: ${basics.loud.lufs} LUFS, LRA ${basics.loud.lra} LU, true peak ${basics.loud.truePeak} dBTP`);
+    console.log(`  speech: ${heardNote}`);
+    for (const f of F) console.log(`  ${f.severity}: ${f.kind}${f.t != null ? ` @${f.t.toFixed(2)}s` : ''}${f.scene ? ` [${f.scene}]` : ''}${f.text ? ` "${f.text}"` : ''}: ${f.fix}`);
+    console.log(`  ${fails.length} fail(s), ${F.length - fails.length} warning(s) -> ${relative(ROOT, jsonOut)}`);
+    console.log(`  look at ${relative(ROOT, sheet)}${cs ? ` and ${relative(ROOT, cs.out)} (${cs.rows} cuts)` : ''} before showing anyone`);
+    if (strict && fails.length) die(`review --strict: ${fails.length} hard failure(s)`);
+    return { ...r, findings: F };
   },
   async still(slug, sceneId, t, flag) {
     if (t === '--preview') [t, flag] = [undefined, t];

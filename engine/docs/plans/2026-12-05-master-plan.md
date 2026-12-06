@@ -207,6 +207,9 @@ Goal: the palette, fonts, sizes and layout exist in one file, and every renderer
 Tasks as written in `2026-12-05-engine-upgrade.md`, Phase 0 (baseline with Explainroo, needs the owner's OK for the ~100 MB download) and Phase 1 (1a speech check, 1b text audit, 1c cut frames, 1d picture and sound basics, 1e wiring). Changes from that plan:
 - The text audit reads its floors and the safe box from `brand.json`, not from its own constants, and `safe.js` is replaced by `brand.json` `safe`.
 - **New brand check:** sample pixels in each audited frame and warn when a colour more than a small distance from the theme's ground–ink line is not the leak colour. Warn when the leak colour shows on something not tagged `data-leak`. This is what keeps the leak rule true in real renders.
+- [x] 1a–1e built 2026-12-05: `engine/src/speech.mjs`, `engine/src/textcheck.js`, `auditText` / `auditLeak` in `render/capture.mjs`, cuts, pops, basics, palette and leak in `review.mjs`, wired into `review` (`out/review.json`, `--strict`), `all` and the `package` gate. Pixel palette is sampled once a second from the mp4 (shades past ground count as on-brand); the rig, `<em>` and stressed caption words are tagged `data-leak` (attribute only, the pixels are unchanged). First run on `is-my-agent-sabotaging-me`: 0 missed words, 0 broken text, true peak −0.9 dBTP (hard fail, the mix limiter is 0.5 dB too loose after AAC), 33 warnings.
+- [ ] Explainroo baseline (Phase 0 of the engine-upgrade plan): waits for the owner's OK on the ~100 MB download.
+- The 3D kit's own text audit (`--audit`, a `kit.texts(t)` hook) moves to Phase 3.
 
 ### Phase 3: The 3D kit joins the pipeline and the brand
 

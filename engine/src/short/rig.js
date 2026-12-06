@@ -19,6 +19,9 @@ import { theme as brandTheme, shade, fontStack } from '../brand.js';
 
 // the theme in use, set by rigScene for the frame being drawn (frames render one at a time)
 let BG, LIT, KEY, MID, TH, MONO, HEAD;
+// The leak colour is meant wherever the rig paints it: mark those elements (and every <em>) data-leak, so review's leak
+// check only reports leak colour that came from somewhere else. An attribute only; the pixels do not change.
+const tagLeak = html => html.replace(new RegExp(`<(\\w+)(?=[^>]*="${KEY}")`, 'gi'), '<$1 data-leak').replace(/<em(?=[\s>])/g, '<em data-leak');
 // a lit face: k percent toward ink on a dark ground; on a light ground the order flips so the top stays the brightest face
 const face = k => shade(TH, TH.light ? 12 - k : k);
 const faces = (top, left, right) => ({ top: face(top), left: face(left), right: face(right) });
@@ -176,7 +179,7 @@ export function rigScene(scene, ctx, t, themeName) {
       const [x, y, w, h] = it.box;
       svg += `<g style="${st};transform-box:fill-box;transform-origin:center"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="url(#rgcard)" stroke="${it.leak ? KEY : LIT}" stroke-opacity="${it.leak ? '.55' : '.22'}" stroke-width="2" filter="url(#rgdrop)"/></g>`;
     } else if (it.text != null) {
-      o += `<div class="rg-t ${it.cls ?? ''}" style="left:${it.x}px;top:${it.y}px;${it.w ? `width:${it.w}px;` : ''}${st}">${it.text}</div>`;
+      o += `<div class="rg-t ${it.cls ?? ''}"${/\bhero\b/.test(it.cls ?? '') ? ' data-leak' : ''} style="left:${it.x}px;top:${it.y}px;${it.w ? `width:${it.w}px;` : ''}${st}">${it.text}</div>`;
     } else if (it.ev) {
       o += `<div class="rg-ev" style="left:${it.x}px;top:${it.y}px;width:${it.w}px;${st}">` + it.ev.blocks.map(b =>
         `<div class="bar">${esc(b.path)}</div>${b.quote ? `<q>${esc(b.quote)}</q>` : ''}${b.pre ? `<pre>${esc(b.pre)}</pre>` : ''}`).join('') + '</div>';
@@ -194,7 +197,7 @@ export function rigScene(scene, ctx, t, themeName) {
     const ts = tl(G.stampAt);
     if (t >= ts) { const a = easeOut((t - ts) / 0.18); o += `<div class="stamp3" style="left:${G.stampX ?? 760}px;top:${G.stampY ?? 1150}px;opacity:${a.toFixed(3)};transform:rotate(-14deg) scale(${lerp(1.06, 1, a).toFixed(4)})">${SHURIKEN}</div>`; }
   }
-  return `<svg class="rg-svg" width="1080" height="1920" viewBox="0 0 1080 1920">${DEFS()}${svg}</svg>${o}`;
+  return tagLeak(`<svg class="rg-svg" width="1080" height="1920" viewBox="0 0 1080 1920">${DEFS()}${svg}</svg>${o}`);
 }
 
 export function rigErrors(sc) {

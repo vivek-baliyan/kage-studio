@@ -31,7 +31,7 @@ Raw videos: `shorts/thecodeshinobi/one-skill-difference/assets/runs/<tool>/compa
    - Something moves in the first half-second.
    - One clear moment per beat, not a list scrolling past.
    - The name or the payoff is the biggest thing at the end, and the last frame holds still for 1–1.5 s.
-7. **Look at the frames before anyone else does.** `node engine/src/cli.mjs review <slug>` (and the last step of `all`) measures the opening, dead air and the end hold, and writes `out/review.jpg`: 8 frames, the last one 0.1 s from the end. Read the sheet for text size and framing; the numbers can't judge those.
+7. **Look at the frames before anyone else does.** `node engine/src/cli.mjs review <slug>` (and the last step of `all`) measures the opening, dead air and the end hold, and writes `out/review.jpg`: 8 frames, the last one 0.1 s from the end. Read the sheet for framing; the numbers can't judge that. Since review v2 (2026-12-05) it also writes `out/cuts.jpg` (2 frames either side of every scene cut) and `out/review.json`: one-frame pops, black frames, silence, true peak, brand palette and leak colour, text size by role, clipped and overlapping text, the safe box, reading time, and words the voice did not say.
 
 `review` limits (`engine/src/review.mjs`): Shorts must move by 0.5 s, never sit still for more than 1.5 s, and hold the last frame for 1 s; films get 3 s, 4 s and no hold rule. "Still" means a mean frame change under 0.1 (0–255 grey, measured at 270 px wide); a slow camera drift measures 0.2–0.5 and counts as motion.
 

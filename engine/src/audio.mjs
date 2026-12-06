@@ -25,6 +25,10 @@ export function pickCues(scenes, spans, cues, prevVideoCueIds = []) {
 
 // ffmpeg arguments: voice delayed to voiceOffset; each cue looped/trimmed to its segment with 0.6 s fades and a
 // 0.4 s overlap into the next; music ducked under the voice (sidechain), then limiter + loudnorm to -14 LUFS.
+// Limiter ceiling (linear; 0.7 = -3.1 dBFS). The limiter sees sample peaks only, and the AAC encode in package adds
+// up to about 1.2 dB between samples: at 0.84 a Short measured -0.9 dBTP in video.mp4 and at 0.75 -1.3, against review's -1.
+export const CEILING = 0.7;
+
 export function buildMixArgs({ voice, voiceOffset = 0, cues, duration, out }) {
   const ms = Math.round(voiceOffset * 1000), args = ['-loglevel', 'error', '-y', '-i', voice];
   for (const c of cues) args.push('-stream_loop', '-1', '-i', c.file);
@@ -43,7 +47,7 @@ export function buildMixArgs({ voice, voiceOffset = 0, cues, duration, out }) {
   } else f.push('[vk]anullsink');
   if (steady.length) { bus(steady, 'ms'); mix.push('[ms]'); }
   // one-pass loudnorm rides the gain and would dip a steady cue; runMix's plain gain trim reaches -14 instead
-  const level = steady.length ? 'alimiter=limit=0.84:level=false' : 'alimiter=limit=0.95,loudnorm=I=-14:TP=-1.5:LRA=11';
+  const level = steady.length ? `alimiter=limit=${CEILING}:level=false` : 'alimiter=limit=0.95,loudnorm=I=-14:TP=-2:LRA=11';
   f.push(`${mix.join('')}[vo]amix=inputs=${mix.length + 1}:normalize=0:duration=longest,atrim=0:${duration.toFixed(3)},${level}[a]`);
   args.push('-filter_complex', f.join(';'), '-map', '[a]', '-ar', '44100', out);
   return args;
@@ -68,7 +72,7 @@ export function runMix(opts) {
     const gain = -14 - measureLoudness(opts.out);
     if (Math.abs(gain) <= 0.5) break;
     const tmp = opts.out.replace(/(\.\w+)$/, '.gain$1');
-    const g = spawnSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', opts.out, '-af', `volume=${gain.toFixed(2)}dB,alimiter=limit=0.84:level=false`, tmp], { encoding: 'utf8' });
+    const g = spawnSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', opts.out, '-af', `volume=${gain.toFixed(2)}dB,alimiter=limit=${CEILING}:level=false`, tmp], { encoding: 'utf8' });
     if (g.status !== 0) throw new Error(`mix gain trim failed: ${g.stderr}`);
     renameSync(tmp, opts.out);
   }

@@ -1,11 +1,12 @@
 // Video validator: one human-readable line per problem ("warn:" lines don't fail the run).
 // pre-voice: structure, tiers (spec §6), citations, camera variety, opening novelty.
-// post-voice: also anchors, caption hold times, total length 8–12 min.
+// post-voice: also anchors, caption hold times (Shorts: reading time, a warning), total length 8–12 min.
 import { styleOf } from './styles/index.js';
 import { MOVES } from './moves.js';
 import { sceneSpans, resolveActions, resolveAnchor } from './timeline.js';
 import { captionGroups } from './captions.js';
-import { SHORT_TYPES, RATINGS } from './short/frame.js';
+import { SHORT_TYPES, RATINGS, shortCaptionGroups } from './short/frame.js';
+import { readTime } from './textcheck.js';
 import { anchorsOf } from './short/beats.js';
 import { V3_TYPES, V3_THEMES, v3Errors } from './short/v3.js';
 import { hudErrors } from './short/hud.js';
@@ -57,6 +58,12 @@ export function validateShort(data, { stage = 'pre-voice' } = {}) {
     if (spans) {
       const anchors = sc => anchorsOf(sc);
       for (const sc of scenes) for (const a of anchors(sc)) { try { resolveAnchor(a, sc, data.timings, spans); } catch (e) { errs.push(e.message); } }
+      // reading time: a caption must stay up long enough to read, even when the voice is quick. It is read along with the
+      // voice, so it needs 70 % of the silent reading time (textcheck.js readTime; on-screen labels get all of it)
+      for (const g of shortCaptionGroups(data.lines, data.timings)) {
+        const text = g.lines.flat().map(w => w.text).join(' '), held = g.hide - g.show, need = 0.7 * readTime(text);
+        if (held < need - 1e-9) errs.push(`warn: caption "${text}" at ${g.show.toFixed(1)} s is up ${held.toFixed(2)} s; reading it takes ${need.toFixed(2)} s — slow the line or cut words`);
+      }
       const total = spans[spans.length - 1].end;
       if (total > 60) errs.push(`Short is ${total.toFixed(1)} s; Shorts must be 60 s or less`);
       else if (total < 30 || total > 58) errs.push(`warn: Short is ${total.toFixed(1)} s; target is 30–58 s`);

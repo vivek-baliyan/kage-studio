@@ -54,7 +54,7 @@ export function shortCaptionGroups(lines, timings, { maxWords = 7, minHold = 1.8
 
 function renderCaption(groups, t, top) {
   const g = groups.find(x => t >= x.show && t < x.hide); if (!g) return '';
-  return `<div class="cap"${top != null ? ` style="top:${top}px"` : ''}>${g.lines[0].map(w => `<span class="${t < w.start ? 'todo' : w.em ? 'em' : ''}">${esc(w.text)}</span>`).join(' ')}</div>`;
+  return `<div class="cap"${top != null ? ` style="top:${top}px"` : ''}>${g.lines[0].map(w => `<span class="${t < w.start ? 'todo' : w.em ? 'em' : ''}"${w.em ? ' data-leak' : ''}>${esc(w.text)}</span>`).join(' ')}</div>`;
 }
 
 const at = (spec, scene, ctx, fallback) => {
