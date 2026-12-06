@@ -285,6 +285,8 @@ Reel-tips Part B (vet with the seek test, vendor pinned with licences, wrap in `
 
 Engine-upgrade Phase 5 (`out/sound.jpg`, ducking and loudness-jump checks; Earshot listening only if the owner says yes).
 
+- [x] Built 2026-12-06: `engine/src/sound.mjs`; `review` writes `out/sound.jpg` (spectrogram, momentary loudness with the -14 LUFS line, voice-on stretches; white = cuts, orange = sfx, grey = bar lines) and warns on `duck` (music and effects under speech above -20 dB RMS, found by taking the voice out of the mix: `mix - g*voice`, the voice offset matched within 60 ms) and `jump` (more than 6 LU in 0.5 s away from a cut, sfx or music join). Tests in `sound.test.js`. Earshot listening (5b) not done: waits for the owner's yes.
+
 ### Phase 10: Parallel render
 
 Engine-upgrade Phase 6. Measure first; the 3D kit is measured separately.

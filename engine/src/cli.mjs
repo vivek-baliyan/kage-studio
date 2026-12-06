@@ -48,6 +48,7 @@ import { transcribe, missedWords, whisperAvailable } from './speech.mjs';
 import { is3d, loadScene3d, spans3d, validate3d } from './kit3d.mjs';
 import { BRAND } from './brand.js';
 import { buildPacket, checkReview } from './coldreview.mjs';
+import { loudSeries, loudnessJumps, decode, bedUnderVoice, voiced, soundFindings, soundSheet } from './sound.mjs';
 
 const readJ = p => JSON.parse(readFileSync(p, 'utf8'));
 const die = msg => { console.error(msg); process.exit(1); };
@@ -296,6 +297,17 @@ const cmds = {
     F.push(...pops(diffs, fps, { cuts }));
     if (data?.music) { const b = cutsOnBeat(cuts, data.music, fps, gridAt); if (b.graded) console.log(`  cuts on the beat: ${b.on} of ${b.graded} within one frame of a beat${b.total > b.graded ? ` (${b.total - b.graded} outside a beat grid)` : ''}`); }
     const cs = d && cuts.length ? cutSheet(video, out(slug, 'cuts.jpg'), cuts, fps, duration) : null;
+    // seeing the sound (sound.mjs): out/sound.jpg, ducking under speech, loudness jumps that are not a planned hit
+    const mixWav = d && out(slug, 'mix.wav'), voiceWav = d && out(slug, 'voice.wav');
+    if (mixWav && existsSync(mixWav) && existsSync(voiceWav) && data?.timings) {
+      const series = loudSeries(mixWav), stretches = voiced(data.timings), sfxF = out(slug, 'sfx.json');
+      const sfxAt = existsSync(sfxF) ? (readJ(sfxF).sounds ?? []).map(x => x.at).filter(x => x != null) : [];
+      const segs = data.music?.segments ?? [], planned = [...cuts, ...sfxAt, ...segs.flatMap(g => [g.start, ...(g.pieces ?? []).map(p => p.at)])];
+      const { corr, bed } = bedUnderVoice(decode(mixWav), decode(voiceWav), 8000, data.intro ?? 2.6, stretches);
+      F.push(...soundFindings({ bed, corr, jumps: loudnessJumps(series, planned) }));
+      const sheetOut = soundSheet({ wav: mixWav, out: out(slug, 'sound.jpg'), duration, series, stretches, marks: { cuts, sfx: sfxAt, bars: segs.flatMap(g => g.bars ?? []) } });
+      console.log(`  sound sheet: ${sheetOut ? relative(ROOT, sheetOut) : 'not made'}; music under speech at most ${bed.length ? Math.max(...bed.map(b => b.db)) : 'n/a'} dB (voice match ${corr.toFixed(2)})`);
+    }
     // picture and sound basics
     const basics = measureBasics(video, duration);
     F.push(...basicsFindings({ ...basics, duration, short }));
