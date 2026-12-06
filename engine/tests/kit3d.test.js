@@ -40,9 +40,19 @@ test('spans3d: one mix scene per shot; none: one scene over the whole video with
   assert.throws(() => spans3d(meta, [{ id: 'a' }]), /one scene per shot/);
 });
 
-test('warmProps: the mascot by default, any prop given a warm hex; comments and cool colours do not count', () => {
-  assert.deepEqual(warmProps(`const b = kit.mascot(); const p = kit.phone({ glow: 0xe07f5f }); kit.grid({ color: 0x3366ff });`), ['mascot', 'phone']);
+test('warmProps: the mascot only with leak: true, any prop given a warm hex; comments and cool colours do not count', () => {
+  assert.deepEqual(warmProps(`const b = kit.mascot(); const p = kit.phone({ glow: 0xe07f5f }); kit.grid({ color: 0x3366ff });`), ['phone']);
+  assert.deepEqual(warmProps(`const b = kit.mascot({ leak: true });`), ['mascot']);
   assert.deepEqual(warmProps(`// kit.mascot()\nkit.mascot({ color: 0x8899aa, shade: 0x778899 })`), []);
+});
+
+test('cameraChecks: at most 10 cuts per 60 s, never under 10', () => {
+  const shots = n => Array.from({ length: n + 1 }, () => [[0, [0, 0, 5], [0, 0, 0]]]);
+  const cutWarn = meta => cameraChecks(meta).some(l => / cuts in /.test(l));
+  assert.equal(cutWarn({ duration: 45, shots: shots(10) }), false);
+  assert.equal(cutWarn({ duration: 45, shots: shots(11) }), true);
+  assert.equal(cutWarn({ duration: 180, shots: shots(30) }), false);
+  assert.equal(cutWarn({ duration: 180, shots: shots(31) }), true);
 });
 
 test('the _kit3d fixture is a 3D video that validates before and after the voice', async () => {
@@ -64,7 +74,7 @@ test('validate3d catches undated or unlisted sources, uncovered numbers, randomn
     sources: [{ at: 1, text: 'x', source: 'Somewhere else', date: '2026' }],
     titles: [{ from: 3, to: 4, lines: [{ text: '79% FAIL', at: 3 }] }],
     shots: [[[0.5, [0, 0, 5], [0, 0, 0]], [6, [0, 0, 5], [0, 0, 0]]], [[0.4, [0, 0, 5], [0, 0, 0]], [8, [0, 0, 5], [0, 0, 0]]]] };
-  export function build(kit) { const b = kit.mascot(); kit.paper({ journal: 'Nature', title: ['a'] }); return t => { b.position.x = Math.random() * t; }; }`);
+  export function build(kit) { const b = kit.mascot({ leak: true }); kit.paper({ journal: 'Nature', title: ['a'] }); return t => { b.position.x = Math.random() * t; }; }`);
   const errs = await validate3d(dir, { stage: 'post-voice' }), has = re => assert.ok(errs.some(e => re.test(e)), `${re} in:\n${errs.join('\n')}`);
   has(/first shot starts at 0.5/);
   has(/shot 2 cuts in at 0.4 s, not after/);

@@ -127,7 +127,7 @@ Techniques and their default moves: opening → wide, mechanism → travel or pu
   - `phone({ pill: 'SKIP' })`: `.group`, `.body`, `.edge/.edgeMat`, `.brackets/.bracketMat`, `.pill`, `.slash`, `.light`
   - `sparks(n, seed, parent)`: returns `burst(t, t0, x, y)`
   - `brain({ seed, lit })`: two faceted lobes with crisp edges, no glow
-  - `mascot({ rows, color })`: `.pose(t, { p, tg, ride, dive })`, `.headlight`, `.trail`
+  - `mascot({ rows, color, leak })`: `.pose(t, { p, tg, ride, dive })`, `.headlight`, `.trail`
   - `track({ y })`: a figure-eight road. `.reveal(k)` draws it in, `.at(u)` gives `{ p, tg }` at u laps
   - `grid({ y, z })`: `.fade(k)`
   - `paper({ journal, date, title, authors, xLabel, yLabel, curve, tag, tagAt })`: `.draw(k, showTag)`. **Every claim on a paper needs a dated source** in the video's research.md.
@@ -142,7 +142,7 @@ Techniques and their default moves: opening → wide, mechanism → travel or pu
 - **Prop rule.** A video may add one new prop, only for its hero object, in its own `scene3d.js`. A prop used a second time moves into `props-shinobi.js`.
 
 ## Look rules
-- Build in grey. `--theme` maps grey onto the channel's ground→ink, and warm colours onto its accent. The mascot is orange, so it becomes the accent. For thecodeshinobi the accent belongs to "the leak" only, so a mascot that isn't the leak should be recoloured grey.
+- Build in grey. `--theme` maps grey onto the channel's ground→ink, and warm colours onto its accent. The mascot is grey by default; `mascot({ leak: true })` paints it warm, so it becomes the accent. For thecodeshinobi the accent belongs to "the leak" only, so use `leak: true` only when the mascot is the leak, and set `meta.accent: 'mascot'`.
 - Only what should glow uses `glowMat`. Paper, cards, brain faces and the HUD stay out of the bloom.
 - Keep `t` deterministic: no `Math.random`, no clock. The same `t` always draws the same frame.
 

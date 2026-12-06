@@ -174,9 +174,14 @@ export function brain(kit, o = {}) {
 }
 
 // ---------- mascot: a pixel sprite of boxes, with a headlight and a dive trail ----------
-/** rows: strings, '#' body, 'o' eye, '.' empty; rows from shadeFrom down use the shade colour. */
+/**
+ * rows: strings, '#' body, 'o' eye, '.' empty; rows from shadeFrom down use the shade colour.
+ * Grey by default (brand shades), like every prop. leak: true paints it warm, so the theme grade turns it the leak
+ * colour: only when the mascot IS the leak (then set meta.accent: 'mascot').
+ */
 export function mascot(kit, o = {}) {
-  o = { rows: ['.#########.', '.#o#####o#.', '.#o#####o#.', '###########', '.#########.', '.#.#...#.#.'], px: .04, color: 0xe07f5f, shade: 0xc66a4d, eye: toneHex(4), shadeFrom: 4, ...o };
+  const paint = o.leak ? { color: 0xe07f5f, shade: 0xc66a4d } : { color: toneHex(86), shade: toneHex(64) };
+  o = { rows: ['.#########.', '.#o#####o#.', '.#o#####o#.', '###########', '.#########.', '.#.#...#.#.'], px: .04, ...paint, eye: toneHex(4), shadeFrom: 4, ...o };
   const group = new THREE.Group(); kit.scene.add(group);
   const box = new THREE.BoxGeometry(o.px, o.px, o.px * 1.6);
   const mats = { body: new THREE.MeshBasicMaterial({ color: o.color, toneMapped: false }), shade: new THREE.MeshBasicMaterial({ color: o.shade, toneMapped: false }), eye: new THREE.MeshBasicMaterial({ color: o.eye, toneMapped: false }) };

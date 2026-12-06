@@ -13,7 +13,7 @@
 //                                 meta.music. Throws when scenes.json has scenes but not one per shot.
 //   validate3d(dir, o)            lines like validate.js ("warn: ..." does not fail). o: { stage: 'pre-voice' |
 //                                 'post-voice' } (post-voice also reads timings.json, lines.json and out/voice.wav)
-//   warmProps(source)             names of kit.<prop>(...) calls painted warm (mascot by default, or a warm hex inside)
+//   warmProps(source)             names of kit.<prop>(...) calls painted warm (mascot with leak: true, or a warm hex inside)
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -73,7 +73,9 @@ const holdNeed = text => 1.0 + 0.045 * text.length;
 export function cameraChecks(meta, { rows = null } = {}) {
   const out = [], warn = s => out.push('warn: ' + s), plan = meta.plan ?? [];
   const cuts = Math.max(0, (meta.shots?.length ?? 1) - 1);
-  if (cuts > 10) warn(`${cuts} cuts; a Short has at most 10 (cut only to change world)`);
+  // at most 10 cuts per 60 s (1.7b); a Short is 60 s or less, so it gets 10, a longer 3D piece gets more
+  const maxCuts = Math.max(10, Math.floor(10 * (meta.duration ?? 0) / 60));
+  if (cuts > maxCuts) warn(`${cuts} cuts in ${meta.duration ?? '?'} s; at most ${maxCuts} (10 per 60 s; cut only to change world)`);
   const crashes = plan.filter(m => m.move === 'crash');
   if (crashes.length > 1) warn(`${crashes.length} crash moves; one per video (save it for the claim)`);
   for (const m of plan) {
@@ -137,14 +139,14 @@ function callArgs(src, i) {
 const stripComments = s => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/.*$/gm, '$1');
 // warm the way the stage grade sees it (stage.js): chroma over .12 and red at least blue
 const warm = h => { const [r, g, b] = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255); return Math.max(r, g, b) - Math.min(r, g, b) > .12 && r >= b; };
-const WARM_BY_DEFAULT = ['mascot'];
+const WARM_WITH_LEAK = ['mascot'];   // grey by default; { leak: true } paints it warm
 
 export function warmProps(source) {
   const src = stripComments(source), out = new Set();
   for (const m of src.matchAll(/\bkit\.(\w+)\s*\(/g)) {
     const args = callArgs(src, m.index + m[0].length - 1);
     const hexes = [...args.matchAll(/(?:0x|#)([0-9a-fA-F]{6})\b/g)].map(x => x[1]);
-    if (hexes.some(warm) || (WARM_BY_DEFAULT.includes(m[1]) && !hexes.length)) out.add(m[1]);
+    if (hexes.some(warm) || (WARM_WITH_LEAK.includes(m[1]) && /\bleak\s*:\s*true\b/.test(args))) out.add(m[1]);
   }
   return [...out];
 }
