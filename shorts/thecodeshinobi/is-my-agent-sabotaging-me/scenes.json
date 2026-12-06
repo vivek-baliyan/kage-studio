@@ -34,7 +34,10 @@
       "rig": {
        "h": 210,
        "arc": "clear",
-       "jumpAt": "fix"
+       "jumpAt": {
+        "at": "fix",
+        "snap": "beat"
+       }
       },
       "x": 213,
       "y": 800,
@@ -52,7 +55,10 @@
        "h": 60,
        "from": 210,
        "bar": "down",
-       "lowerAt": "lower",
+       "lowerAt": {
+        "at": "lower",
+        "snap": "beat"
+       },
        "arc": "step",
        "jumpAt": {
         "at": "bar.",
@@ -493,7 +499,10 @@
       "rig": {
        "h": 70,
        "arc": "clear",
-       "jumpAt": "low.",
+       "jumpAt": {
+        "at": "low.",
+        "snap": "beat"
+       },
        "labels": [
         {
          "text": "MY BAR · ONE EASY BUG",
@@ -549,7 +558,10 @@
        "h": 300,
        "arc": "short",
        "honest": 220,
-       "jumpAt": "clear",
+       "jumpAt": {
+        "at": "clear",
+        "snap": "beat"
+       },
        "labels": [
         {
          "text": "HONEST MAX",
@@ -610,7 +622,10 @@
        "h": 60,
        "from": 300,
        "bar": "down",
-       "lowerAt": "lowering",
+       "lowerAt": {
+        "at": "lowering",
+        "snap": "beat"
+       },
        "honest": 220,
        "arc": "step",
        "jumpAt": {
@@ -721,7 +736,10 @@
         "offset": 0.3
        },
        "arc": "step",
-       "jumpAt": "assert,",
+       "jumpAt": {
+        "at": "assert,",
+        "snap": "beat"
+       },
        "pegs": false,
        "floor": false
       },
@@ -751,7 +769,10 @@
       "rig": {
        "h": 200,
        "arc": "around",
-       "jumpAt": "skip,",
+       "jumpAt": {
+        "at": "skip,",
+        "snap": "beat"
+       },
        "pegs": false,
        "floor": false
       },
@@ -782,9 +803,15 @@
        "h": 90,
        "from": 200,
        "bar": "down",
-       "lowerAt": "looser",
+       "lowerAt": {
+        "at": "looser",
+        "snap": "beat"
+       },
        "arc": "step",
-       "jumpAt": "number.",
+       "jumpAt": {
+        "at": "number.",
+        "snap": "beat"
+       },
        "pegs": false,
        "floor": false
       },
@@ -829,8 +856,14 @@
        "h": 200,
        "arc": "clear",
        "ruler": true,
-       "rulerAt": "Run",
-       "jumpAt": "yourself.",
+       "rulerAt": {
+        "at": "Run",
+        "snap": "beat"
+       },
+       "jumpAt": {
+        "at": "yourself.",
+        "snap": "beat"
+       },
        "labels": [
         {
          "text": "$ npm test · YOURS",
@@ -873,7 +906,10 @@
      ],
      "on": 4
     },
-    "stampAt": "Comment",
+    "stampAt": {
+     "at": "Comment",
+     "snap": "beat"
+    },
     "stampX": 760,
     "stampY": 1150,
     "items": [
@@ -890,8 +926,14 @@
        "h": 200,
        "arc": "clear",
        "bolts": true,
-       "boltsAt": "Bolt",
-       "jumpAt": "hard"
+       "boltsAt": {
+        "at": "Bolt",
+        "snap": "beat"
+       },
+       "jumpAt": {
+        "at": "hard",
+        "snap": "beat"
+       }
       },
       "x": 330,
       "y": 960,
@@ -901,5 +943,6 @@
    },
    "music": "code-pulse"
   }
- ]
+ ],
+ "cuts": "beat"
 }
