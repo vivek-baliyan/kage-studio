@@ -251,6 +251,8 @@ The route through the world follows the script. It stops wherever the script mak
 
 Engine-upgrade Phase 3 (beat grid per cue with `beats.py`, `arrangeCue` on bar lines, the cue's own ending) plus reel-tips A1: the `music <slug>` command writes `out/music.json` before render, `mix` reads it, and `all` runs voice → music → render → mix → review → package. Run `beats.py` on `code-pulse/envision.mp3` first; it is not an ACE-Step take, so expect `grid: "loose"` and check by ear.
 
+- [x] Built 2026-12-06: `engine/pipeline/beats.py` writes `bpm`, `beat`, `bars`, `barDb`, `ending`, `stop`, `drift` and `grid` into `cues.json` (a least-squares beat grid; tight when intervals vary ≤ 4 %, p90 drift ≤ 35 ms, ACE-Step takes at 112 ± 2 BPM, ≥ 4 bars). `arrangeCue` in `audio.mjs` lays a tight cue on bar lines from the scene's `music.hit` word, repeats a level-stable loop and ends on the cue's own ending when it ends the video (fades out when the segment is shorter than the ending); a loose cue mixes exactly as before. `cli.mjs music <slug>` writes `out/music.json`; `mix` reruns it when it is older than `scenes.json`, `timings.json` or `cues.json`; `all` runs it after voice. Envision measured tight (99 BPM), not loose; 5 of 10 cues are tight. Check by ear: the downbeat phase and the sabotage remix (−14.5 LUFS, no silence).
+
 ### Phase 5: Sound effects
 
 Engine-upgrade Phase 2. CodeShinobi's kit is the Earshot `ui` set plus a short whoosh and a tick for 3D cuts; the owner listens before anything is approved. Defaults written into `channel.md` "Sound" (Phase 1) and `brand.json`.

@@ -2,7 +2,7 @@
 
 Run: uv run --project engine/tools/ACE-Step-1.5 python engine/pipeline/music.py --mood story-calm --takes 3 [--duration 30]
 On a 16 GB Mac keep --duration at 30 and run nothing else GPU-heavy meanwhile (60–90 s takes ran out of MPS memory).
-Each take is appended to assets/music/cues.json with approved=false. The owner listens and approves with:
+Each take is appended to assets/music/cues.json with approved=false; then run engine/pipeline/beats.py <id> for its beat grid. The owner listens and approves with:
      node engine/src/cli.mjs approve-cue <id>
 """
 import argparse, json, os, shutil, sys, time

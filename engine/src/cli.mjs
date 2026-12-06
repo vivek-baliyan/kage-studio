@@ -5,9 +5,12 @@
 //   voice <slug>            narration (Kokoro, or the scenes.json "voice" profile) -> voice.wav + timings.json
 //   evidence <slug>         Shorts: run each terminal scene's command (cwd relative to assets/), save its output to assets/evidence/<id>.json
 //   render <slug> [--preview] frames -> out/video-silent.mp4 (--preview: placeholder timings, no voice -> out/video-preview.mp4)
-//   mix <slug>              music cues + voice -> out/mix.wav (-14 LUFS)
+//   music <slug>            picks the cues and lays each on its bar lines (assets/music/cues.json grids from
+//                           engine/pipeline/beats.py) -> out/music.json, with the beat and bar grid in film seconds
+//   mix <slug>              out/music.json + voice -> out/mix.wav (-14 LUFS); runs music first when music.json is
+//                           missing or older than scenes.json, timings.json or cues.json
 //   package <slug>          out/: video.mp4, captions.srt, description.md, CREDITS, contact.jpg; fails if loudness is off
-//   all <slug>              voice -> validate --post -> render -> review --strict -> mix -> package -> review --strict
+//   all <slug>              voice -> validate --post -> music -> render -> review --strict -> mix -> package -> review --strict
 //   review <slug|file.mp4> [--strict] [--short] [--script timings.json]  motion, cuts and pops, black and silence,
 //                           loudness and true peak, brand palette and leak colour, text (size, clipped, overlap, safe
 //                           box, reading time), speech (Whisper vs the script) -> out/review.json, review.jpg, cuts.jpg
@@ -27,7 +30,7 @@ import { sceneSpans } from './timeline.js';
 import { captionGroups } from './captions.js';
 import { shortCaptionGroups, placeholderTimings } from './short/frame.js';
 import { captureFrames, encodeVideo, requireFfmpeg, auditText, auditLeak } from './render/capture.mjs';
-import { pickCues, runMix, measureLoudness } from './audio.mjs';
+import { pickCues, arrangeCue, moodOf, runMix, measureLoudness } from './audio.mjs';
 import { toSrt, buildDescription, buildShortDescription, writeCredits, contactSheet } from './package.mjs';
 import { LIMITS, motionReport, measureDiffs, videoInfo, reviewSheet, pops, cutSheet, measureBasics, basicsFindings, measurePalette, paletteFindings, leakFindings } from './review.mjs';
 import { textFindings, ROLE_SELECTOR, roleOf } from './textcheck.js';
@@ -80,6 +83,20 @@ function previousVideo(slug) {
   const dirs = allVideos().filter(v => v.slug !== slug && existsSync(join(v.dir, 'scenes.json'))).map(v => v.dir);
   dirs.sort((a, b) => statSync(join(b, 'scenes.json')).mtimeMs - statSync(join(a, 'scenes.json')).mtimeMs);
   return dirs[0] ?? null;
+}
+
+// Film time of a music segment's first downbeat: the scene's music.hit word (a "word" or "word#n" at or after the
+// segment start), else the first word spoken in the segment, else the segment start.
+const normW = w => String(w).toLowerCase().replace(/[^\p{L}\p{N}']/gu, '');
+function hitOf(scene, seg, timings = []) {
+  const inSeg = timings.filter(w => w.start >= seg.start - 1e-3 && w.start < seg.end);
+  const spec = typeof scene?.music === 'object' ? scene.music.hit : null;
+  if (spec) {
+    const [word, nth] = spec.split('#'), hits = inSeg.filter(w => normW(w.text) === normW(word)), h = hits[(nth ? +nth : 1) - 1];
+    if (!h) die(`${scene.id}: music.hit '${spec}' is not a word in its music segment (${seg.start}–${seg.end} s)`);
+    return h.start;
+  }
+  return inSeg[0]?.start ?? seg.start;
 }
 
 const cmds = {
@@ -153,14 +170,29 @@ const cmds = {
     encodeVideo({ framesDir: frames, fps: 24, out: out(slug, file) });
     console.log(`render: ${n} frames in ${((Date.now() - t0) / 1000).toFixed(0)} s -> out/${file}`);
   },
-  async mix(slug) {
+  async music(slug) {
     const data = load(slug, true), { scenes, spans } = await spansOf(slug, data);
-    const cues = readJ(MUSIC).map(c => ({ ...c, file: join(ROOT, c.file) }));
+    const cues = readJ(MUSIC), byId = Object.fromEntries(cues.map(c => [c.id, c]));
     const prev = previousVideo(slug), prevIds = prev && existsSync(join(prev, 'cues-used.json')) ? readJ(join(prev, 'cues-used.json')) : [];
     let picked; try { picked = pickCues(scenes, spans, cues, prevIds); } catch (e) { die(e.message); }
-    runMix({ voice: need(slug, 'out/voice.wav'), voiceOffset: data.intro ?? 2.6, cues: picked, duration: spans[spans.length - 1].end, out: out(slug, 'mix.wav') });
+    const end = spans[spans.length - 1].end;
+    const segments = picked.map((c, i) => {
+      const scene = scenes.find(s => s.id === c.scene), hit = hitOf(scene, c, data.timings);
+      const a = arrangeCue(byId[c.id], c.start, c.end, { hit, endsVideo: i === picked.length - 1 });
+      return { id: c.id, file: c.file, mood: moodOf(scene?.music), start: c.start, end: c.end, hit, ...(c.duck === false && { duck: false }), ...a };
+    });
+    writeFileSync(out(slug, 'music.json'), JSON.stringify({ duration: end, segments }, null, 1));
     writeFileSync(join(vdir(slug), 'cues-used.json'), JSON.stringify(picked.map(c => c.id)));
-    console.log(`out/mix.wav: ${picked.map(c => c.id).join(', ')}`);
+    for (const g of segments) console.log(`  ${g.id} ${g.start}–${g.end} s: ${g.pieces ? `${g.pieces.length} piece(s) on bar lines, first downbeat ${g.hit} s, ${g.bpm} BPM` : `trimmed (${g.why})`}`);
+    console.log(`out/music.json: ${segments.length} segment(s)`);
+  },
+  async mix(slug) {
+    const data = load(slug, true), mj = join(out(slug), 'music.json');
+    const stale = !existsSync(mj) || ['scenes.json', 'timings.json'].map(f => join(vdir(slug), f)).concat(MUSIC).some(f => existsSync(f) && statSync(f).mtimeMs > statSync(mj).mtimeMs);
+    if (stale) await cmds.music(slug);
+    const { duration, segments } = readJ(mj);
+    runMix({ voice: need(slug, 'out/voice.wav'), voiceOffset: data.intro ?? 2.6, cues: segments.map(g => ({ ...g, file: join(ROOT, g.file) })), duration, out: out(slug, 'mix.wav') });
+    console.log(`out/mix.wav: ${segments.map(c => c.id).join(', ')}`);
   },
   async package(slug) {
     requireFfmpeg();
@@ -186,7 +218,7 @@ const cmds = {
     console.log(`package: out/video.mp4 (${data.format === 'short' ? `${dur.toFixed(1)} s` : `${(dur / 60).toFixed(1)} min`}, ${lufs} LUFS), captions.srt, description.md, CREDITS, contact.jpg`);
   },
   async all(slug) {
-    cmds.voice(slug); await cmds.validate(slug, '--post'); await cmds.render(slug); await cmds.review(slug, '--strict'); await cmds.mix(slug); await cmds.package(slug); await cmds.review(slug, '--strict');
+    cmds.voice(slug); await cmds.validate(slug, '--post'); await cmds.music(slug); await cmds.render(slug); await cmds.review(slug, '--strict'); await cmds.mix(slug); await cmds.package(slug); await cmds.review(slug, '--strict');
   },
   // Measures, then says what to look at (out/review.json, hard failures first). The newest of video.mp4 /
   // video-silent.mp4 / video-preview.mp4, or any mp4 path (--short for the Shorts limits, --script timings.json to
