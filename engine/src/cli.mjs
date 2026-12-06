@@ -13,7 +13,10 @@
 //                           box, reading time), speech (Whisper vs the script) -> out/review.json, review.jpg, cuts.jpg
 //   still <slug> <scene> <t> [--preview] one frame -> out/still.jpg (approval frames for new characters)
 //   approve-cue <id>        mark an assets/music cue approved after listening
+//   still <slug> <t>        3D videos: one frame at t seconds (or a scene id) -> out/still.jpg
 // <slug> is found in films/<channel>/<slug>/ or shorts/<channel>/<slug>/ (fixtures: engine/fixtures/_<name>/).
+// A folder with scene3d.js is a 3D Short (engine/kit3d): render and still run engine/kit3d/render.mjs (theme from
+// scenes.json), mix takes one scene per shot (engine/src/kit3d.mjs), validate adds the 3D checks.
 import { readFileSync, writeFileSync, existsSync, statSync, copyFileSync, mkdirSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join, relative, basename, dirname } from 'node:path';
@@ -29,6 +32,8 @@ import { toSrt, buildDescription, buildShortDescription, writeCredits, contactSh
 import { LIMITS, motionReport, measureDiffs, videoInfo, reviewSheet, pops, cutSheet, measureBasics, basicsFindings, measurePalette, paletteFindings, leakFindings } from './review.mjs';
 import { textFindings, ROLE_SELECTOR, roleOf } from './textcheck.js';
 import { transcribe, missedWords, whisperAvailable } from './speech.mjs';
+import { is3d, loadScene3d, spans3d, validate3d } from './kit3d.mjs';
+import { BRAND } from './brand.js';
 
 const readJ = p => JSON.parse(readFileSync(p, 'utf8'));
 const die = msg => { console.error(msg); process.exit(1); };
@@ -59,6 +64,17 @@ function previewTimings(slug) {
   writeFileSync(join(vdir(slug), 'timings-preview.json'), JSON.stringify(placeholderTimings(lines, { intro: data.intro ?? 0.3 }), null, 1));
   return 'timings-preview.json';
 }
+// Scene spans: the 2D timeline, or for a 3D video one per shot (kit3d.mjs spans3d). Also returns the mix scenes.
+async function spansOf(slug, data) {
+  if (!is3d(vdir(slug))) return { scenes: data.scenes, spans: sceneSpans(data, data.timings) };
+  const { meta } = await loadScene3d(vdir(slug));
+  try { return spans3d(meta, data?.scenes ?? []); } catch (e) { die(e.message); }
+}
+// engine/kit3d/render.mjs on this video; the theme comes from scenes.json there
+function render3d(slug, ...args) {
+  const r = spawnSync('node', [join(ROOT, 'engine', 'kit3d', 'render.mjs'), vdir(slug), ...args], { stdio: 'inherit', cwd: ROOT });
+  if (r.status !== 0) die(`engine/kit3d/render.mjs ${args.join(' ')} failed`);
+}
 // The folder of the newest other video (films and shorts), for opening and music variety.
 function previousVideo(slug) {
   const dirs = allVideos().filter(v => v.slug !== slug && existsSync(join(v.dir, 'scenes.json'))).map(v => v.dir);
@@ -73,7 +89,13 @@ const cmds = {
     writeFileSync(join(vdir(slug), 'lines.json'), JSON.stringify(lines, null, 1));
     console.log(`lines.json: ${lines.length} lines`);
   },
-  validate(slug, flag) {
+  async validate(slug, flag) {
+    if (is3d(vdir(slug))) {
+      const out = await validate3d(vdir(slug), { stage: flag === '--post' ? 'post-voice' : 'pre-voice' });
+      out.forEach(l => console.log(l));
+      if (out.some(l => !l.startsWith('warn:'))) process.exit(1);
+      return console.log(`validate ${flag === '--post' ? '--post ' : ''}${slug} (3D): ok`);
+    }
     const post = flag === '--post', data = load(slug, post), prev = previousVideo(slug);
     const research = existsSync(join(vdir(slug), 'research.md')) ? readFileSync(join(vdir(slug), 'research.md'), 'utf8') : '';
     const previousOpening = prev && data.format !== 'short' ? readJ(join(prev, 'scenes.json')).scenes.find(s => s.type === 'stage')?.actions?.[0]?.move : null;
@@ -118,6 +140,11 @@ const cmds = {
     }
   },
   async render(slug, flag) {
+    if (is3d(vdir(slug))) {
+      // picture only; the sound comes from mix and package. --preview: one motion-blur sample, no voice needed
+      render3d(slug, '--silent', ...(flag === '--preview' ? ['--mb', '1', '--out', 'video-preview.mp4'] : ['--out', 'video-silent.mp4']));
+      return;
+    }
     const preview = flag === '--preview', tf = preview ? previewTimings(slug) : true;
     const data = load(slug, tf), spans = sceneSpans(data, data.timings), to = spans[spans.length - 1].end;
     const t0 = Date.now(), frames = out(slug, preview ? 'frames-preview' : 'frames'), file = preview ? 'video-preview.mp4' : 'video-silent.mp4';
@@ -126,18 +153,18 @@ const cmds = {
     encodeVideo({ framesDir: frames, fps: 24, out: out(slug, file) });
     console.log(`render: ${n} frames in ${((Date.now() - t0) / 1000).toFixed(0)} s -> out/${file}`);
   },
-  mix(slug) {
-    const data = load(slug, true), spans = sceneSpans(data, data.timings);
+  async mix(slug) {
+    const data = load(slug, true), { scenes, spans } = await spansOf(slug, data);
     const cues = readJ(MUSIC).map(c => ({ ...c, file: join(ROOT, c.file) }));
     const prev = previousVideo(slug), prevIds = prev && existsSync(join(prev, 'cues-used.json')) ? readJ(join(prev, 'cues-used.json')) : [];
-    let picked; try { picked = pickCues(data.scenes, spans, cues, prevIds); } catch (e) { die(e.message); }
+    let picked; try { picked = pickCues(scenes, spans, cues, prevIds); } catch (e) { die(e.message); }
     runMix({ voice: need(slug, 'out/voice.wav'), voiceOffset: data.intro ?? 2.6, cues: picked, duration: spans[spans.length - 1].end, out: out(slug, 'mix.wav') });
     writeFileSync(join(vdir(slug), 'cues-used.json'), JSON.stringify(picked.map(c => c.id)));
     console.log(`out/mix.wav: ${picked.map(c => c.id).join(', ')}`);
   },
-  package(slug) {
+  async package(slug) {
     requireFfmpeg();
-    const data = load(slug, true), spans = sceneSpans(data, data.timings), dur = spans[spans.length - 1].end, d = vdir(slug), o = out(slug);
+    const data = load(slug, true), { spans } = await spansOf(slug, data), dur = spans[spans.length - 1].end, d = vdir(slug), o = out(slug);
     // the picture must have been reviewed since it was rendered, with no broken text and no missing words
     const rj = join(o, 'review.json'), silent = need(slug, 'out/video-silent.mp4');
     if (!existsSync(rj) || statSync(rj).mtimeMs < statSync(silent).mtimeMs) die(`out/video-silent.mp4 is newer than out/review.json; run review ${slug} first`);
@@ -159,7 +186,7 @@ const cmds = {
     console.log(`package: out/video.mp4 (${data.format === 'short' ? `${dur.toFixed(1)} s` : `${(dur / 60).toFixed(1)} min`}, ${lufs} LUFS), captions.srt, description.md, CREDITS, contact.jpg`);
   },
   async all(slug) {
-    cmds.voice(slug); cmds.validate(slug, '--post'); await cmds.render(slug); await cmds.review(slug, '--strict'); cmds.mix(slug); cmds.package(slug); await cmds.review(slug, '--strict');
+    cmds.voice(slug); await cmds.validate(slug, '--post'); await cmds.render(slug); await cmds.review(slug, '--strict'); await cmds.mix(slug); await cmds.package(slug); await cmds.review(slug, '--strict');
   },
   // Measures, then says what to look at (out/review.json, hard failures first). The newest of video.mp4 /
   // video-silent.mp4 / video-preview.mp4, or any mp4 path (--short for the Shorts limits, --script timings.json to
@@ -179,13 +206,13 @@ const cmds = {
       video = found.sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0]; sheet = out(slug, 'review.jpg');
       timingsFile = video.endsWith('video-preview.mp4') ? 'timings-preview.json' : 'timings.json';
       data = existsSync(join(d, timingsFile)) ? load(slug, timingsFile) : null;
-      short = readJ(need(slug, 'scenes.json')).format === 'short';
+      short = is3d(d) || readJ(need(slug, 'scenes.json')).format === 'short';
     }
     const { fps, duration } = videoInfo(video), diffs = measureDiffs(video), r = motionReport(diffs, fps, short ? LIMITS.short : LIMITS.film);
     reviewSheet(video, sheet, duration);
     console.log(`review: ${relative(ROOT, video)} (${short ? 'short' : 'film'}, ${duration.toFixed(1)} s): first move ${r.firstMove == null ? 'never' : `${r.firstMove.toFixed(2)} s`}, end hold ${r.endHold.toFixed(1)} s, ${r.deadAir.length} dead-air stretch(es)`);
     for (const p of r.problems) F.push({ kind: 'motion', severity: 'warn', t: null, text: '', fix: p });
-    const spans = data ? sceneSpans(data, data.timings) : [], cuts = spans.slice(1).map(s => s.start);
+    const three = !!d && is3d(d), spans = data ? (await spansOf(slug, data)).spans : [], cuts = spans.slice(1).map(s => s.start);
     const sceneAt = t => t == null ? null : spans.find(s => t >= s.start && t < s.end)?.id ?? null;
     F.push(...pops(diffs, fps, { cuts }));
     const cs = d && cuts.length ? cutSheet(video, out(slug, 'cuts.jpg'), cuts, fps, duration) : null;
@@ -194,11 +221,18 @@ const cmds = {
     F.push(...basicsFindings({ ...basics, duration, short }));
     // brand checks, when the channel has a brand.json: palette, leak colour, text floors and the safe box
     const channel = d ? basename(dirname(d)) : null, brandFile = channel && join(ROOT, 'channels', channel, 'brand.json');
-    const brand = brandFile && existsSync(brandFile) ? readJ(brandFile) : null;
+    // a 3D video takes the brand the kit renders with (engine/src/brand.js) when its folder has no channel brand
+    const brand = brandFile && existsSync(brandFile) ? readJ(brandFile) : three ? BRAND : null;
     if (brand) {
       const th = { ...brand.themes[data?.theme ?? brand.defaultTheme] };
       F.push(...paletteFindings(measurePalette(video, duration, th)));
-      if (data) {
+      if (data && three) {
+        // the HUD is DOM text over the canvas: render.mjs --audit measures it the same way as 2D (text drawn into the
+        // 3D scene is pixels and is not measured). No leak check: the stage grade paints warm pixels by itself.
+        render3d(slug, '--audit', '0.25');
+        const samples = readJ(out(slug, 'text-audit.json')).map(s => ({ t: s.t, items: s.items.map(({ cls, tagged, ...i }) => ({ ...i, role: roleOf(cls, tagged) })) }));
+        F.push(...textFindings(samples, { brand, frame: size(data) }));
+      } else if (data) {
         const page = { root: ROOT, slug, dir: relative(ROOT, d), ...size(data), timings: timingsFile === 'timings.json' ? undefined : timingsFile };
         const times = Array.from({ length: Math.floor(duration / 0.25) }, (_, k) => k * 0.25);
         F.push(...textFindings(await auditText({ ...page, times, selector: ROLE_SELECTOR, roleOf }), { brand, frame: size(data) }));
@@ -239,6 +273,19 @@ const cmds = {
     return { ...r, findings: F };
   },
   async still(slug, sceneId, t, flag) {
+    if (is3d(vdir(slug))) {
+      // still <slug> <t> or <scene id> [t]: t in video seconds (a scene id: its cut-in + 1 s, or + t)
+      let at = Number(sceneId);
+      if (Number.isNaN(at)) {
+        const data = existsSync(join(vdir(slug), 'scenes.json')) ? readJ(join(vdir(slug), 'scenes.json')) : {};
+        const sp = (await spansOf(slug, data)).spans.find(s => s.id === sceneId);
+        if (!sp) die(`unknown scene '${sceneId}' (give a time in seconds or a scenes.json scene id)`);
+        at = sp.start + (t != null && t !== '--preview' ? Number(t) : 1);
+      }
+      render3d(slug, '--still', String(at));
+      copyFileSync(out(slug, `stills/${at.toFixed(2)}.jpg`), out(slug, 'still.jpg'));
+      return console.log(`out/still.jpg at ${at.toFixed(2)} s`);
+    }
     if (t === '--preview') [t, flag] = [undefined, t];
     const tf = flag === '--preview' ? previewTimings(slug) : true;
     const data = load(slug, tf), k = data.scenes.findIndex(s => s.id === sceneId);

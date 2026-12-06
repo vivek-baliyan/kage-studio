@@ -79,8 +79,8 @@ export async function captureFrames({ width = 1920, height = 1080, fps = 24, fro
 // Runs in the page: every visible piece of text in the frame, grouped by the block it belongs to (the nearest element
 // matching sel, see textcheck.js ROLE_SELECTOR). Size is the smallest font size in the block times its on-screen scale;
 // the text is the block's own text (not that of blocks inside it); the box is the union of the text's own boxes (not the block's, which may span the frame), and boxes the line boxes themselves; opacity is the most opaque
-// word's (words fade in one by one); clipped when an element between the text and its block hides overflowing text.
-function collectText(sel) {
+// word's (words fade in one by one); a block's data-text, when set, is its text (text drawn as styled runs); clipped when an element between the text and its block hides overflowing text.
+export function collectText(sel) {
   const root = document.getElementById('f') ?? document.body, blocks = new Map();
   const opacityOf = el => { let o = 1; for (let e = el; e && e !== document.documentElement; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none') return 0; o *= +cs.opacity; } return o; };
   const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -111,7 +111,7 @@ function collectText(sel) {
   const r1 = x => Math.round(x * 10) / 10, list = [...blocks.values()];
   // within: the blocks this one sits inside (a chip inside a log line); they are not checked against each other for overlap
   return list.map((b, i) => ({ id: i, within: list.flatMap((a, j) => a.block !== b.block && a.block.contains(b.block) ? [j] : []),
-    text: b.text.replace(/\s+/g, ' ').trim(), cls: [...(b.block.classList ?? [])], tagged: b.block.getAttribute('data-text-role'),
+    text: (b.block.dataset?.text ?? b.text).replace(/\s+/g, ' ').trim(), cls: [...(b.block.classList ?? [])], tagged: b.block.getAttribute('data-text-role'),
     size: r1(b.size), x: r1(b.x0), y: r1(b.y0), w: r1(b.x1 - b.x0), h: r1(b.y1 - b.y0), opacity: Math.round(b.opacity * 100) / 100, clipped: b.clipped, boxes: b.boxes }));
 }
 

@@ -215,8 +215,10 @@ Tasks as written in `2026-12-05-engine-upgrade.md`, Phase 0 (baseline with Expla
 
 Tasks as in engine-upgrade Phase 1K (one entry point through `cli.mjs`, words from `timings.json`, silent render then the normal mix, scenes for the mix, validation, accent check). Added:
 - [x] HUD in the skeleton: progress bar inside the safe box (it moves from y 1544 to the caption/source band), bar flags and series name at least 28 px, fonts from D1.
-- [ ] `--theme` comes from `scenes.json` `"theme"` like every other video; no flag needed.
-- [ ] The kit's grey props (`props.js` card fills) map through the ground–ink mix, not fixed greys.
+- [x] `--theme` comes from `scenes.json` `"theme"` like every other video; no flag needed.
+- [x] The kit's grey props (`props.js` card fills) map through the ground–ink mix, not fixed greys (`tone(k)` in `util.js`).
+- [x] Built 2026-12-06: `engine/src/kit3d.mjs` (`is3d`, `spans3d`, `validate3d`, `warmProps`); `cli.mjs` `render`/`still`/`validate`/`mix`/`review`/`package`/`all` take a 3D folder; captions from `timings.json` (`kit3d/src/words.js`); silent render then the normal mix; `render.mjs --audit` feeds the text audit (titles as card, captions as caption, bar as ui); tests in `engine/tests/kit3d.test.js`. `cli.mjs all _kit3d`: −14.5 LUFS, −2.8 dBTP, 10/10 words, 0 hard fails. `proof-3d-opening` stills match HEAD (PSNR 48–53 dB).
+- [ ] Open from the first run: the kit's captions are 58 px, under the 65 px caption floor (warning). Text drawn into canvas textures (the paper) is not audited.
 
 ### Phase 3b: 3D shots planned from the script and the study
 

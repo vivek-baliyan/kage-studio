@@ -1,5 +1,6 @@
 {
  "kathputli": { "engine": "kokoro", "voice": "hm_omega", "speed": 0.92, "lexicon": "lexicon.json" },
+ "test-en": { "engine": "kokoro", "voice": "af_heart", "speed": 1, "_about": "English test voice for engine fixtures (_kit3d); not for publishing" },
  "katha-shankh": {
   "engine": "elevenlabs",
   "voice_id_env": "ELEVENLABS_VOICE_ID_KATHASHANK",

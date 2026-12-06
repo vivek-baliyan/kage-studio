@@ -39,7 +39,7 @@ def phrases(line):
 def main(slug, voice="hm_omega", speed=0.92):
     import numpy as np
     import soundfile as sf
-    if not shutil.which("espeak-ng"):
+    if voice[0] not in "ab" and not shutil.which("espeak-ng"):  # English (a, b) phonemises without it
         sys.exit("espeak-ng missing: brew install espeak-ng")
     from kokoro import KPipeline
 
@@ -49,7 +49,7 @@ def main(slug, voice="hm_omega", speed=0.92):
     intro = json.loads((vdir / "scenes.json").read_text()).get("intro", 2.6) if (vdir / "scenes.json").exists() else 2.6
     lexf = ASSETS / "voices" / "lexicon.json"
     lex = json.loads(lexf.read_text()) if lexf.exists() else {}
-    pipe = KPipeline(lang_code="h", repo_id="hexgrad/Kokoro-82M")
+    pipe = KPipeline(lang_code=voice[0], repo_id="hexgrad/Kokoro-82M")  # Kokoro voice names start with their language: h Hindi, a US English, b UK English
 
     def speak(text):
         audio = np.concatenate([r.audio.numpy() for r in pipe(apply_lexicon(text, lex), voice=voice, speed=speed)])

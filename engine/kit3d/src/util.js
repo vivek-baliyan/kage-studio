@@ -16,3 +16,11 @@ export function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 |
 export function parseWords(s) {
   return s.trim().split('|').map(x => { const [t, ...w] = x.trim().split(' '); return { t: +t, w: w.join(' ').replace(/[.,]$/, '') }; });
 }
+/**
+ * The grey for brand shade k (percent from ground to ink, as in brand.js shade()): the theme grade in stage.js maps
+ * grey luminance l to mix(ground, ink, (l - .045) / .955), so a prop painted tone(k) lands on that shade. Use it for
+ * every grey in a prop, never a fixed hex. Returns '#rrggbb'; toneHex(k) returns the number for THREE colours.
+ * (Lit, tone-mapped surfaces land near the shade, not on it: the lights add and take away.)
+ */
+export const toneHex = k => { const v = Math.round(255 * (.045 + .955 * clamp(k / 100))); return (v << 16) | (v << 8) | v; };
+export const tone = k => '#' + toneHex(k).toString(16).padStart(6, '0');

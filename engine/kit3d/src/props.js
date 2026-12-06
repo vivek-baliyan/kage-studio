@@ -1,15 +1,17 @@
 // Reusable 3D props. main.js binds each one to the kit, so a scene calls kit.phone({...}), kit.track({...}), ….
 // Every prop adds itself to the scene (or to opts.parent) and returns its parts plus small helpers;
 // the scene's update(t) does the animating. Glowing parts use kit.glowMat, so they bloom.
+// Greys are brand shades: tone(k) / toneHex(k) (util.js), k percent from ground to ink, so the theme grade lands them on
+// the channel's mix. No fixed grey hex in this file.
 import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { W, H, rng } from './util.js';
+import { W, H, rng, tone, toneHex } from './util.js';
 import { rr, canvasTex, outline, texPlane } from './draw.js';
 
 // ---------- card art (feed cards, phone screen) ----------
-export function drawVideoCard(g, w, h, bg = '#2e2e2e', icon = '#747474', bars = '#6a6a6a') {
+export function drawVideoCard(g, w, h, bg = tone(14), icon = tone(43), bars = tone(39)) {
   g.clearRect(0, 0, w, h); g.fillStyle = bg; rr(g, 0, 0, w, h, 34); g.fill();
   g.fillStyle = icon; g.beginPath(); g.moveTo(w * .58, h * .2); g.lineTo(w * .7, h * .27); g.lineTo(w * .58, h * .34); g.fill();
   g.beginPath(); g.arc(w * .5, h * .42, w * .1, 0, 7); g.fill();
@@ -17,17 +19,17 @@ export function drawVideoCard(g, w, h, bg = '#2e2e2e', icon = '#747474', bars = 
   g.fillStyle = bars; rr(g, w * .22, h * .78, w * .56, h * .035, 9); g.fill();
   rr(g, w * .22, h * .84, w * .38, h * .028, 8); g.fill(); rr(g, w * .22, h * .89, w * .24, h * .028, 8); g.fill();
 }
-export function drawTextCard(g, w, h, bg = '#282828', bars = '#ececec') {
+export function drawTextCard(g, w, h, bg = tone(12), bars = tone(92)) {
   g.clearRect(0, 0, w, h); g.fillStyle = bg; rr(g, 0, 0, w, h, 30); g.fill();
   g.fillStyle = bars; rr(g, w * .14, h * .18, w * .64, h * .07, 14); g.fill();
-  g.fillStyle = '#8c8c8c'; rr(g, w * .14, h * .33, w * .42, h * .055, 12); g.fill(); rr(g, w * .14, h * .45, w * .26, h * .055, 12); g.fill();
+  g.fillStyle = tone(53); rr(g, w * .14, h * .33, w * .42, h * .055, 12); g.fill(); rr(g, w * .14, h * .45, w * .26, h * .055, 12); g.fill();
 }
 
 // ---------- scenery: lights, floor, back wall, dust ----------
 /** opts: floorY, ambient, key, spot (false to skip), wall (false to skip), dust (count, 0 to skip) */
 export function scenery(kit, o = {}) {
   const { scene } = kit;
-  o = { floorY: -1.45, ambient: .55, key: 1.6, spot: true, wall: true, dust: 420, floor: 0x2a2a2a, ...o };
+  o = { floorY: -1.45, ambient: .55, key: 1.6, spot: true, wall: true, dust: 420, floor: toneHex(13), ...o };
   scene.add(new THREE.AmbientLight(0xffffff, o.ambient));
   const key = new THREE.DirectionalLight(0xffffff, o.key); key.position.set(2.5, 4, 5); scene.add(key);
   let spot = null;
@@ -35,13 +37,13 @@ export function scenery(kit, o = {}) {
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 30), new THREE.MeshStandardMaterial({ color: o.floor, roughness: .45, metalness: .15 }));
   floor.rotation.x = -Math.PI / 2; floor.position.set(0, o.floorY, -6); scene.add(floor);
   let wall = null;
-  if (o.wall) { wall = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 40), new THREE.MeshStandardMaterial({ color: 0x141414, roughness: .9 })); wall.position.set(0, 0, -1.6); wall.scale.x = 1.25; scene.add(wall); }
+  if (o.wall) { wall = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 40), new THREE.MeshStandardMaterial({ color: toneHex(4), roughness: .9 })); wall.position.set(0, 0, -1.6); wall.scale.x = 1.25; scene.add(wall); }
   let dust = null;
   if (o.dust) {
     const r = rng(7), n = o.dust, pos = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) { pos[i * 3] = (r() - .5) * 8; pos[i * 3 + 1] = -15 + r() * 22; pos[i * 3 + 2] = -4 + r() * 6.5; }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    dust = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xbbbbbb, size: 2.4, sizeAttenuation: false, transparent: true, opacity: .55 })); scene.add(dust);
+    dust = new THREE.Points(g, new THREE.PointsMaterial({ color: toneHex(72), size: 2.4, sizeAttenuation: false, transparent: true, opacity: .55 })); scene.add(dust);
   }
   return {
     key, spot, floor, wall, dust,
@@ -88,11 +90,11 @@ export function phone(kit, o = {}) {
   o = { w: 1.1, h: 1.85, pill: 'SKIP', light: true, ...o };
   const group = new THREE.Group(); kit.scene.add(group);
   const screen = canvasTex(440, 740, o.screen ?? ((g, w, h) => {
-    g.fillStyle = 'rgba(30,30,30,.92)'; rr(g, 0, 0, w, h, 48); g.fill();
-    g.fillStyle = '#7a7a7a'; g.beginPath(); g.moveTo(w * .58, h * .25); g.lineTo(w * .7, h * .3); g.lineTo(w * .58, h * .35); g.fill();
+    g.fillStyle = tone(7) + 'eb'; rr(g, 0, 0, w, h, 48); g.fill();
+    g.fillStyle = tone(45); g.beginPath(); g.moveTo(w * .58, h * .25); g.lineTo(w * .7, h * .3); g.lineTo(w * .58, h * .35); g.fill();
     g.beginPath(); g.arc(w * .5, h * .43, w * .11, 0, 7); g.fill(); rr(g, w * .34, h * .52, w * .32, h * .16, w * .12); g.fill();
-    g.fillStyle = '#d9d9d9'; rr(g, w * .14, h * .77, w * .68, 18, 9); g.fill();
-    g.fillStyle = '#9a9a9a'; rr(g, w * .14, h * .82, w * .4, 15, 8); g.fill(); rr(g, w * .14, h * .86, w * .26, 15, 8); g.fill();
+    g.fillStyle = tone(84); rr(g, w * .14, h * .77, w * .68, 18, 9); g.fill();
+    g.fillStyle = tone(59); rr(g, w * .14, h * .82, w * .4, 15, 8); g.fill(); rr(g, w * .14, h * .86, w * .26, 15, 8); g.fill();
   })).tex;
   const body = texPlane(o.w, o.h, screen); group.add(body);
   const edgeMat = kit.glowMat(1.5); const edge = outline(o.w, o.h, 0.13, 0.009, edgeMat); group.add(edge);
@@ -107,9 +109,9 @@ export function phone(kit, o = {}) {
   let pill = null;
   if (o.pill) {
     const tex = canvasTex(380, 120, (g, w, h) => {
-      g.fillStyle = 'rgba(14,14,14,.95)'; rr(g, 6, 6, w - 12, h - 12, 54); g.fill();
-      g.strokeStyle = '#fff'; g.lineWidth = 6; rr(g, 6, 6, w - 12, h - 12, 54); g.stroke();
-      g.fillStyle = '#fff'; g.font = '700 54px JB'; g.textBaseline = 'middle'; g.fillText(o.pill, 46, h / 2 + 3); g.fillText('››', 262, h / 2 + 1);
+      g.fillStyle = tone(1) + 'f2'; rr(g, 6, 6, w - 12, h - 12, 54); g.fill();
+      g.strokeStyle = tone(100); g.lineWidth = 6; rr(g, 6, 6, w - 12, h - 12, 54); g.stroke();
+      g.fillStyle = tone(100); g.font = '700 54px JB'; g.textBaseline = 'middle'; g.fillText(o.pill, 46, h / 2 + 3); g.fillText('››', 262, h / 2 + 1);
     }).tex;
     pill = texPlane(0.78, 0.25, tex); pill.position.set(0.22, 0.28, 0.05); group.add(pill);
   }
@@ -174,7 +176,7 @@ export function brain(kit, o = {}) {
 // ---------- mascot: a pixel sprite of boxes, with a headlight and a dive trail ----------
 /** rows: strings, '#' body, 'o' eye, '.' empty; rows from shadeFrom down use the shade colour. */
 export function mascot(kit, o = {}) {
-  o = { rows: ['.#########.', '.#o#####o#.', '.#o#####o#.', '###########', '.#########.', '.#.#...#.#.'], px: .04, color: 0xe07f5f, shade: 0xc66a4d, eye: 0x161616, shadeFrom: 4, ...o };
+  o = { rows: ['.#########.', '.#o#####o#.', '.#o#####o#.', '###########', '.#########.', '.#.#...#.#.'], px: .04, color: 0xe07f5f, shade: 0xc66a4d, eye: toneHex(4), shadeFrom: 4, ...o };
   const group = new THREE.Group(); kit.scene.add(group);
   const box = new THREE.BoxGeometry(o.px, o.px, o.px * 1.6);
   const mats = { body: new THREE.MeshBasicMaterial({ color: o.color, toneMapped: false }), shade: new THREE.MeshBasicMaterial({ color: o.shade, toneMapped: false }), eye: new THREE.MeshBasicMaterial({ color: o.eye, toneMapped: false }) };
@@ -218,7 +220,7 @@ export function track(kit, o = {}) {
   for (let i = 0; i <= N; i++) pos.push(...left[i].toArray(), ...right[i].toArray());
   for (let i = 0; i < N; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
   const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); rg.setIndex(idx); rg.computeVertexNormals();
-  const road = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: .7, side: THREE.DoubleSide })); group.add(road);
+  const road = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ color: toneHex(6), roughness: .7, side: THREE.DoubleSide })); group.add(road);
   const edgeMat = kit.glowMat(1.4);
   const edges = [left, right].map(pts => { const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.slice(0, N), true), N, 0.0075, 6, true), edgeMat); group.add(m); return m; });
   const dashes = [];
@@ -269,29 +271,29 @@ export function paper(kit, o = {}) {
   function draw(k, showTag) {
     const key = Math.round(k * 200) + (showTag ? 1000 : 0); if (key === drawn) return; drawn = key;
     const g = cv.g, w = 620, h = 800; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 1240, 1600); g.setTransform(2, 0, 0, 2, 0, 0);
-    g.fillStyle = '#e6e6e1'; rr(g, 0, 0, w, h, 26); g.fill();
-    g.fillStyle = '#111'; g.font = 'bold 56px Georgia'; g.textBaseline = 'alphabetic'; g.fillText(o.journal, 40, 84);
-    g.fillStyle = '#555'; g.font = 'bold 17px JB'; g.textAlign = 'right'; g.fillText(o.date, w - 40, 76); g.textAlign = 'left';
-    g.fillStyle = '#9a9a9a'; g.fillRect(40, 102, w - 80, 2.5);
-    g.fillStyle = '#111'; g.font = 'bold 33px Georgia';
+    g.fillStyle = tone(90); rr(g, 0, 0, w, h, 26); g.fill();
+    g.fillStyle = tone(2); g.font = 'bold 56px Georgia'; g.textBaseline = 'alphabetic'; g.fillText(o.journal, 40, 84);
+    g.fillStyle = tone(30); g.font = 'bold 17px JB'; g.textAlign = 'right'; g.fillText(o.date, w - 40, 76); g.textAlign = 'left';
+    g.fillStyle = tone(59); g.fillRect(40, 102, w - 80, 2.5);
+    g.fillStyle = tone(2); g.font = 'bold 33px Georgia';
     o.title.forEach((s, i) => g.fillText(s, 40, 152 + i * 40));
-    g.fillStyle = '#555'; g.font = 'bold 16px JB'; g.fillText(o.authors, 40, 290);
+    g.fillStyle = tone(30); g.font = 'bold 16px JB'; g.fillText(o.authors, 40, 290);
     const x0 = 84, x1 = 560, y0 = 700, y1 = 330;
-    g.strokeStyle = '#222'; g.lineWidth = 3; g.beginPath(); g.moveTo(x0, y1 - 20); g.lineTo(x0, y0); g.lineTo(x1, y0); g.stroke();
-    g.fillStyle = '#555'; g.font = 'bold 15px JB'; g.textAlign = 'center';
+    g.strokeStyle = tone(9); g.lineWidth = 3; g.beginPath(); g.moveTo(x0, y1 - 20); g.lineTo(x0, y0); g.lineTo(x1, y0); g.stroke();
+    g.fillStyle = tone(30); g.font = 'bold 15px JB'; g.textAlign = 'center';
     o.xTicks.forEach(([p, s]) => { g.fillText(s, x0 + p * (x1 - x0), y0 + 24); g.fillRect(x0 + p * (x1 - x0) - 1, y0, 2, 8); });
     g.fillText(o.xLabel, (x0 + x1) / 2, y0 + 56);
     g.save(); g.translate(48, (y0 + y1) / 2); g.rotate(-Math.PI / 2); g.fillText(o.yLabel, 0, 0); g.restore(); g.textAlign = 'left';
     if (k > 0) {
-      g.strokeStyle = '#111'; g.lineWidth = 10; g.lineCap = 'round'; g.beginPath();
+      g.strokeStyle = tone(2); g.lineWidth = 10; g.lineCap = 'round'; g.beginPath();
       for (let i = 0; i <= 100 * k; i++) { const p = i / 100, y = o.curve(p); const X = x0 + 10 + p * (x1 - x0 - 20), Y = y0 - 10 - y * (y0 - y1 - 40); i ? g.lineTo(X, Y) : g.moveTo(X, Y); }
       g.stroke();
     }
     if (showTag && o.tag) {
       const X = x0 + 10 + o.tagAt * (x1 - x0 - 20), Y = y0 - 10 - o.curve(o.tagAt) * (y0 - y1 - 40); // on the curve
-      g.fillStyle = '#111'; g.beginPath(); g.arc(X, Y, 9, 0, 7); g.fill();
+      g.fillStyle = tone(2); g.beginPath(); g.arc(X, Y, 9, 0, 7); g.fill();
       g.font = 'bold 18px JB'; const tw = Math.max(220, g.measureText(o.tag).width + 40);
-      rr(g, X - tw / 2, Y - 62, tw, 40, 20); g.fill(); g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(o.tag, X, Y - 34); g.textAlign = 'left';
+      rr(g, X - tw / 2, Y - 62, tw, 40, 20); g.fill(); g.fillStyle = tone(100); g.textAlign = 'center'; g.fillText(o.tag, X, Y - 34); g.textAlign = 'left';
     }
     cv.tex.needsUpdate = true;
   }

@@ -4,6 +4,7 @@
 //   …&t=3.2                                  draw that time        …&play   loop in real time
 //   …&render=1                               1:1 frame for render.mjs (motion blur 5 by default; &mb=1 to turn off)
 //   …&theme=indigo|graphite|frost|grey        channel grade and HUD colours (none: the brand default; grey: no grade)
+// meta.words missing: captions are built from the video's timings.json and lines.json (src/words.js).
 import * as THREE from 'three';
 import { createStage, THEMES } from './stage.js';
 import { BRAND } from '/engine/src/brand.js';
@@ -12,6 +13,7 @@ import { createHud, themeHud } from './hud.js';
 import * as util from './util.js';
 import * as draw from './draw.js';
 import * as props from './props.js';
+import { autoWords } from './words.js';
 
 const q = new URLSearchParams(location.search);
 const GREY = { ground: '#111111', ink: '#ffffff' };
@@ -21,6 +23,12 @@ async function init() {
   await Promise.all(FONTS.map(async ([fam, file, weight]) => { const f = new FontFace(fam, `url(/fonts/${file})`, { weight }); await f.load(); document.fonts.add(f); }));
   const mod = await import(q.get('video') ?? '/v/scene3d.js');
   const meta = { duration: 12, preview: 0, ...mod.meta };
+  // no hand-written words: captions from the voice (timings.json, lines.json in the video folder), if it has one
+  if (!meta.words) {
+    const get = async f => { const r = await fetch('/v/' + f); return r.ok ? r.json() : null; };
+    const [timings, lines] = await Promise.all([get('timings.json'), get('lines.json')]);
+    if (timings?.length) Object.assign(meta, autoWords(timings, lines ?? []), meta.groups ? { groups: meta.groups } : {});
+  }
   // grey is the ungraded many.talks reference look (white on near-black); every other name is a brand theme
   const tn = q.get('theme') ?? BRAND.defaultTheme;
   if (tn !== 'grey' && !THEMES[tn]) throw new Error(`theme '${tn}' is not grey or one of: ${Object.keys(THEMES).join(', ')}`);

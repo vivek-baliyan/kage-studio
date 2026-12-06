@@ -13,9 +13,9 @@ import { parseWords, prog, lerp, E } from './util.js';
 export function createHud(meta) {
   const root = document.getElementById('hud');
   root.innerHTML = `
-    <div id="title"><span class="ln" id="l1"></span><span class="ln" id="l2"></span><div id="rule"><i></i></div></div>
-    <div id="cap"></div>
-    <div id="bar"><div class="track"><div class="fill"></div><div class="knob"></div><div class="flag"></div></div>
+    <div id="title" data-text-role="card"><span class="ln" id="l1"></span><span class="ln" id="l2"></span><div id="rule"><i></i></div></div>
+    <div id="cap" data-text-role="caption"></div>
+    <div id="bar" data-text-role="ui"><div class="track"><div class="fill"></div><div class="knob"></div><div class="flag"></div></div>
       <div class="ticks"></div><div class="time"></div><div class="name"></div></div>`;
   const $ = s => root.querySelector(s);
   const el = { l1: $('#l1'), l2: $('#l2'), title: $('#title'), rule: $('#rule i'), cap: $('#cap'), bar: $('#bar'),
@@ -33,7 +33,9 @@ export function createHud(meta) {
   let lastTitle = '', lastCap = '';
   const letters = (node, text, k) => {
     const on = Math.floor(k * text.length + 0.001);
-    node.innerHTML = [...text].map((c, i) => `<span class="${i < on ? 'on' : ''}">${c === ' ' ? '&nbsp;' : c}</span>`).join('');
+    // two runs (lit, then not yet lit), so the text reads as words to the review's text audit
+    const run = (str, cls) => str ? `<span class="${cls}">${str.replace(/ /g, '&nbsp;')}</span>` : '';
+    node.innerHTML = run(text.slice(0, on), 'on') + run(text.slice(on), '');
   };
 
   return function update(t) {
@@ -47,6 +49,7 @@ export function createHud(meta) {
       if (key !== lastTitle) {
         lastTitle = key;
         el.l1.style.fontSize = (has2 ? T.size[1] : T.size[0]) + 'px'; letters(el.l1, L1.text, k1);
+        el.title.dataset.text = has2 ? `${L1.text} ${L2.text}` : L1.text; // the whole visible title, for the text audit
         el.l2.style.display = has2 ? 'block' : 'none'; el.l2.style.fontSize = (T.size[2] ?? T.size[1]) + 'px'; if (has2) letters(el.l2, L2.text, k2);
       }
       const out = prog(t, T.to - .12, T.to), inn = E.out(prog(t, T.from, T.from + .2));

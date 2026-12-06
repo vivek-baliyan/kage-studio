@@ -1,0 +1,6 @@
+{ "slug": "_kit3d", "format": "short", "intro": 0.1, "tail": 0.4, "voice": "test-en", "theme": "graphite",
+  "_about": "kit3d test video (engine/kit3d): one scene per shot in scene3d.js, for the mix. Placeholder text only, not for publishing.",
+  "scenes": [
+    { "id": "s1", "music": "code-pulse", "source": "Kage Studio kit test, placeholder (2026-12-06)" },
+    { "id": "s2", "music": "code-pulse", "source": "Kage Studio kit test, placeholder (2026-12-06)" }
+  ] }
