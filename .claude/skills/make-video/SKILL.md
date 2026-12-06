@@ -79,4 +79,7 @@ This runs voice → `validate --post` → render → mix → package → review.
 
 - **Review warnings:** `review` checks that something moves within 3 s, nothing sits still for over 4 s, and writes `out/review.jpg` (8 frames). Read that sheet yourself before the owner sees anything: text readable, the focal figure big enough, strokes drawn rather than faded (motion rules in `channels/katha-shankh/channel.md`). Fix what you see in the scenes, then render again.
 
+- **Cold review:** after `review` passes and before the owner sees anything, run `node engine/src/cli.mjs coldreview <slug>`, start a fresh subagent on `out/cold-review/PROMPT.md` (it sees only that folder, never this conversation), then `coldreview <slug> --check`. P0 must be zero: fix them, render again, review again (two fix rounds at most). List the P1 and P2 findings for the owner.
+- **Brief:** fill the Verdict, Rhythm (energy per scene, copied into `scenes.json` as `"energy"`), Look and Rules sections of `brief.md` before asking for approval; `validate --post` warns on a flat curve, a peak with no dip, three alike scenes and gaps over 3 s.
+
 Finally, show `<video>/out/contact.jpg` and give the path to `out/video.mp4`, along with `out/description.md` and `out/captions.srt`.

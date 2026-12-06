@@ -137,6 +137,7 @@ The `.jpg` files are not committed (`.gitignore`); each is rebuilt from the sour
 4. Checked on a TV or the biggest screen at hand.
 5. AI label on if anything looks like a real event or person and isn't.
 6. `node engine/src/cli.mjs review <slug>` shows no warnings, and `out/review.jpg` has no frame with unreadable text.
+7. `node engine/src/cli.mjs coldreview <slug>`, a fresh subagent reads `out/cold-review/PROMPT.md`, and `coldreview <slug> --check` passes (no P0).
 
 ## Published so far (snapshot 2026-12-01, via yt-dlp)
 | Date | Title | Type | Views |

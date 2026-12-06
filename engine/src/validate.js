@@ -8,6 +8,7 @@ import { captionGroups } from './captions.js';
 import { SHORT_TYPES, RATINGS, shortCaptionGroups } from './short/frame.js';
 import { readTime } from './textcheck.js';
 import { anchorsOf } from './short/beats.js';
+import { energyWarnings, densityWarnings } from './rhythm.js';
 import { V3_TYPES, V3_THEMES, v3Errors } from './short/v3.js';
 import { hudErrors } from './short/hud.js';
 
@@ -74,6 +75,11 @@ export function validateShort(data, { stage = 'pre-voice' } = {}) {
         if (held < need - 1e-9) errs.push(`warn: caption "${text}" at ${g.show.toFixed(1)} s is up ${held.toFixed(2)} s; reading it takes ${need.toFixed(2)} s — slow the line or cut words`);
       }
       const total = spans[spans.length - 1].end;
+      // rhythm (Phase 7): the energy curve from the brief, and visual events across the timeline
+      errs.push(...energyWarnings(scenes));
+      const events = spans.map(sp => sp.start);
+      for (const sc of scenes) for (const a of anchors(sc)) { try { events.push(resolveAnchor(a, sc, data.timings, spans, data.music)); } catch { /* reported above */ } }
+      errs.push(...densityWarnings(events, total));
       if (total > 60) errs.push(`Short is ${total.toFixed(1)} s; Shorts must be 60 s or less`);
       else if (total < 30 || total > 58) errs.push(`warn: Short is ${total.toFixed(1)} s; target is 30–58 s`);
     }

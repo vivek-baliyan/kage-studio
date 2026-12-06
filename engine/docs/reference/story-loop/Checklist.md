@@ -22,6 +22,13 @@ Before you film, read your script and check each line:
 - Is the biggest payoff saved for the end?
 - Did you cut every line that answers a question nobody asked yet?
 
+**The rhythm** (the same attention problem, seen from the picture; `validate --post` warns on the first three)
+- Does the brief's Rhythm section give an energy per scene, and is the curve not flat (spread 1.5 or more)?
+- Is there a dip of at least 2 points, or a silence, right before the biggest hit?
+- Do three scenes in a row change type or move, so no three alike?
+- Does something move at least every 3 s (a scene start, a pop, an anchored action)?
+- Is the hook's first move in the first 0.5 s (Short) or 3 s (film)?
+
 **Spoken, not captioned** (added 2026-12-05, `../manytalks-study-2026-12-05.md`)
 - Read it out loud. Does it sound like one person talking, in full sentences joined by and / so / because?
 - At most one fragment per beat, and it is the punch line.

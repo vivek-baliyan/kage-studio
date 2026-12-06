@@ -21,6 +21,8 @@
 //   sfx-scan [--source "..." --licence "..."]  add new files under assets/sfx/ to sfx.json (not approved, role
 //                           guessed from the name) and measure every sound's loudness and peak
 //   approve-sfx <id>        mark a sound approved after listening
+//   coldreview <slug> [--check]  builds out/cold-review/ for a fresh subagent (PROMPT.md); --check: out/cold-review.md is of
+//                           this render and has no P0
 //   still <slug> <t>        3D videos: one frame at t seconds (or a scene id) -> out/still.jpg
 // <slug> is found in films/<channel>/<slug>/ or shorts/<channel>/<slug>/ (fixtures: engine/fixtures/_<name>/).
 // A folder with scene3d.js is a 3D Short (engine/kit3d): render and still run engine/kit3d/render.mjs (theme from
@@ -45,6 +47,7 @@ import { textFindings, ROLE_SELECTOR, roleOf } from './textcheck.js';
 import { transcribe, missedWords, whisperAvailable } from './speech.mjs';
 import { is3d, loadScene3d, spans3d, validate3d } from './kit3d.mjs';
 import { BRAND } from './brand.js';
+import { buildPacket, checkReview } from './coldreview.mjs';
 
 const readJ = p => JSON.parse(readFileSync(p, 'utf8'));
 const die = msg => { console.error(msg); process.exit(1); };
@@ -395,6 +398,15 @@ const cmds = {
     for (const c of cat) console.log(`  ${c.approved ? 'approved' : 'new     '} ${c.id.padEnd(28)} ${String(c.role ?? 'ROLE?').padEnd(7)} ${c.lufs} LUFS max, peak ${c.peak} dBFS`);
     const noRole = cat.filter(c => !ROLES.includes(c.role));
     console.log(`assets/sfx/sfx.json: ${cat.length} sound(s), ${added.length} new${noRole.length ? `; set a role (${ROLES.join(', ')}) on: ${noRole.map(c => c.id).join(', ')}` : ''}`);
+  },
+  // the cold review (coldreview.mjs): a packet for a fresh subagent, then a check that its report is of this render
+  coldreview(slug, flag) {
+    const o = out(slug);
+    if (flag === '--check') { const r = checkReview(join(o, 'cold-review.md'), join(o, 'video.mp4')); console.log(`cold review: ${r.ok ? 'ok' : 'NOT ok'}: ${r.why}`); if (!r.ok) process.exit(1); return; }
+    if (!existsSync(join(o, 'video.mp4'))) die(`no out/video.mp4 for ${slug}; render and package first`);
+    const p = buildPacket(vdir(slug), o, slug);
+    console.log(`cold review packet: ${relative(ROOT, p.dir)} (video sha ${p.sha.slice(0, 12)})${p.missing.length ? `; missing: ${p.missing.join(', ')}` : ''}`);
+    console.log(`  next: start a fresh subagent with ${relative(ROOT, join(p.dir, 'PROMPT.md'))} as its task, working in that folder; it writes out/cold-review.md. Then: coldreview ${slug} --check`);
   },
   'approve-sfx'(id) {
     const cat = existsSync(SFX) ? readJ(SFX) : [], c = cat.find(x => x.id === id);

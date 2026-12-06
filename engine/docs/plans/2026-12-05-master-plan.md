@@ -272,10 +272,10 @@ Reel-tips Part A2–A4: beat and bar snaps within 0.15 s of the word, `bar:N` an
 
 ### Phase 7: Brief, rhythm sheet, ranked cold review
 
-- [ ] `engine/templates/brief.md` gains, in this order: **Verdict** (one sentence), **Shot list** (Phase 3b), **Rhythm** (route, energy per scene, hook, burst, silence; engine-upgrade 4a), **Look** (theme, HUD on/off, references; reel-tips D4), **Rules** (frame from `t`, real data, sources dated).
-- [ ] `validate`: energy-curve warnings (4a) and visual density (reel-tips D1).
-- [ ] Cold reviewer after `review` passes (4b), findings ranked P0 / P1 / P2, up to two automatic fix rounds, P0 must be zero (reel-tips D2). The reviewer also gets Part 1 of this file and checks the frames against it.
-- [ ] Add to `/make-video`, the CodeShinobi Shorts workflow and the story-loop checklist.
+- [x] (2026-12-06) `engine/templates/brief.md` gains, in this order: **Verdict** (one sentence), **Shot list** (Phase 3b), **Rhythm** (route, energy per scene, hook, burst, silence; engine-upgrade 4a), **Look** (theme, HUD on/off, references; reel-tips D4), **Rules** (frame from `t`, real data, sources dated).
+- [x] (2026-12-06, `src/rhythm.js`: flat spread < 1.5, peak without a 2-point dip, three alike scenes, gap over 3 s; Shorts only) `validate`: energy-curve warnings (4a) and visual density (reel-tips D1).
+- [x] (2026-12-06, `src/coldreview.mjs`, `cli.mjs coldreview <slug> [--check]`: packet + PROMPT.md for a fresh subagent, SHA-checked report, P0 blocks; first run on the sabotage Short found 1 P0, the repo frame's labels under the platforms, left for the v6 re-render; the automatic fix rounds are the skill's job, not coded) Cold reviewer after `review` passes (4b), findings ranked P0 / P1 / P2, up to two automatic fix rounds, P0 must be zero (reel-tips D2). The reviewer also gets Part 1 of this file and checks the frames against it.
+- [x] (2026-12-06) Add to `/make-video`, the CodeShinobi Shorts workflow and the story-loop checklist.
 
 ### Phase 8: Borrowed effects and the Workbench
 
