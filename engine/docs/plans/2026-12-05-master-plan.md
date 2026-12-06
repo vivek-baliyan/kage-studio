@@ -257,6 +257,11 @@ Engine-upgrade Phase 3 (beat grid per cue with `beats.py`, `arrangeCue` on bar l
 
 Engine-upgrade Phase 2. CodeShinobi's kit is the Earshot `ui` set plus a short whoosh and a tick for 3D cuts; the owner listens before anything is approved. Defaults written into `channel.md` "Sound" (Phase 1) and `brand.json`.
 
+- [x] Engine built 2026-12-06: `engine/src/sfx.mjs` (placement, checks, gain), `sfx-scan`, `approve-sfx`, `sfx <slug>` writing `out/sfx.json`, `mix --audition`, effects bus in `audio.mjs` (not ducked, 8 dB under the voice by loudness), CREDITS lines, 3D moments from `render.mjs --cues` (`kit.cue`). Checked end to end on `_kit3d` with a test sound (removed after).
+- [x] Earshot 1.0.0 installed 2026-12-06 (owner OK); `film` and `ui` sets made into `assets/sfx/` (34 sounds, CC0 recordings, design ids in each `source`), catalogued with `sfx-scan`. Listening page `assets/sfx/listen.html`; in context: `claude-code-99-percent/out/video-sfx-audition.mp4`.
+- [x] Owner approved the kit 2026-12-06: `film-hit` (hit), `film-whoosh` (3D cut), `ui-toggle-on` (3D title).
+- [ ] Set the kits in both channels' `scenes.json`/`brand.json` defaults; remix one CodeShinobi Short and one Kathputli scene; owner approves.
+
 ### Phase 6: Moves on the beat
 
 Reel-tips Part A2–A4: beat and bar snaps within 0.15 s of the word, `bar:N` anchors, `ctx.beatPhase` for the drummer and attendant, optional `"pulse": "beat"` and `"cuts": "beat"`. The pulse strength lives in the motion profile.

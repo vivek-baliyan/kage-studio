@@ -44,7 +44,7 @@ Matching the style to the story (Madhubani for Sita, Pichwai for Krishna, Mata n
 
 ## Sound
 - **Sound logo:** a conch note opens every episode, landing with the first stroke. No approved file yet; it is the first sound to make in Phase 5.
-- Other sound effects come with Phase 5, and nothing goes in until the owner has listened to it.
+- Other sound effects: the engine is ready (Phase 5, 2026-12-06). A video sets `"sfxKit": {"hit": "<id>"}` in `scenes.json`; every `big` hit and `comic.sfx` word gets it, scene cuts get nothing (the music carries them). A scene's `"sfx"` places one by hand or `false` turns them off. A film has at most 5 sounds a minute. Approved hit (2026-12-06): `film-hit`. Scenes have no `big` hits yet, so sounds are placed by hand with `"sfx"`.
 
 ## References (match these before starting a new video)
 - **Brand art:** `art/banner.png` and `art/avatar.png` (from `art/pothi.py`): the palm-leaf pothi, lampblack and red ink.

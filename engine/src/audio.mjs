@@ -105,7 +105,9 @@ export function arrangeCue(cue, segStart, segEnd, { hit = segStart, endsVideo = 
 // up to about 1.2 dB between samples: at 0.84 a Short measured -0.9 dBTP in video.mp4 and at 0.75 -1.3, against review's -1.
 export const CEILING = 0.7;
 
-export function buildMixArgs({ voice, voiceOffset = 0, cues, duration, out }) {
+// sfx: [{ file, at, gain }] (gain in dB, from sfx.mjs sfxGain): each delayed to its time, summed on an effects bus
+// that is not ducked, and mixed in before the limiter. Without sfx the arguments are exactly as before.
+export function buildMixArgs({ voice, voiceOffset = 0, cues, duration, out, sfx = [] }) {
   const ms = Math.round(voiceOffset * 1000), args = ['-loglevel', 'error', '-y', '-i', voice];
   const f = [`[0]aresample=44100,adelay=${ms}|${ms},apad,volume=1.6,asplit[vk][vo]`];
   // one stream per cue (trimmed the old way) or per piece of an arranged cue (on its bar lines)
@@ -135,6 +137,15 @@ export function buildMixArgs({ voice, voiceOffset = 0, cues, duration, out }) {
     mix.push('[md]');
   } else f.push('[vk]anullsink');
   if (steady.length) { bus(steady, 'ms'); mix.push('[ms]'); }
+  if (sfx.length) {
+    sfx.forEach((x, j) => {
+      args.push('-i', x.file);
+      const d = Math.round(x.at * 1000);
+      f.push(`[${streams.length + 1 + j}]aresample=44100,aformat=channel_layouts=stereo,volume=${(x.gain ?? 0).toFixed(2)}dB,adelay=${d}|${d},apad[s${j}]`);
+    });
+    f.push(`${sfx.map((_, j) => `[s${j}]`).join('')}amix=inputs=${sfx.length}:normalize=0:duration=longest,atrim=0:${duration.toFixed(3)}[fx]`);
+    mix.push('[fx]');
+  }
   // one-pass loudnorm rides the gain and would dip a steady cue; runMix's plain gain trim reaches -14 instead
   const level = steady.length ? `alimiter=limit=${CEILING}:level=false` : 'alimiter=limit=0.95,loudnorm=I=-14:TP=-2:LRA=11';
   f.push(`${mix.join('')}[vo]amix=inputs=${mix.length + 1}:normalize=0:duration=longest,atrim=0:${duration.toFixed(3)},${level}[a]`);

@@ -1,0 +1,218 @@
+{
+ "theme": null,
+ "format": "wav",
+ "formats": [
+  "wav"
+ ],
+ "sounds": [
+  {
+   "name": "tap",
+   "file": "tap.wav",
+   "files": [
+    "tap.wav"
+   ],
+   "sound": "keyboard/mechanical",
+   "dur_s": 0.315,
+   "lufs_max": -18.5,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 2,
+    "of": 2,
+    "recording": "recording 2 of 2"
+   }
+  },
+  {
+   "name": "hover",
+   "file": "hover.wav",
+   "files": [
+    "hover.wav"
+   ],
+   "sound": "hover/fingertip",
+   "dur_s": 0.339,
+   "lufs_max": -22.4,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "toggle_on",
+   "file": "toggle_on.wav",
+   "files": [
+    "toggle_on.wav"
+   ],
+   "sound": "toggle/key_down",
+   "dur_s": 0.238,
+   "lufs_max": -18.7,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "toggle_off",
+   "file": "toggle_off.wav",
+   "files": [
+    "toggle_off.wav"
+   ],
+   "sound": "toggle/key_up",
+   "dur_s": 0.212,
+   "lufs_max": -17.6,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "type",
+   "file": "type.wav",
+   "files": [
+    "type.wav"
+   ],
+   "sound": "type/mechanical",
+   "dur_s": 0.3,
+   "lufs_max": -18.7,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "back",
+   "file": "back.wav",
+   "files": [
+    "back.wav"
+   ],
+   "sound": "back/turn",
+   "dur_s": 0.513,
+   "lufs_max": -14.5,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "next",
+   "file": "next.wav",
+   "files": [
+    "next.wav"
+   ],
+   "sound": "next/page",
+   "dur_s": 0.541,
+   "lufs_max": -14.9,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "open",
+   "file": "open.wav",
+   "files": [
+    "open.wav"
+   ],
+   "sound": "open/drawer",
+   "dur_s": 0.679,
+   "lufs_max": -14.0,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "close",
+   "file": "close.wav",
+   "files": [
+    "close.wav"
+   ],
+   "sound": "close/drawer",
+   "dur_s": 0.735,
+   "lufs_max": -16.9,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "send",
+   "file": "send.wav",
+   "files": [
+    "send.wav"
+   ],
+   "sound": "send/swoosh",
+   "dur_s": 0.33,
+   "lufs_max": -21.3,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "receive",
+   "file": "receive.wav",
+   "files": [
+    "receive.wav"
+   ],
+   "sound": "receive/cork",
+   "dur_s": 0.41,
+   "lufs_max": -18.8,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "notify",
+   "file": "notify.wav",
+   "files": [
+    "notify.wav"
+   ],
+   "sound": "notify/knock",
+   "dur_s": 0.401,
+   "lufs_max": -17.8,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "success",
+   "file": "success.wav",
+   "files": [
+    "success.wav"
+   ],
+   "sound": "success/shutter",
+   "dur_s": 0.36,
+   "lufs_max": -15.2,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "complete",
+   "file": "complete.wav",
+   "files": [
+    "complete.wav"
+   ],
+   "sound": "complete/shutter",
+   "dur_s": 0.592,
+   "lufs_max": -14.1,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "warning",
+   "file": "warning.wav",
+   "files": [
+    "warning.wav"
+   ],
+   "sound": "warning/knock",
+   "dur_s": 0.479,
+   "lufs_max": -18.7,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "error",
+   "file": "error.wav",
+   "files": [
+    "error.wav"
+   ],
+   "sound": "error/knock",
+   "dur_s": 0.579,
+   "lufs_max": -18.0,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "delete",
+   "file": "delete.wav",
+   "files": [
+    "delete.wav"
+   ],
+   "sound": "delete/snip",
+   "dur_s": 0.658,
+   "lufs_max": -14.0,
+   "loop": false,
+   "ok": true
+  }
+ ]
+}

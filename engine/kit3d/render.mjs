@@ -9,6 +9,7 @@
 // The theme is --theme, else scenes.json "theme" in the video folder, else the brand default.
 // --silent leaves meta.audio out (cli.mjs render: picture only, then cli.mjs mix). --audit 0.25 measures the HUD text
 // every 0.25 s (render/capture.mjs collectText, the same rules as 2D) and writes out/text-audit.json, no video.
+// --cues plays the video at 10 fps without screenshots and writes its sound moments to out/cues3d.json (cli.mjs sfx).
 import { spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -88,6 +89,12 @@ try {
     }
     writeFileSync(join(OUT, 'text-audit.json'), JSON.stringify(samples));
     console.log(`text audit: ${samples.length} samples -> out/text-audit.json`);
+  } else if (flag('cues')) {
+    // every frame at 10 fps without screenshots, so each burst and kit.cue call is seen -> out/cues3d.json
+    for (let k = 0; k / 10 < meta.duration; k++) await evaluate(`window.render(${k / 10})`);
+    const cues = await evaluate('window.cues3d()');
+    writeFileSync(join(OUT, 'cues3d.json'), JSON.stringify(cues, null, 1));
+    console.log(`sound moments: ${cues.length} -> out/cues3d.json`);
   } else if (arg('still')) {
     const dir = join(OUT, 'stills'); mkdirSync(dir, { recursive: true });
     for (const t of arg('still').split(',')) await shot(+t, join(dir, `${arg('theme') ? theme + '-' : ''}${(+t).toFixed(2)}.jpg`));

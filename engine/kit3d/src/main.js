@@ -6,6 +6,9 @@
 //   …&theme=indigo|graphite|frost|grey        channel grade and HUD colours (none: the brand default; grey: no grade)
 // meta.words missing: captions are built from the video's timings.json and lines.json (src/words.js).
 // meta may be a function of word anchors and camera presets (src/cue.js, src/cam.js); kit.at/end/span/turn come with it.
+// Sound moments (master plan Phase 5): every hard cut ('cut'), each title line as it lights ('title'), each crash move
+// and sparks burst ('hit'), and kit.cue(t, kind | { id, gain }) from the scene; window.cues3d() lists them for
+// render.mjs --cues (out/cues3d.json), and cli.mjs sfx turns them into sounds with scenes.json sfxKit.
 import * as THREE from 'three';
 import { createStage, THEMES } from './stage.js';
 import { BRAND } from '/engine/src/brand.js';
@@ -44,6 +47,14 @@ async function init() {
   const kit = { THREE, ...util, ...draw, ...stage, theme, meta, saved: evidence, at: cue.at, end: cue.end, span: cue.span,
     stations: meta.stations ?? {}, turn: (object, t) => turnAt(meta.turns, object, t), texts: [] };
   for (const [name, fn] of [...Object.entries(props), ...Object.entries(shinobi)]) if (typeof fn === 'function' && !/^[A-Z]/.test(name)) kit[name] = (...a) => fn(kit, ...a);
+  const moments = new Map();
+  kit.cue = (t, what = 'hit') => {
+    if (typeof t !== 'number' || !(t >= 0 && t <= meta.duration)) return;
+    const m = typeof what === 'object' ? what : { kind: what }, k = `${t.toFixed(3)} ${m.id ?? m.kind}`;
+    if (!moments.has(k)) moments.set(k, { t: Math.round(t * 1000) / 1000, ...m });
+  };
+  const sparks = kit.sparks;   // a burst is a hit, at the t0 it is played from
+  kit.sparks = (...a) => { const burst = sparks(...a); return (t, t0, ...r) => { kit.cue(t0, 'hit'); return burst(t, t0, ...r); }; };
 
   const update = mod.build(kit);
   const camera = meta.shots ? makeShots(meta.shots, meta.camera) : null;
@@ -57,6 +68,10 @@ async function init() {
     for (const tx of kit.texts) tx(stage.camera);   // canvas-drawn text: place its DOM proxies for the text audit
   };
   window.render = render; window.meta = { duration: meta.duration, audio: meta.audio ?? null, cuts: camera?.cuts ?? [] };
+  for (const c of camera?.cuts ?? []) kit.cue(c, 'cut');
+  for (const T of meta.titles ?? []) for (const l of T.lines ?? []) if (l?.text) kit.cue(Math.max(l.at ?? T.from, T.from), 'title');
+  for (const m of meta.plan ?? []) if (m.move === 'crash') kit.cue(m.from, 'hit');
+  window.cues3d = () => [...moments.values()].sort((a, b) => a.t - b.t);
 
   if (!q.has('render')) {
     const fit = () => { document.getElementById('root').style.transform = `scale(${Math.min(innerWidth / util.W, innerHeight / util.H)})`; };

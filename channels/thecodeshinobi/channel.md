@@ -115,7 +115,8 @@ Every title makes a promise the video keeps. Tags still go on every upload (hard
 - **Snap to beats:** off until Phase 6 lands. Then (planned default, reel-tips A2) on for entrances and cuts, only when a beat is within 0.15 s of the word; the word wins otherwise.
 
 ### 10. Sound
-- None yet. Sound effects come with master plan Phase 5, and nothing goes in until the owner has listened to it.
+- The engine is ready (master plan Phase 5, 2026-12-06): a video sets its kit in `scenes.json` `"sfxKit"`. Kinds: `hit` (crash moves, sparks, `big`, `comic.sfx`), `cut` (3D hard cuts), `title` (3D title lines). Effects sit 8 dB under the voice, not ducked; a Short has at most one sound per 2.5 s.
+- Kit (owner approved 2026-12-06): `"sfxKit": {"hit": "film-hit", "cut": "film-whoosh", "title": "ui-toggle-on"}`. Made with Earshot 1.0.0 from CC0 recordings; the files are in `assets/sfx/` (not committed, like the music takes). Other sounds in `sfx.json` need `approve-sfx` first.
 - Proposed rule, for the owner to decide in Phase 5: one sound per lit moment (the beat that gets the glow), never on top of a line's key word.
 
 ### 11. References (match these before starting a new video)

@@ -138,6 +138,7 @@ Techniques and their default moves: opening → wide, mechanism → travel or pu
   - `workbench({ desk, drawers })`: laptop, cabinet (`.open(name, k)`), printer (`.stamp(k)`), the agent's light (`.aim(target, k)`, `.light(k)`), the deny wall (`.raise(k)`)
   - `evidence({ id | lines, cmd, source, at, maxLines: 6, cols: 24 })`: the saved evidence on a flat card facing the camera, with its source line. Same data as the 2D `shot` scene. Text measures at the role floors (lines 49 px, source 34 px at the `evidence` station), and transparent DOM copies let `review` audit it. `.show(k)`
   - `kit.at/end/span` and `kit.turn(object, t)` come from the meta.
+- **Sound moments:** the page records camera cuts (`cut`), title lines (`title`), crash moves and sparks bursts (`hit`) by itself; `kit.cue(t, kind)` or `kit.cue(t, { id, gain })` adds one. `render.mjs <slug> --cues` plays the video at 10 fps without screenshots and writes `out/cues3d.json`; `cli.mjs sfx` runs it when the video has an `sfxKit` or calls `kit.cue`, and the scene's `sfxKit` picks the files.
 - **Prop rule.** A video may add one new prop, only for its hero object, in its own `scene3d.js`. A prop used a second time moves into `props-shinobi.js`.
 
 ## Look rules

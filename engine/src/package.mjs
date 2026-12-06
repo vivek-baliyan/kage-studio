@@ -27,7 +27,7 @@ export function buildDescription(researchMd, title) {
   return `${title}\n\n${summary ? summary + '\n\n' : ''}## Sources\n${sources}\n\nसंगीत और आवाज़: ओपन-सोर्स मॉडल (देखें CREDITS)।\n`;
 }
 
-export function writeCredits(path, cues, { format, voiceName } = {}) {
+export function writeCredits(path, cues, { format, voiceName, sfx = [] } = {}) {
   const lines = format === 'short' ? [
     `Narration voice: ElevenLabs${voiceName ? ` (${voiceName})` : ''}, generated for this channel`,
     ...cues.map(c => `Music, cue ${c.id}: ${c.source}`),
@@ -39,6 +39,8 @@ export function writeCredits(path, cues, { format, voiceName } = {}) {
     'On-screen Devanagari: Kohinoor Devanagari (macOS system font, used to render text in the video)',
     'Motion and camera rules adapted from lemo-opuscar (LemoLab), MIT — https://github.com/lemomo-ai/lemo-opuscar',
   ];
+  // sound effects (master plan Phase 5): each sound used, with where it came from and its licence
+  for (const x of sfx) lines.push(`Sound effect ${x.id}: ${x.source ?? 'source not recorded'}${x.licence ? ` (${x.licence})` : ''}`);
   writeFileSync(path, lines.join('\n') + '\n');
 }
 

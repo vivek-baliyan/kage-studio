@@ -1,0 +1,342 @@
+[
+ {
+  "id": "film-click",
+  "file": "assets/sfx/film/click.wav",
+  "role": "tick",
+  "approved": false,
+  "source": "Earshot 1.0.0 (MIT), set film, design click/cursor",
+  "licence": "CC0 1.0: built from public-domain recordings, credits in earshot/data/*/CREDITS.md",
+  "lufs": -21.8,
+  "peak": -1.4
+ },
+ {
+  "id": "film-drop",
+  "file": "assets/sfx/film/drop.wav",
+  "role": "land",
+  "approved": false,
+  "source": "Earshot 1.0.0 (MIT), set film, design drop/sack",
+  "licence": "CC0 1.0: built from public-domain recordings, credits in earshot/data/*/CREDITS.md",
+  "lufs": -22,
+  "peak": -7.7
+ },
+ {
+  "id": "film-glint",
+  "file": "assets/sfx/film/glint.wav",
+  "role": "hit",
+  "approved": false,
+  "source": "Earshot 1.0.0 (MIT), set film, design shine/blade",
+  "licence": "CC0 1.0: built from public-domain recordings, credits in earshot/data/*/CREDITS.md",
+  "lufs": -16.2,
+  "peak": -5.2
+ },
+ {
+  "id": "film-hit",
+  "file": "assets/sfx/film/hit.wav",
+  "role": "hit",
+  "approved": true,
+  "source": "Earshot 1.0.0 (MIT), set film, design title/bag",
+  "licence": "CC0 1.0: built from public-domain recordings, credits in earshot/data/*/CREDITS.md",
+  "lufs": -19.2,
+  "peak": -6.7
+ },
+ {
+  "id": "film-impact",
+  "file": "assets/sfx/film/impact.wav",
+  "role": "hit",
+  "approved": false,
+  "source": "Earshot 1.0.0 (MIT), set film, design impact/car",
+  "licence": "CC0 1.0: built from public-domain recordings, credits in earshot/data/*/CREDITS.md",
+  "lufs": -22.7,
+  "peak": -5.9
+ },
+ {
+  "id": "film-logo",
+  "file": "assets/sfx/film/logo.wav",
+  "role": "hit",
+  "approved": false,
+  "source": "Earshot 1.0.0 (MIT), set film, design logo/bag",
+  "licence": "CC0 1.0: built from public-domain recordings, credits in earshot/data/*/CREDITS.md",
+  "lufs": -21,
+  "peak": -8.5
+ },
+ {
+  "id": "film-pop",
+  "file": "assets/sfx/film/pop.wav",
+  "role": "pop",
+  "approved": false,
+  "source": "Earshot 1.0.0 (MIT), set film, design thump/door",
+  "licence": "CC0 1.0: built from public-domain recordings, credits in earshot/data/*/CREDITS.md",
+  "lufs": -23.3,
+  "peak": -5
+ },
+ {
+  "id": "film-riser",
+  "file": "assets/sfx/film/riser.wav",
+  "role": "rise",
+  "approved": false,
+  "source": "Earshot 1.0.0 (MIT), set film, design rise/breath",
+  "licence": "CC0 1.0: built from public-domain recordings, credits in earshot/data/*/CREDITS.md",
+  "lufs": -14,
+  "peak": -4.4
+ },
+ {
+  "id": "film-shutter",
+  "file": "assets/sfx/film/shutter.wav",
+  "role": "ui",
+  "approved": false,
+  "source": "Earshot 1.0.0 (MIT), set film, design success/shutter",
+  "licence": "CC0 1.0: built from public-domain recordings, credits in earshot/data/*/CREDITS.md",
+  "lufs": -15.2,
+  "peak": -1.5
+ },
+ {
+  "id": "film-slide",
+  "file": "assets/sfx/film/slide.wav",
+  "role": "whoosh",
+  "approved": false,
+  "source": "Earshot 1.0.0 (MIT), set film, design slide/paper",
+  "licence": "CC0 1.0: built from public-domain recordings, credits in earshot/data/*/CREDITS.md",
+  "lufs": -16.5,
+  "peak": -2.5
+ },
+ {
+  "id": "film-sting",
+  "file": "assets/sfx/film/sting.wav",
+  "role": "hit",
+  "approved": false,
+  "source": "Earshot 1.0.0 (MIT), set film, design sting/reveal",
+  "licence": "CC0 1.0: built from public-domain recordings, credits in earshot/data/*/CREDITS.md",
+  "lufs": -19.3,
+  "peak": -6.4
+ },
+ {
+  "id": "film-success",
+  "file": "assets/sfx/film/success.wav",
+  "role": "ui",
+  "approved": false,
+  "source": "Earshot 1.0.0 (MIT), set film, design success/click",
+  "licence": "CC0 1.0: built from public-domain recordings, credits in earshot/data/*/CREDITS.md",
+  "lufs": -17.3,
+  "peak": -1.6
+ },
+ {
+  "id": "film-swell",
+  "file": "assets/sfx/film/swell.wav",
+  "role": "rise",
+  "approved": false,
+  "source": "Earshot 1.0.0 (MIT), set film, design rise/hit",
+  "licence": "CC0 1.0: built from public-domain recordings, credits in earshot/data/*/CREDITS.md",
+  "lufs": -17.6,
+  "peak": -1.1
+ },
+ {
+  "id": "film-tick",
+  "file": "assets/sfx/film/tick.wav",
+  "role": "tick",
+  "approved": false,
+  "source": "Earshot 1.0.0 (MIT), set film, design tick/key",
+  "licence": "CC0 1.0: built from public-domain recordings, credits in earshot/data/*/CREDITS.md",
+  "lufs": -20.4,
+  "peak": -1.5
+ },
+ {
+  "id": "film-type",
+  "file": "assets/sfx/film/type.wav",
+  "role": "ui",
+  "approved": false,
+  "source": "Earshot 1.0.0 (MIT), set film, design type/mechanical",
+  "licence": "CC0 1.0: built from public-domain recordings, credits in earshot/data/*/CREDITS.md",
+  "lufs": -18.7,
+  "peak": -1.7
+ },
+ {
+  "id": "film-whoosh",
+  "file": "assets/sfx/film/whoosh.wav",
+  "role": "whoosh",
+  "approved": true,
+  "source": "Earshot 1.0.0 (MIT), set film, design whoosh/fast",
+  "licence": "CC0 1.0: built from public-domain recordings, credits in earshot/data/*/CREDITS.md",
+  "lufs": -23.1,
+  "peak": -5.4
+ },
+ {
+  "id": "film-whoosh-soft",
+  "file": "assets/sfx/film/whoosh_soft.wav",
+  "role": "whoosh",
+  "approved": false,
+  "source": "Earshot 1.0.0 (MIT), set film, design whoosh/sweep",
+  "licence": "CC0 1.0: built from public-domain recordings, credits in earshot/data/*/CREDITS.md",
+  "lufs": -15.4,
+  "peak": -5
+ },
+ {
+  "id": "ui-back",
+  "file": "assets/sfx/ui/back.wav",
+  "role": "ui",
+  "approved": false,
+  "source": "Earshot 1.0.0 (MIT), set ui, design back/turn",
+  "licence": "CC0 1.0: built from public-domain recordings, credits in earshot/data/*/CREDITS.md",
+  "lufs": -14.5,
+  "peak": -1.2
+ },
+ {
+  "id": "ui-close",
+  "file": "assets/sfx/ui/close.wav",
+  "role": "ui",
+  "approved": false,
+  "source": "Earshot 1.0.0 (MIT), set ui, design close/drawer",
+  "licence": "CC0 1.0: built from public-domain recordings, credits in earshot/data/*/CREDITS.md",
+  "lufs": -17.1,
+  "peak": -2.8
+ },
+ {
+  "id": "ui-complete",
+  "file": "assets/sfx/ui/complete.wav",
+  "role": "ui",
+  "approved": false,
+  "source": "Earshot 1.0.0 (MIT), set ui, design complete/shutter",
+  "licence": "CC0 1.0: built from public-domain recordings, credits in earshot/data/*/CREDITS.md",
+  "lufs": -14.1,
+  "peak": -1.4
+ },
+ {
+  "id": "ui-delete",
+  "file": "assets/sfx/ui/delete.wav",
+  "role": "ui",
+  "approved": false,
+  "source": "Earshot 1.0.0 (MIT), set ui, design delete/snip",
+  "licence": "CC0 1.0: built from public-domain recordings, credits in earshot/data/*/CREDITS.md",
+  "lufs": -14,
+  "peak": -1.5
+ },
+ {
+  "id": "ui-error",
+  "file": "assets/sfx/ui/error.wav",
+  "role": "ui",
+  "approved": false,
+  "source": "Earshot 1.0.0 (MIT), set ui, design error/knock",
+  "licence": "CC0 1.0: built from public-domain recordings, credits in earshot/data/*/CREDITS.md",
+  "lufs": -18,
+  "peak": -4.5
+ },
+ {
+  "id": "ui-hover",
+  "file": "assets/sfx/ui/hover.wav",
+  "role": "tick",
+  "approved": false,
+  "source": "Earshot 1.0.0 (MIT), set ui, design hover/fingertip",
+  "licence": "CC0 1.0: built from public-domain recordings, credits in earshot/data/*/CREDITS.md",
+  "lufs": -22.4,
+  "peak": -6.3
+ },
+ {
+  "id": "ui-next",
+  "file": "assets/sfx/ui/next.wav",
+  "role": "ui",
+  "approved": false,
+  "source": "Earshot 1.0.0 (MIT), set ui, design next/page",
+  "licence": "CC0 1.0: built from public-domain recordings, credits in earshot/data/*/CREDITS.md",
+  "lufs": -14.9,
+  "peak": -1.6
+ },
+ {
+  "id": "ui-notify",
+  "file": "assets/sfx/ui/notify.wav",
+  "role": "ui",
+  "approved": false,
+  "source": "Earshot 1.0.0 (MIT), set ui, design notify/knock",
+  "licence": "CC0 1.0: built from public-domain recordings, credits in earshot/data/*/CREDITS.md",
+  "lufs": -17.8,
+  "peak": -3
+ },
+ {
+  "id": "ui-open",
+  "file": "assets/sfx/ui/open.wav",
+  "role": "ui",
+  "approved": false,
+  "source": "Earshot 1.0.0 (MIT), set ui, design open/drawer",
+  "licence": "CC0 1.0: built from public-domain recordings, credits in earshot/data/*/CREDITS.md",
+  "lufs": -14,
+  "peak": -4.1
+ },
+ {
+  "id": "ui-receive",
+  "file": "assets/sfx/ui/receive.wav",
+  "role": "ui",
+  "approved": false,
+  "source": "Earshot 1.0.0 (MIT), set ui, design receive/cork",
+  "licence": "CC0 1.0: built from public-domain recordings, credits in earshot/data/*/CREDITS.md",
+  "lufs": -18.8,
+  "peak": -6.9
+ },
+ {
+  "id": "ui-send",
+  "file": "assets/sfx/ui/send.wav",
+  "role": "whoosh",
+  "approved": false,
+  "source": "Earshot 1.0.0 (MIT), set ui, design send/swoosh",
+  "licence": "CC0 1.0: built from public-domain recordings, credits in earshot/data/*/CREDITS.md",
+  "lufs": -21.3,
+  "peak": -5
+ },
+ {
+  "id": "ui-success",
+  "file": "assets/sfx/ui/success.wav",
+  "role": "ui",
+  "approved": false,
+  "source": "Earshot 1.0.0 (MIT), set ui, design success/shutter",
+  "licence": "CC0 1.0: built from public-domain recordings, credits in earshot/data/*/CREDITS.md",
+  "lufs": -15.2,
+  "peak": -1.5
+ },
+ {
+  "id": "ui-tap",
+  "file": "assets/sfx/ui/tap.wav",
+  "role": "tick",
+  "approved": false,
+  "source": "Earshot 1.0.0 (MIT), set ui, design keyboard/mechanical",
+  "licence": "CC0 1.0: built from public-domain recordings, credits in earshot/data/*/CREDITS.md",
+  "lufs": -18.5,
+  "peak": -1.3
+ },
+ {
+  "id": "ui-toggle-off",
+  "file": "assets/sfx/ui/toggle_off.wav",
+  "role": "ui",
+  "approved": false,
+  "source": "Earshot 1.0.0 (MIT), set ui, design toggle/key_up",
+  "licence": "CC0 1.0: built from public-domain recordings, credits in earshot/data/*/CREDITS.md",
+  "lufs": -17.6,
+  "peak": -1.6
+ },
+ {
+  "id": "ui-toggle-on",
+  "file": "assets/sfx/ui/toggle_on.wav",
+  "role": "ui",
+  "approved": true,
+  "source": "Earshot 1.0.0 (MIT), set ui, design toggle/key_down",
+  "licence": "CC0 1.0: built from public-domain recordings, credits in earshot/data/*/CREDITS.md",
+  "lufs": -18.7,
+  "peak": -1.6
+ },
+ {
+  "id": "ui-type",
+  "file": "assets/sfx/ui/type.wav",
+  "role": "ui",
+  "approved": false,
+  "source": "Earshot 1.0.0 (MIT), set ui, design type/mechanical",
+  "licence": "CC0 1.0: built from public-domain recordings, credits in earshot/data/*/CREDITS.md",
+  "lufs": -18.7,
+  "peak": -1.6
+ },
+ {
+  "id": "ui-warning",
+  "file": "assets/sfx/ui/warning.wav",
+  "role": "ui",
+  "approved": false,
+  "source": "Earshot 1.0.0 (MIT), set ui, design warning/knock",
+  "licence": "CC0 1.0: built from public-domain recordings, credits in earshot/data/*/CREDITS.md",
+  "lufs": -18.7,
+  "peak": -5.4
+ }
+]

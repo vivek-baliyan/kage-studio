@@ -7,20 +7,25 @@
 //   render <slug> [--preview] frames -> out/video-silent.mp4 (--preview: placeholder timings, no voice -> out/video-preview.mp4)
 //   music <slug>            picks the cues and lays each on its bar lines (assets/music/cues.json grids from
 //                           engine/pipeline/beats.py) -> out/music.json, with the beat and bar grid in film seconds
-//   mix <slug>              out/music.json + voice -> out/mix.wav (-14 LUFS); runs music first when music.json is
-//                           missing or older than scenes.json, timings.json or cues.json
+//   sfx <slug> [--audition] places the sound effects (scenes.json sfxKit and scene sfx, 3D moments from
+//                           out/cues3d.json) and checks them -> out/sfx.json; --audition lets unapproved sounds play
+//   mix <slug> [--audition] out/music.json + out/sfx.json + voice -> out/mix.wav (-14 LUFS); runs music and sfx first
+//                           when their files are missing or older than what they are made from
 //   package <slug>          out/: video.mp4, captions.srt, description.md, CREDITS, contact.jpg; fails if loudness is off
-//   all <slug>              voice -> validate --post -> music -> render -> review --strict -> mix -> package -> review --strict
+//   all <slug>              voice -> validate --post -> music -> sfx -> render -> review --strict -> mix -> package -> review --strict
 //   review <slug|file.mp4> [--strict] [--short] [--script timings.json]  motion, cuts and pops, black and silence,
 //                           loudness and true peak, brand palette and leak colour, text (size, clipped, overlap, safe
 //                           box, reading time), speech (Whisper vs the script) -> out/review.json, review.jpg, cuts.jpg
 //   still <slug> <scene> <t> [--preview] one frame -> out/still.jpg (approval frames for new characters)
 //   approve-cue <id>        mark an assets/music cue approved after listening
+//   sfx-scan [--source "..." --licence "..."]  add new files under assets/sfx/ to sfx.json (not approved, role
+//                           guessed from the name) and measure every sound's loudness and peak
+//   approve-sfx <id>        mark a sound approved after listening
 //   still <slug> <t>        3D videos: one frame at t seconds (or a scene id) -> out/still.jpg
 // <slug> is found in films/<channel>/<slug>/ or shorts/<channel>/<slug>/ (fixtures: engine/fixtures/_<name>/).
 // A folder with scene3d.js is a 3D Short (engine/kit3d): render and still run engine/kit3d/render.mjs (theme from
 // scenes.json), mix takes one scene per shot (engine/src/kit3d.mjs), validate adds the 3D checks.
-import { readFileSync, writeFileSync, existsSync, statSync, copyFileSync, mkdirSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, statSync, copyFileSync, mkdirSync, rmSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join, relative, basename, dirname } from 'node:path';
 import { ROOT, GLOBAL_ASSETS, videoDir, allVideos } from './paths.mjs';
@@ -31,6 +36,9 @@ import { captionGroups } from './captions.js';
 import { shortCaptionGroups, placeholderTimings } from './short/frame.js';
 import { captureFrames, encodeVideo, requireFfmpeg, auditText, auditLeak } from './render/capture.mjs';
 import { pickCues, arrangeCue, moodOf, runMix, measureLoudness } from './audio.mjs';
+import { placeSfx, checkSfx, sfxGain, measureSfx, guessRole, ROLES } from './sfx.mjs';
+import { at as beatAt } from './short/beats.js';
+import { makeCue } from '../kit3d/src/cue.js';
 import { toSrt, buildDescription, buildShortDescription, writeCredits, contactSheet } from './package.mjs';
 import { LIMITS, motionReport, measureDiffs, videoInfo, reviewSheet, pops, cutSheet, measureBasics, basicsFindings, measurePalette, paletteFindings, leakFindings } from './review.mjs';
 import { textFindings, ROLE_SELECTOR, roleOf } from './textcheck.js';
@@ -44,7 +52,9 @@ const vdir = slug => { let d; try { d = videoDir(slug); } catch (e) { die(e.mess
 const rel = (slug, file) => relative(ROOT, join(vdir(slug), file));
 // out/<file> in the video folder (created on first use): every generated media file goes here
 const out = (slug, file = '') => { const d = join(vdir(slug), 'out'); mkdirSync(d, { recursive: true }); return join(d, file); };
-const MUSIC = join(GLOBAL_ASSETS, 'music', 'cues.json'), VOICES = join(GLOBAL_ASSETS, 'voices', 'voices.json');
+const MUSIC = join(GLOBAL_ASSETS, 'music', 'cues.json'), VOICES = join(GLOBAL_ASSETS, 'voices', 'voices.json'), SFX = join(GLOBAL_ASSETS, 'sfx', 'sfx.json');
+// true when f is missing or any of the inputs is newer than it
+const olderThan = (f, inputs) => !existsSync(f) || inputs.some(i => existsSync(i) && statSync(i).mtimeMs > statSync(f).mtimeMs);
 function need(slug, file) { const p = join(vdir(slug), file); if (!existsSync(p)) die(`missing ${rel(slug, file)}`); return p; }
 // withTimings: true for timings.json, or a file name (the preview's placeholder timings)
 function load(slug, withTimings) {
@@ -186,13 +196,41 @@ const cmds = {
     for (const g of segments) console.log(`  ${g.id} ${g.start}–${g.end} s: ${g.pieces ? `${g.pieces.length} piece(s) on bar lines, first downbeat ${g.hit} s, ${g.bpm} BPM` : `trimmed (${g.why})`}`);
     console.log(`out/music.json: ${segments.length} segment(s)`);
   },
-  async mix(slug) {
-    const data = load(slug, true), mj = join(out(slug), 'music.json');
-    const stale = !existsSync(mj) || ['scenes.json', 'timings.json'].map(f => join(vdir(slug), f)).concat(MUSIC).some(f => existsSync(f) && statSync(f).mtimeMs > statSync(mj).mtimeMs);
-    if (stale) await cmds.music(slug);
-    const { duration, segments } = readJ(mj);
-    runMix({ voice: need(slug, 'out/voice.wav'), voiceOffset: data.intro ?? 2.6, cues: segments.map(g => ({ ...g, file: join(ROOT, g.file) })), duration, out: out(slug, 'mix.wav') });
-    console.log(`out/mix.wav: ${segments.map(c => c.id).join(', ')}`);
+  // Sound effects -> out/sfx.json (sfx.mjs). A 3D video's moments (cuts, titles, crash, sparks, kit.cue) come from
+  // out/cues3d.json, which render.mjs --cues makes when it is missing or older than scene3d.js or timings.json.
+  async sfx(slug, ...flags) {
+    const audition = flags.includes('--audition'), d = vdir(slug);
+    const data = load(slug, true), { scenes, spans } = await spansOf(slug, data), duration = spans.at(-1).end;
+    let resolve, moments3d = [];
+    if (is3d(d)) {
+      const cue = makeCue(data.timings, data.lines);
+      resolve = a => typeof a === 'number' ? a : typeof a === 'object' ? cue.at(a.at, a.offset ?? 0) : cue.at(a);
+      const cf = join(out(slug), 'cues3d.json');
+      if (data.sfxKit || readFileSync(join(d, 'scene3d.js'), 'utf8').includes('kit.cue(')) {
+        if (olderThan(cf, [join(d, 'scene3d.js'), join(d, 'timings.json')])) render3d(slug, '--cues');
+        moments3d = readJ(cf);
+      }
+    } else resolve = (a, sc) => beatAt(a, sc, { timings: data.timings, spans });
+    let list; try { list = placeSfx({ scenes, spans, resolve, moments3d }); } catch (e) { die(e.message); }
+    const { sounds, errors, notes } = checkSfx(list, { kit: data.sfxKit ?? {}, catalog: existsSync(SFX) ? readJ(SFX) : [], format: data.format, duration, audition });
+    for (const n of notes) console.log(`  note: ${n}`);
+    if (errors.length) die(`sfx:\n  ${errors.join('\n  ')}`);
+    writeFileSync(out(slug, 'sfx.json'), JSON.stringify({ audition, sounds }, null, 1));
+    for (const x of sounds) console.log(`  ${x.t.toFixed(2)} s  ${x.id}${x.kind ? ` (${x.kind})` : ''}${x.gain ? ` ${x.gain > 0 ? '+' : ''}${x.gain} dB` : ''}  ${x.scene}`);
+    console.log(`out/sfx.json: ${sounds.length} sound(s)${audition ? ', AUDITION (unapproved sounds allowed; package refuses this mix)' : ''}`);
+  },
+  async mix(slug, ...flags) {
+    const data = load(slug, true), d = vdir(slug), mj = join(out(slug), 'music.json'), sj = join(out(slug), 'sfx.json');
+    const inputs = ['scenes.json', 'timings.json'].map(f => join(d, f));
+    if (olderThan(mj, [...inputs, MUSIC])) await cmds.music(slug);
+    const audition = flags.includes('--audition');
+    if (olderThan(sj, [...inputs, SFX, join(d, 'scene3d.js'), join(out(slug), 'cues3d.json')]) || readJ(sj).audition !== audition) await cmds.sfx(slug, ...flags);
+    const { duration, segments } = readJ(mj), { sounds } = readJ(sj), voice = need(slug, 'out/voice.wav');
+    // the voice goes into the mix at volume 1.6 (+4.1 dB): effects sit GAP dB under that
+    const voiceLufs = sounds.length ? measureLoudness(voice) + 20 * Math.log10(1.6) : 0;
+    runMix({ voice, voiceOffset: data.intro ?? 2.6, cues: segments.map(g => ({ ...g, file: join(ROOT, g.file) })), duration, out: out(slug, 'mix.wav'),
+      sfx: sounds.map(x => ({ file: join(ROOT, x.file), at: x.t, gain: sfxGain(x, voiceLufs) })) });
+    console.log(`out/mix.wav: ${segments.map(c => c.id).join(', ')}${sounds.length ? `, ${sounds.length} sound(s)${audition ? ' (audition)' : ''}` : ''}`);
   },
   async package(slug) {
     requireFfmpeg();
@@ -202,6 +240,8 @@ const cmds = {
     if (!existsSync(rj) || statSync(rj).mtimeMs < statSync(silent).mtimeMs) die(`out/video-silent.mp4 is newer than out/review.json; run review ${slug} first`);
     const broken = readJ(rj).findings.filter(f => f.severity === 'fail' && f.kind !== 'peak');
     if (broken.length) die(`out/review.json has ${broken.length} hard failure(s) (${[...new Set(broken.map(f => f.kind))].join(', ')}); fix them and re-run render and review`);
+    const sfxUsed = existsSync(join(o, 'sfx.json')) ? readJ(join(o, 'sfx.json')) : { sounds: [] };
+    if (sfxUsed.audition) die('out/mix.wav was mixed with --audition (unapproved sounds); approve them, then run mix again');
     const lufs = measureLoudness(need(slug, 'out/mix.wav'));
     if (Math.abs(lufs + 14) > 1) die(`out/mix.wav is ${lufs} LUFS; target -14 ±1 — re-run mix`);
     const r = spawnSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', need(slug, 'out/video-silent.mp4'), '-i', join(o, 'mix.wav'), '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', join(o, 'video.mp4')], { encoding: 'utf8' });
@@ -213,12 +253,13 @@ const cmds = {
     const usedCues = readJ(MUSIC).filter(c => used.includes(c.id));
     const short = data.format === 'short', voiceName = short && data.voice ? readJ(VOICES)[data.voice]?.voice_name : undefined;
     writeFileSync(join(o, 'description.md'), short ? buildShortDescription(research, title, usedCues) : buildDescription(research, title));
-    writeCredits(join(o, 'CREDITS'), usedCues, { format: data.format, voiceName });
+    const catalog = existsSync(SFX) ? readJ(SFX) : [], sfxIds = [...new Set(sfxUsed.sounds.map(x => x.id))];
+    writeCredits(join(o, 'CREDITS'), usedCues, { format: data.format, voiceName, sfx: sfxIds.map(id => catalog.find(c => c.id === id) ?? { id }) });
     contactSheet(join(o, 'video.mp4'), join(o, 'contact.jpg'), dur);
     console.log(`package: out/video.mp4 (${data.format === 'short' ? `${dur.toFixed(1)} s` : `${(dur / 60).toFixed(1)} min`}, ${lufs} LUFS), captions.srt, description.md, CREDITS, contact.jpg`);
   },
   async all(slug) {
-    cmds.voice(slug); await cmds.validate(slug, '--post'); await cmds.music(slug); await cmds.render(slug); await cmds.review(slug, '--strict'); await cmds.mix(slug); await cmds.package(slug); await cmds.review(slug, '--strict');
+    cmds.voice(slug); await cmds.validate(slug, '--post'); await cmds.music(slug); await cmds.sfx(slug); await cmds.render(slug); await cmds.review(slug, '--strict'); await cmds.mix(slug); await cmds.package(slug); await cmds.review(slug, '--strict');
   },
   // Measures, then says what to look at (out/review.json, hard failures first). The newest of video.mp4 /
   // video-silent.mp4 / video-preview.mp4, or any mp4 path (--short for the Shorts limits, --script timings.json to
@@ -327,6 +368,36 @@ const cmds = {
     copyFileSync(out(slug, 'still/0000.jpg'), out(slug, 'still.jpg'));
     console.log(`out/still.jpg at ${at.toFixed(2)} s`);
   },
+  'sfx-scan'(...flags) {
+    const opt = k => { const i = flags.indexOf(k); return i < 0 ? null : flags[i + 1]; };
+    const base = dirname(SFX), files = [];
+    const walk = dir => { for (const e of readdirSync(dir, { withFileTypes: true })) { const p = join(dir, e.name); if (e.isDirectory()) walk(p); else if (/\.(wav|mp3|ogg|flac)$/i.test(e.name)) files.push(p); } };
+    if (existsSync(base)) walk(base);
+    const cat = existsSync(SFX) ? readJ(SFX) : [], known = new Set(cat.map(c => c.file)), added = [];
+    for (const f of files) {
+      const file = relative(ROOT, f);
+      if (known.has(file)) continue;
+      if (!opt('--source') || !opt('--licence')) die(`new sound ${file}: give --source "..." and --licence "..." (written on each new sound, for CREDITS)`);
+      const set = relative(base, dirname(f)).replace(/[\\/]/g, '-'), name = basename(f).replace(/\.\w+$/, '');
+      const id = [set, name].filter(Boolean).join('-').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      if (cat.some(c => c.id === id)) die(`sound id '${id}' is taken (${file})`);
+      cat.push({ id, file, role: guessRole(name), approved: false, source: opt('--source'), licence: opt('--licence') }); added.push(id);
+    }
+    for (const c of cat) {
+      if (!existsSync(join(ROOT, c.file))) { console.log(`  missing: ${c.file}`); continue; }
+      const m = measureSfx(join(ROOT, c.file)); c.lufs = +m.lufs.toFixed(1); c.peak = +m.peak.toFixed(1);
+    }
+    mkdirSync(base, { recursive: true }); writeFileSync(SFX, JSON.stringify(cat, null, 1));
+    for (const c of cat) console.log(`  ${c.approved ? 'approved' : 'new     '} ${c.id.padEnd(28)} ${String(c.role ?? 'ROLE?').padEnd(7)} ${c.lufs} LUFS max, peak ${c.peak} dBFS`);
+    const noRole = cat.filter(c => !ROLES.includes(c.role));
+    console.log(`assets/sfx/sfx.json: ${cat.length} sound(s), ${added.length} new${noRole.length ? `; set a role (${ROLES.join(', ')}) on: ${noRole.map(c => c.id).join(', ')}` : ''}`);
+  },
+  'approve-sfx'(id) {
+    const cat = existsSync(SFX) ? readJ(SFX) : [], c = cat.find(x => x.id === id);
+    if (!c) die(`unknown sound '${id}' (known: ${cat.map(x => x.id).join(', ') || 'none; run sfx-scan'})`);
+    if (!ROLES.includes(c.role)) die(`${id} has no role; set one of ${ROLES.join(', ')} in assets/sfx/sfx.json first`);
+    c.approved = true; writeFileSync(SFX, JSON.stringify(cat, null, 1)); console.log(`approved ${id}`);
+  },
   'approve-cue'(id) {
     const f = MUSIC, cues = readJ(f), c = cues.find(x => x.id === id);
     if (!c) die(`unknown cue '${id}' (known: ${cues.map(x => x.id).join(', ')})`);
@@ -336,5 +407,5 @@ const cmds = {
 
 const [cmd, ...args] = process.argv.slice(2);
 if (!cmds[cmd]) die(`usage: node engine/src/cli.mjs <${Object.keys(cmds).join('|')}> <slug> ...`);
-if (!args[0]) die(`usage: node engine/src/cli.mjs ${cmd} <${cmd === 'approve-cue' ? 'id' : 'slug'}>`);
+if (!args[0] && cmd !== 'sfx-scan') die(`usage: node engine/src/cli.mjs ${cmd} <${cmd.startsWith('approve-') ? 'id' : 'slug'}>`);
 await cmds[cmd](...args);
