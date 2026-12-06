@@ -50,6 +50,8 @@ import { BRAND } from './brand.js';
 import { buildPacket, checkReview } from './coldreview.mjs';
 import { loudSeries, loudnessJumps, decode, bedUnderVoice, voiced, soundFindings, soundSheet } from './sound.mjs';
 
+// Chrome instances for 2D rendering (measured 2026-12-06: 2 workers render 1.57x faster, identical frames); KAGE_WORKERS=1 turns it off
+const WORKERS = Math.max(1, Number(process.env.KAGE_WORKERS ?? 2));
 const readJ = p => JSON.parse(readFileSync(p, 'utf8'));
 const die = msg => { console.error(msg); process.exit(1); };
 const vdir = slug => { let d; try { d = videoDir(slug); } catch (e) { die(e.message); } if (!d || !existsSync(d)) die(`no video '${slug}' in films/*/ or shorts/*/`); return d; };
@@ -182,7 +184,7 @@ const cmds = {
     const data = load(slug, tf), spans = sceneSpans(data, data.timings), to = spans[spans.length - 1].end;
     const t0 = Date.now(), frames = out(slug, preview ? 'frames-preview' : 'frames'), file = preview ? 'video-preview.mp4' : 'video-silent.mp4';
     const n = await captureFrames({ root: ROOT, slug, dir: relative(ROOT, vdir(slug)), ...size(data), timings: preview ? tf : undefined, fps: 24, from: 0, to, outDir: frames,
-      onProgress: (f, total) => console.log(`  frame ${f}/${total}`) });
+      workers: WORKERS, onProgress: (f, total) => console.log(`  frame ${f}/${total}`) });
     encodeVideo({ framesDir: frames, fps: 24, out: out(slug, file) });
     console.log(`render: ${n} frames in ${((Date.now() - t0) / 1000).toFixed(0)} s -> out/${file}`);
   },

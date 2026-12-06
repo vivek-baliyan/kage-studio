@@ -8,7 +8,7 @@ frames/
 *.log
 .venv/
 node_modules/
-.chrome-profile/
+.chrome-profile*/
 .chrome/
 /engine/fixtures/*/out/
 __pycache__/

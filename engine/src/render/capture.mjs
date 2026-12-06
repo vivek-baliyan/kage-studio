@@ -4,6 +4,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readdirSync, rmSync, readFileSync, writeFileSync, statSync } from 'node:fs';
 import { join, extname, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
 
 export const DEFAULT_CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const MIME = { '.css': 'text/css', '.woff2': 'font/woff2', '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg' };
@@ -40,10 +41,10 @@ async function openChrome(chrome, profileDir, width, height) {
 }
 
 // Opens the capture page for a video and waits until it is ready. Returns { browser, close }.
-async function openPage({ root = process.cwd(), slug, dir, width, height, timings, chrome = DEFAULT_CHROME, test = false, theme }) {
+async function openPage({ root = process.cwd(), slug, dir, width, height, timings, chrome = DEFAULT_CHROME, test = false, theme, worker }) {
   if (!existsSync(chrome)) throw new Error(`Chrome not found at ${chrome} — install Google Chrome or pass --chrome <path>`);
   const server = await serve(root), port = server.address().port;
-  const browser = await openChrome(chrome, join(resolve(root), '.chrome-profile'), width, height);
+  const browser = await openChrome(chrome, worker == null ? join(resolve(root), '.chrome-profile') : join(tmpdir(), `kage-chrome-${process.pid}-${worker}`), width, height);
   const close = () => { browser.close(); server.close(); };
   try {
     await browser.cdp('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
@@ -57,23 +58,30 @@ async function openPage({ root = process.cwd(), slug, dir, width, height, timing
 // Renders frames for [from, to) at fps (width x height; 1080x1920 for Shorts) into outDir as 0000.jpg ... (outDir is emptied first). Returns the count.
 // dir: the video folder relative to root (films/<channel>/<slug>). timings: another timings file in it, e.g. a placeholder for a silent preview.
 // times: render exactly these seconds instead of [from, to) (check sheets). theme: override scenes.json "theme".
-export async function captureFrames({ width = 1920, height = 1080, fps = 24, from = 0, to, outDir, quality = 92, onProgress, stats, times, ...page }) {
+// workers: Chrome instances, each on a contiguous range of frames with its own profile; frame t is the same however it is
+// rendered, so the images are identical (tests/capture.test.js). Default 1.
+export async function captureFrames({ width = 1920, height = 1080, fps = 24, from = 0, to, outDir, quality = 92, onProgress, stats, times, workers = 1, ...page }) {
   if (!existsSync(page.chrome ?? DEFAULT_CHROME)) throw new Error(`Chrome not found at ${page.chrome ?? DEFAULT_CHROME} — install Google Chrome or pass --chrome <path>`);
   rmSync(outDir, { recursive: true, force: true }); mkdirSync(outDir, { recursive: true });
-  const { browser, close } = await openPage({ ...page, width, height });
-  try {
-    const ts = times ?? Array.from({ length: Math.round((to - from) * fps) }, (_, f) => from + f / fps), n = ts.length;
-    for (let f = 0; f < n; f++) {
-      const a = performance.now();
-      await browser.evaluate(`window.render(${ts[f]})`);
-      const b = performance.now();
-      const shot = await browser.cdp('Page.captureScreenshot', { format: 'jpeg', quality });
-      if (stats) { stats.renderMs = (stats.renderMs ?? 0) + b - a; stats.shotMs = (stats.shotMs ?? 0) + performance.now() - b; }
-      writeFileSync(join(outDir, `${String(f).padStart(4, '0')}.jpg`), Buffer.from(shot.result.data, 'base64'));
-      if (onProgress && f % 240 === 0) onProgress(f, n);
-    }
-    return n;
-  } finally { close(); }
+  const ts = times ?? Array.from({ length: Math.round((to - from) * fps) }, (_, f) => from + f / fps), n = ts.length;
+  const k = Math.max(1, Math.min(workers, n)), size = Math.ceil(n / k);
+  const run = async w => {
+    const lo = w * size, hi = Math.min(n, lo + size);
+    const { browser, close } = await openPage({ ...page, width, height, worker: k > 1 ? w : undefined });
+    try {
+      for (let f = lo; f < hi; f++) {
+        const a = performance.now();
+        await browser.evaluate(`window.render(${ts[f]})`);
+        const b = performance.now();
+        const shot = await browser.cdp('Page.captureScreenshot', { format: 'jpeg', quality });
+        if (stats) { stats.renderMs = (stats.renderMs ?? 0) + b - a; stats.shotMs = (stats.shotMs ?? 0) + performance.now() - b; }
+        writeFileSync(join(outDir, `${String(f).padStart(4, '0')}.jpg`), Buffer.from(shot.result.data, 'base64'));
+        if (onProgress && w === 0 && (f - lo) % 240 === 0) onProgress(f, n);
+      }
+    } finally { close(); if (k > 1) rmSync(join(tmpdir(), `kage-chrome-${process.pid}-${w}`), { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); }
+  };
+  await Promise.all(Array.from({ length: k }, (_, w) => run(w)));
+  return n;
 }
 
 // Runs in the page: every visible piece of text in the frame, grouped by the block it belongs to (the nearest element

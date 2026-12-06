@@ -291,6 +291,9 @@ Engine-upgrade Phase 5 (`out/sound.jpg`, ducking and loudness-jump checks; Earsh
 
 Engine-upgrade Phase 6. Measure first; the 3D kit is measured separately.
 
+- [x] 2D measured and built 2026-12-06: `captureFrames({ workers })`, one Chrome per contiguous frame range, each with its own temporary profile. First 8 s of the sabotage Short (192 frames): 10.5 s with 1 worker, 6.7 s with 2 (1.57x), the frames byte-identical (md5 of all frames equal). `cli.mjs render` uses 2 (`KAGE_WORKERS=1` turns it off); `capture-workers.test.js` checks 2 and 3 workers write the same frames.
+- [ ] Not done: the 3D kit (`kit3d/render.mjs`, GPU) is not measured or parallelised yet.
+
 ### Phase 11: Notes on frames
 
 Engine-upgrade Phase 7 (`cli.mjs studio` and `notes`).
