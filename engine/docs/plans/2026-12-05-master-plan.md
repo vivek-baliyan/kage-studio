@@ -208,7 +208,7 @@ Tasks as written in `2026-12-05-engine-upgrade.md`, Phase 0 (baseline with Expla
 - The text audit reads its floors and the safe box from `brand.json`, not from its own constants, and `safe.js` is replaced by `brand.json` `safe`.
 - **New brand check:** sample pixels in each audited frame and warn when a colour more than a small distance from the theme's ground–ink line is not the leak colour. Warn when the leak colour shows on something not tagged `data-leak`. This is what keeps the leak rule true in real renders.
 - [x] 1a–1e built 2026-12-05: `engine/src/speech.mjs`, `engine/src/textcheck.js`, `auditText` / `auditLeak` in `render/capture.mjs`, cuts, pops, basics, palette and leak in `review.mjs`, wired into `review` (`out/review.json`, `--strict`), `all` and the `package` gate. Pixel palette is sampled once a second from the mp4 (shades past ground count as on-brand); the rig, `<em>` and stressed caption words are tagged `data-leak` (attribute only, the pixels are unchanged). First run on `is-my-agent-sabotaging-me`: 0 missed words, 0 broken text, true peak −0.9 dBTP (hard fail, the mix limiter is 0.5 dB too loose after AAC), 33 warnings. Fixed since: the limiter ceiling is 0.7 (`audio.mjs` `CEILING`), and the latest review of that video reads −1.9 dBTP.
-- [ ] Explainroo baseline (Phase 0 of the engine-upgrade plan): waits for the owner's OK on the ~100 MB download.
+- [x] Explainroo baseline run 2026-12-06 on the sabotage Short (owner OK, CodeShinobi only): speech 100 %, no black or silence, -1.9 dBTP; its one warning is source-line size, which our `review` already reports. `engine/docs/reference/review-baseline-2026-12-06.md`.
 - The 3D kit's own text audit (`--audit`, a `kit.texts(t)` hook) moves to Phase 3.
 
 ### Phase 3: The 3D kit joins the pipeline and the brand
@@ -219,7 +219,7 @@ Tasks as in engine-upgrade Phase 1K (one entry point through `cli.mjs`, words fr
 - [x] The kit's grey props (`props.js` card fills) map through the ground–ink mix, not fixed greys (`tone(k)` in `util.js`).
 - [x] Built 2026-12-06: `engine/src/kit3d.mjs` (`is3d`, `spans3d`, `validate3d`, `warmProps`); `cli.mjs` `render`/`still`/`validate`/`mix`/`review`/`package`/`all` take a 3D folder; captions from `timings.json` (`kit3d/src/words.js`); silent render then the normal mix; `render.mjs --audit` feeds the text audit (titles as card, captions as caption, bar as ui); tests in `engine/tests/kit3d.test.js`. `cli.mjs all _kit3d`: −14.5 LUFS, −2.8 dBTP, 10/10 words, 0 hard fails. `proof-3d-opening` stills match HEAD (PSNR 48–53 dB).
 - [x] Captions raised from 58 px to 66 px (over the 65 px caption floor) and moved up to y 1268, so the box ends at about y 1358, above the bar flags at y 1384 (2026-12-06; `_kit3d` audit: no caption warning).
-- [ ] Open: text drawn into canvas textures (the paper) is not audited.
+- [x] Text drawn into canvas textures is audited: `textProxies` in `kit3d/src/draw.js` places DOM copies (as the evidence card does); the paper uses it. Measured 2026-12-06 on `proof-3d-opening`: the paper's date, authors, ticks and axis label are 16–18 px on screen, so `review` will flag them as small; a paper needs larger print before a Short ships with one.
 
 ### Phase 3b: 3D shots planned from the script and the study
 

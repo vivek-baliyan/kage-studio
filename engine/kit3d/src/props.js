@@ -8,7 +8,7 @@ import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { W, H, rng, tone, toneHex } from './util.js';
-import { rr, canvasTex, outline, texPlane } from './draw.js';
+import { rr, canvasTex, outline, texPlane, textProxies } from './draw.js';
 
 // ---------- card art (feed cards, phone screen) ----------
 export function drawVideoCard(g, w, h, bg = tone(14), icon = tone(43), bars = tone(39)) {
@@ -272,8 +272,17 @@ export function paper(kit, o = {}) {
   const cv = canvasTex(1240, 1600);
   group.add(texPlane(o.w, o.h, cv.tex));
   if (o.outline) group.add(outline(o.w + .03, o.h + .03, .08, .006, kit.glowMat(o.outline)));
-  let drawn = -1;
+  let drawn = -1, tagShown = false;
+  // text audit: the printed text on the paper (logical canvas 620 x 800); the tag only while it is drawn
+  const printed = [
+    ['label', o.journal, 40, 84, 56], ['source', o.date, 620 - 40, 76, 17, 'right'],
+    ...o.title.map((s, i) => ['label', s, 40, 152 + i * 40, 33]), ['source', o.authors, 40, 290, 16],
+    ...o.xTicks.map(([p, s]) => ['ui', s, 84 + p * 476, 724, 15, 'center']), ['source', o.xLabel, 322, 756, 15, 'center'],
+  ].filter(r => r[1]);
+  const tagRow = o.tag ? [['label', o.tag, 84 + 10 + o.tagAt * 456, 700 - 10 - o.curve(o.tagAt) * (700 - 330 - 40) - 34, 18, 'center']] : [];
+  textProxies(kit, group, o.w, o.h, 620, 800, [...printed, ...tagRow], i => i < printed.length || tagShown);
   function draw(k, showTag) {
+    tagShown = !!showTag;
     const key = Math.round(k * 200) + (showTag ? 1000 : 0); if (key === drawn) return; drawn = key;
     const g = cv.g, w = 620, h = 800; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 1240, 1600); g.setTransform(2, 0, 0, 2, 0, 0);
     g.fillStyle = tone(90); rr(g, 0, 0, w, h, 26); g.fill();
