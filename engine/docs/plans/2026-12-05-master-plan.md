@@ -298,6 +298,9 @@ Engine-upgrade Phase 6. Measure first; the 3D kit is measured separately.
 
 Engine-upgrade Phase 7 (`cli.mjs studio` and `notes`).
 
+- [x] Built 2026-12-06: `engine/src/studio.mjs`; `cli.mjs studio <slug>` serves `out/video.mp4` on 127.0.0.1 (range requests, scrub, scene strip); press C, click the frame, type, Enter -> `<video>/notes.json` and `out/notes/<n>.jpg` with the pin drawn; `cli.mjs notes <slug> [all]` lists open notes, `notes <slug> done <n> "reply"` closes one and the page shows the reply. Tests in `studio.test.js`; checked live with a test note (removed).
+- [ ] Not done: the owner uses it for one round of notes on a real video.
+
 ---
 
 ## Part 3: Videos in flight

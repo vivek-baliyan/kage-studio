@@ -21,6 +21,8 @@
 //   sfx-scan [--source "..." --licence "..."]  add new files under assets/sfx/ to sfx.json (not approved, role
 //                           guessed from the name) and measure every sound's loudness and peak
 //   approve-sfx <id>        mark a sound approved after listening
+//   studio <slug>           serves out/video.mp4 on 127.0.0.1 for pinning notes on frames (C) -> notes.json, out/notes/<n>.jpg
+//   notes <slug> [all|done <n> "reply"]  lists the open notes; done closes one with a one-line reply
 //   coldreview <slug> [--check]  builds out/cold-review/ for a fresh subagent (PROMPT.md); --check: out/cold-review.md is of
 //                           this render and has no P0
 //   still <slug> <t>        3D videos: one frame at t seconds (or a scene id) -> out/still.jpg
@@ -48,6 +50,7 @@ import { transcribe, missedWords, whisperAvailable } from './speech.mjs';
 import { is3d, loadScene3d, spans3d, validate3d } from './kit3d.mjs';
 import { BRAND } from './brand.js';
 import { buildPacket, checkReview } from './coldreview.mjs';
+import { startStudio, loadNotes, openNotes, closeNote, formatNote } from './studio.mjs';
 import { loudSeries, loudnessJumps, decode, bedUnderVoice, voiced, soundFindings, soundSheet } from './sound.mjs';
 
 // Chrome instances for 2D rendering (measured 2026-12-06: 2 workers render 1.57x faster, identical frames); KAGE_WORKERS=1 turns it off
@@ -412,6 +415,21 @@ const cmds = {
     for (const c of cat) console.log(`  ${c.approved ? 'approved' : 'new     '} ${c.id.padEnd(28)} ${String(c.role ?? 'ROLE?').padEnd(7)} ${c.lufs} LUFS max, peak ${c.peak} dBFS`);
     const noRole = cat.filter(c => !ROLES.includes(c.role));
     console.log(`assets/sfx/sfx.json: ${cat.length} sound(s), ${added.length} new${noRole.length ? `; set a role (${ROLES.join(', ')}) on: ${noRole.map(c => c.id).join(', ')}` : ''}`);
+  },
+  // notes on frames (studio.mjs): the owner pins notes on the video; Claude lists the open ones and closes each with a reply
+  async studio(slug) {
+    const o = out(slug), data = load(slug, true), { spans } = await spansOf(slug, data);
+    if (!existsSync(join(o, 'video.mp4'))) die(`no out/video.mp4 for ${slug}; render and package first`);
+    const server = await startStudio({ slug, videoFile: join(o, 'video.mp4'), notesFile: join(vdir(slug), 'notes.json'), framesDir: join(o, 'notes'), scenes: spans, duration: spans.at(-1).end, port: Number(process.env.PORT ?? 0) });
+    console.log(`studio: http://127.0.0.1:${server.address().port}/  (press C on a frame to pin a note; Ctrl-C to stop; notes -> ${relative(ROOT, join(vdir(slug), 'notes.json'))})`);
+    await new Promise(() => {});
+  },
+  notes(slug, sub, n, ...reply) {
+    const f = join(vdir(slug), 'notes.json');
+    if (sub === 'done') { try { closeNote(f, n, reply.join(' ')); console.log(`note ${n} done`); } catch (e) { die(e.message); } return; }
+    const list = sub === 'all' ? loadNotes(f) : openNotes(f);
+    if (!list.length) return console.log(sub === 'all' ? 'no notes' : 'no open notes');
+    for (const x of list) console.log(`${x.done ? '[done] ' : ''}${formatNote(x, relative(ROOT, join(out(slug), 'notes')))}${x.reply ? `  -> ${x.reply}` : ''}`);
   },
   // the cold review (coldreview.mjs): a packet for a fresh subagent, then a check that its report is of this render
   coldreview(slug, flag) {
