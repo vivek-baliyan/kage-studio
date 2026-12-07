@@ -1,8 +1,0 @@
-@font-face{font-family:Anton;src:url(../../../../src/short/fonts/anton.woff2)}
-@font-face{font-family:Inter;src:url(../../../../src/short/fonts/inter.woff2);font-weight:100 900}
-@font-face{font-family:Mono;src:url(../../../../src/short/fonts/jetbrains-mono.woff2);font-weight:100 800}
-*{margin:0;padding:0;box-sizing:border-box}html,body{width:1080px;height:1920px;overflow:hidden}
-.cap{position:absolute;left:64px;right:64px;top:1330px;font:900 72px/1.05 Inter;text-align:center;color:#fff;-webkit-text-stroke:12px #121212;paint-order:stroke fill;z-index:20}
-.cap .em{color:#ffd43b}.cap .todo{color:rgba(255,255,255,.5)}
-.src{position:absolute;left:64px;right:64px;top:1520px;font:500 24px/1.35 Mono;color:#d7dde4;background:rgba(13,16,20,.9);border-left:6px solid #e23a2e;padding:10px 16px;z-index:20}
-.mark{position:absolute;top:150px;left:64px;font:900 26px Inter;letter-spacing:.18em;color:#fff;z-index:20}

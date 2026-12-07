@@ -1,8 +1,0 @@
-https://ncert.nic.in/textbook/pdf/jhks102.pdf
-NCERT, क्षितिज भाग 2 (Class 10 Hindi A), chapter 2: तुलसीदास, "राम-लक्ष्मण-परशुराम संवाद". PDF footer "Reprint 2026-27". Fetched 2026-12-03.
-The PDF uses a legacy Kruti Dev font; the text below is my reading of the page 11 introduction, decoded by hand from the glyphs. Check against the printed book before quoting it on screen.
-
-[p.11, introduction, gist]
-यह अंश रामचरितमानस के बाल कांड से लिया गया है। सीता स्वयंवर में राम द्वारा शिव-धनुष भंग के बाद मुनि परशुराम को जब यह समाचार मिला तो वे क्रोधित होकर वहाँ आते हैं। ... राम, लक्ष्मण और परशुराम के बीच जो संवाद हुआ उस प्रसंग को यहाँ प्रस्तुत किया गया है। परशुराम के क्रोध भरे वाक्यों का उत्तर लक्ष्मण व्यंग्य वचनों से देते हैं।
-
-Use: proves the swayamvar version (with Lakshman) is the one taught in Class 10 Hindi across CBSE schools today.

@@ -1,7 +1,0 @@
-{
- "cmd": "grep -n \"small fast model from short notes\" CHANGELOG.md",
- "cwd": "source/claude-code",
- "output": "979:- Changed subagent progress summaries in terminal sessions on the Anthropic API to be written by the default small fast model from short notes, also with telemetry off, using far fewer tokens\n",
- "exit": 0,
- "ranAt": "2026-12-01T11:39:50.379Z"
-}
