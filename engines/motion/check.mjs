@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // check.mjs <motion.json>: check a motion plan against the house rules (spec: docs/superpowers/specs/2026-12-07-motion-engine-design.md).
-// Reads script.md next to motion.json for the spoken lines. Prints FAIL lines; exit 1 if any.
+// Reads script.md (and shots.json, if there) next to motion.json. Prints FAIL lines; exit 1 if any.
 // node check.mjs (no file): self-test of the eases and of every rule.
 import fs from 'node:fs';
 import path from 'node:path';
 import { EASE, OVERSHOOT } from './eases.mjs';
 
-const HUD = /\b(mark|chapter label|source line|caption)\b/i;
+const HUD = /\b(chapter label|source line|caption)\b/i;
 const words = s => s.toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
 
 // script.md table rows "| 4 | spoken line | ..." -> {4: "spoken line"}
@@ -16,25 +16,34 @@ export function scriptLines(md) {
   return out;
 }
 
-export function check(plan, lines) {
+// lines: script.md lines; shotsJson (optional): the shots engine's shots.json. With it, a trigger must be in that
+// shot's `words`, and a step's `el` must be an element of the Short (or "view"), never a `locked` layer.
+export function check(plan, lines, shotsJson) {
   const err = [];
   const shots = plan.shots || [];
   if (!shots.length) return ['no shots'];
+  const src = Object.fromEntries((shotsJson?.shots || []).map(s => [s.id, s]));
+  const els = new Set((shotsJson?.shots || []).flatMap(s => (s.elements || []).map(e => e.id)));
+  const locked = new Set(shotsJson?.locked || []);
   let punches = 0;
   shots.forEach((s, i) => {
     const id = `shot ${s.shot ?? i + 1}`, last = i === shots.length - 1;
-    const text = words([].concat(s.line).map(n => lines[n] || '').join(' '));
+    const from = shotsJson && src[s.shot];
+    if (shotsJson && !from) err.push(`${id}: not in shots.json`);
+    const text = words(from ? from.words || '' : [].concat(s.line).map(n => lines[n] || '').join(' '));
     if (!text) err.push(`${id}: line ${s.line} not in script.md`);
     if (!s.steps?.length) err.push(`${id}: no steps`);
     for (const st of s.steps || []) {
-      if (!st.on || !` ${text} `.includes(` ${words(st.on)} `)) err.push(`${id}: trigger "${st.on}" is not spoken in line ${s.line}`);
+      if (!st.on || !` ${text} `.includes(` ${words(st.on)} `)) err.push(`${id}: trigger "${st.on}" is not spoken in ${from ? 'its words' : `line ${s.line}`}`);
+      if (locked.has(st.el)) err.push(`${id}: moves locked layer "${st.el}"`);
+      else if (shotsJson && st.el !== 'view' && !els.has(st.el)) err.push(`${id}: element "${st.el}" not in shots.json`);
       if (st.ease !== 'step' && !EASE[st.ease]) err.push(`${id}: unknown ease "${st.ease}"`);
       if (OVERSHOOT.includes(st.ease) && !s.exception) err.push(`${id}: overshoot ease ${st.ease} needs an exception`);
       if (!(st.frames >= 1 && st.frames <= 60)) err.push(`${id}: frames ${st.frames} outside 1-60`);
       if (HUD.test(st.what || '')) err.push(`${id}: moves the HUD ("${st.what}"); mark, chapter label, source line and caption never move`);
     }
     if (last ? !(s.hold >= 1.0 && s.hold <= 1.4) : !(s.hold >= 1.0)) err.push(`${id}: hold ${s.hold} s ${last ? 'outside 1.0-1.4 (last shot)' : 'under 1.0'}`);
-    if (!last && !/^(cut|cover|carry:\S+)$/.test(s.join || '')) err.push(`${id}: join "${s.join}" must be cut, cover or carry:<element> (never a crossfade)`);
+    if (!last && !/^(cut|cover|travel|carry:\S+)$/.test(s.join || '')) err.push(`${id}: join "${s.join}" must be cut, cover, travel or carry:<element> (never a crossfade)`);
     if (s.punch) punches++;
   });
   if (punches > 1) err.push(`${punches} punches; one per Short at most`);
@@ -71,7 +80,20 @@ function selfTest() {
   for (const [name, mut] of Object.entries(bad)) { const p = good(); mut(p); assert(check(p, lines).length > 0, `"${name}" should fail`); }
   const ex = good(); ex.shots[0].steps[0].ease = 'popOver'; ex.shots[0].exception = 'card signature';
   assert(check(ex, lines).length === 0, 'overshoot with exception passes');
-  console.log(`selftest ok: 12 eases match the measured shapes, ${Object.keys(bad).length} broken plans fail`);
+  // with shots.json: triggers come from the shot's words, steps name element ids, locked layers never move
+  const sj = { locked: ['caption', 'source'], shots: [
+    { id: 's01', line: 1, words: 'An AI just found a crack', elements: [{ id: 'lock.crack' }] },
+    { id: 's02', line: 2, words: 'Follow', elements: [{ id: 'end.mark' }] } ] };
+  const withIds = () => { const p = good(); p.shots[0].shot = 's01'; p.shots[1].shot = 's02'; p.shots[0].steps[0].el = 'lock.crack'; p.shots[1].steps[0].el = 'end.mark'; return p; };
+  assert(check(withIds(), lines, sj).length === 0, 'shots.json plan passes: ' + check(withIds(), lines, sj));
+  const badJ = {
+    'locked layer': p => { p.shots[0].steps[0].el = 'caption'; },
+    'unknown element': p => { p.shots[0].steps[0].el = 'lock.key'; },
+    'word outside shot words': p => { p.shots[0].steps[0].on = 'encryption'; },
+    'shot not in shots.json': p => { p.shots[1].shot = 's09'; },
+  };
+  for (const [name, mut] of Object.entries(badJ)) { const p = withIds(); mut(p); assert(check(p, lines, sj).length > 0, `"${name}" should fail`); }
+  console.log(`selftest ok: 12 eases match the measured shapes, ${Object.keys(bad).length + Object.keys(badJ).length} broken plans fail`);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -79,8 +101,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (!file) selfTest();
   else {
     const plan = JSON.parse(fs.readFileSync(file, 'utf8'));
-    const lines = scriptLines(fs.readFileSync(path.join(path.dirname(file), 'script.md'), 'utf8'));
-    const err = check(plan, lines);
+    const dir = path.dirname(file), sj = path.join(dir, 'shots.json');
+    const lines = scriptLines(fs.readFileSync(path.join(dir, 'script.md'), 'utf8'));
+    const err = check(plan, lines, fs.existsSync(sj) ? JSON.parse(fs.readFileSync(sj, 'utf8')) : null);
     err.forEach(e => console.log('FAIL ' + e));
     console.log(err.length ? `${err.length} failed` : `ok: ${plan.shots.length} shots`);
     process.exit(err.length ? 1 : 0);

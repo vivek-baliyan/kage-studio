@@ -16,7 +16,7 @@ The engine was first scoped as a camera-direction engine. Once shots moved to on
 
 `.claude/skills/motion` is a symlink to `engines/motion`, so `/motion <channel> <slug>` runs it.
 
-Input: the approved `shots.md` (fields used: `#`, `line(s)`, `recipe: a → b`, `hold`, `leak`; other columns are ignored), `script.md` (the spoken words), `brand.json`. Output in the video folder: `motion.json` and `motion.md`, marked `AWAITING APPROVAL`. Times are spoken words, not seconds; the render engine resolves them once the voice has word timestamps.
+Input: the shots engine's `shots.json` (per shot `id`, `line`, `words`, `card`, `view` on one world canvas, `elements` with stable ids and a suggested `on` word; top-level `locked` layers), approved through `shots.md`; without `shots.json`, the `shots.md` table (`#`, `line(s)`, `recipe: a → b`, `hold`, `leak`). Also `script.md` (the spoken words), `brand.json`. Output in the video folder: `motion.json` and `motion.md`, marked `AWAITING APPROVAL`. Times are spoken words, not seconds; the render engine resolves them once the voice has word timestamps.
 
 Not in scope: rendering, word timestamps, voice, sound, a camera layer.
 
@@ -45,11 +45,11 @@ Not in scope: rendering, word timestamps, voice, sound, a camera layer.
    A new kind of change is a new row here, not code.
 3. **Trigger.** Each step fires on a word spoken in that shot's line; text lands 2 f before it (`lead`).
 4. **Hold.** At least 1.0 s after the last step. A hold keeps one living thing: 1 px/f drift.
-5. **Join.** `cut` on motion (the next shot opens mid-move), `carry:<element>` (one object rides across), or `cover` (the next shot slides over). Never a crossfade.
+5. **Join.** `cut` on motion (the next shot opens mid-move), `carry:<element id>` (one object rides across), `cover` (the next shot slides over), or `travel` (the camera moves between two `view`s on the world canvas, 0.6-1 s, at story turns only, about 4-6 per Short: the techie007 rule). Never a crossfade.
 6. **Punch.** One ~6 % punch in the whole Short, on the verdict.
 7. **End.** The last shot holds 1.0-1.4 s.
 8. **The card's signature wins.** Where a card's own timing is its point (a 6 f crash zoom), keep it; swap only the curve family (no springs, no overshoot). Breaking a house rule needs `EXCEPTION: <reason>` in that shot.
-9. **Never move:** the mark, the `NN / NN` chapter label, the source line, the caption.
+9. **Never move** a `locked` layer (caption, source line; the shots engine dropped the HUD on Shorts, 2026-12-07). The channel mark is only the end stamp, landed in the last shot. Caption words step on as spoken.
 10. **Output and stop.** `motion.json`, `motion.md`, `check.mjs` passes, `Status: AWAITING APPROVAL`.
 
 ## motion.json
@@ -59,8 +59,8 @@ Not in scope: rendering, word timestamps, voice, sound, a camera layer.
   "fps": 30,
   "shots": [
     {
-      "shot": 1, "line": 1, "recipe": "stroke-segment-build",
-      "steps": [{ "on": "crack", "what": "crack draws across the lock", "change": "drawn", "ease": "softLand", "frames": 8 }],
+      "shot": "s01", "line": 1, "recipe": "stroke-segment-build",
+      "steps": [{ "el": "lock.crack", "on": "crack", "what": "crack draws across the lock", "change": "drawn", "ease": "softLand", "frames": 8 }],
       "lead": 2, "hold": 1.2, "join": "cut", "punch": false
     }
   ]
@@ -69,7 +69,7 @@ Not in scope: rendering, word timestamps, voice, sound, a camera layer.
 `what` names keyframe elements in plain words. `exception` (string) is optional per shot.
 
 ## Check
-`check.mjs` fails on: a shot with no steps; a step word not in that line of `script.md`; an ease not among the 12; an overshoot ease (`popOver`, `crashIn`, `bounceHard`) outside an exception; `frames` outside 1-60; a hold under 1.0 s (last shot: outside 1.0-1.4 s); more than one punch; a join other than `cut`, `carry:<x>`, `cover`; a step moving the mark, chapter label, source line or caption. Self-test: every ease has f(0)=0, f(1)=1 and lies within 0.06 of motionmaxxing's measured shape at t = 0.1/0.25/0.5/0.75; a good sample passes and each broken rule fails.
+`check.mjs` fails on: a shot with no steps; a step word not in that shot's `words` (or line of `script.md`); a step `el` that is not an element of `shots.json` or `view`; an ease not among the 12; an overshoot ease (`popOver`, `crashIn`, `bounceHard`) outside an exception; `frames` outside 1-60; a hold under 1.0 s (last shot: outside 1.0-1.4 s); more than one punch; a join other than `cut`, `carry:<x>`, `cover`, `travel`; a step moving a `locked` layer, chapter label, source line or caption. Self-test: every ease has f(0)=0, f(1)=1 and lies within 0.06 of motionmaxxing's measured shape at t = 0.1/0.25/0.5/0.75; a good sample passes and each broken rule fails.
 
 Flexibility test: run on the encryption Short and on the second, unlike script the shots engine tests with. If either needs a code change rather than a new row, fix the design before the commit.
 
