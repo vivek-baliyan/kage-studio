@@ -171,4 +171,18 @@ shots = [('01a', s1a), ('01b', s1b), ('02a', s2a), ('02b', s2b), ('03a', s3a), (
          ('09a', s9a), ('09b', s9b), ('10a', s10a), ('10b', s10b), ('11a', s11a), ('11b', s11b), ('12a', s12a), ('12b', s12b),
          ('13a', s13a), ('13b', s13b)]
 out = HERE.parent / 'out' / ('stills' if len(sys.argv) < 2 else f'stills-{sys.argv[1]}')
-print(build(b, out, [(n, CSS + s) for n, s in shots]))
+# time in the Short and the recipe beat, for the board (matches shots.md)
+LBL = {'01a': '0:00.8 · spotlight-hero-card · light finds the card', '01b': '0:02.6 · lift, hold 1 s',
+       '02a': '0:03.6 · scan-bracket-sweep · scan reads', '02b': '0:05.0 · claim held 1 s',
+       '03a': '0:06.0 · timeline-travel · sprint', '03b': '0:08.3 · brake, +2 days',
+       '04a': '0:09.7 · card-flip-reveal · turning', '04b': '0:10.6 · back face, arc',
+       '05a': '0:11.4 · doc-park-left-pill-deal · title', '05b': '0:14.0 · parked, pills dealt',
+       '06a': '0:15.5 · draw-svg-trace · lattice drawing', '06b': '0:18.0 · nearest point found',
+       '07a': '0:19.4 · title-demote-to-label · big', '07b': '0:20.6 · demoted to tag',
+       '08a': '0:21.4 · chart-live-moves · race starts', '08b': '0:23.0 · guessing ahead',
+       '09a': '0:24.6 · marker-underline-title · quote', '09b': '0:27.5 · underline, hold 1.5 s',
+       '10a': '0:29.8 · research-card-stack-scroll · 3', '10b': '0:33.5 · 6, top sharp',
+       '11a': '0:35.4 · timeline-travel · sprint', '11b': '0:37.0 · brake on 2027',
+       '12a': '0:38.4 · timeline pull back · whole run', '12b': '0:39.8 · 2027 lit',
+       '13a': '0:41.3 · logo-shrink-wordmark-lockup · mark', '13b': '0:43.0 · lockup · end 0:44'}
+print(build(b, out, [(n, CSS + s, LBL[n]) for n, s in shots]))

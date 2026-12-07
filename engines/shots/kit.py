@@ -146,17 +146,19 @@ addEventListener('load', () => document.fonts.ready.then(() => {
 
 
 def build(b, out, frames):
-    """writes the theme's grounds, one full-size page per keyframe (<name>.html), and board.html. frames: [(name, frame_html)]."""
+    """writes the theme's grounds, one full-size page per keyframe (<name>.html), and board.html.
+    frames: [(name, frame_html, board_label)]; the label (time in the Short, recipe) shows under the still on the board only."""
+    frames = [(f[0], f[1], f[2] if len(f) > 2 else '') for f in frames]
     out = pathlib.Path(out); out.mkdir(parents=True, exist_ok=True)
     for g in GROUNDS:
         (out / f'ground-{g.__name__}.svg').write_text(g(b))
     c = css(b); chk = CHECK % (json.dumps(b['safe']), b['textFloor'])
-    for name, f in frames:
+    for name, f, _ in frames:
         (out / f'{name}.html').write_text(f'<!doctype html><meta charset="utf-8"><title>-</title><style>{c}</style>{f}{chk}')
     cols = min(8, len(frames)); rows = -(-len(frames) // cols); sc = .25
-    cells = ''.join(f'<div><div class="wrap"><div style="transform:scale({sc});transform-origin:0 0">{f}</div></div><div class="lbl">{n}</div></div>' for n, f in frames)
-    bw, bh = 40 + cols * (W * sc + 20), 40 + rows * (H * sc + 50)
-    (out / 'board.html').write_text(f'<!doctype html><meta charset="utf-8"><meta name="size" content="{bw:.0f},{bh:.0f}"><style>{c} body{{background:#04070b;padding:20px}} .grid{{display:grid;grid-template-columns:repeat({cols},{W * sc:.0f}px);gap:20px 20px}} .wrap{{width:{W * sc:.0f}px;height:{H * sc:.0f}px;overflow:hidden;border-radius:6px}} .lbl{{font:16px Data;color:#9aa7b4;margin-top:6px}}</style><div class="grid">{cells}</div>')
+    cells = ''.join(f'<div><div class="wrap"><div style="transform:scale({sc});transform-origin:0 0">{f}</div></div><div class="board-lbl"><b>{n}</b> {html.escape(l)}</div></div>' for n, f, l in frames)
+    bw, bh = 40 + cols * (W * sc + 20), 40 + rows * (H * sc + 90)
+    (out / 'board.html').write_text(f'<!doctype html><meta charset="utf-8"><meta name="size" content="{bw:.0f},{bh:.0f}"><style>{c} body{{background:#04070b;padding:20px}} .grid{{display:grid;grid-template-columns:repeat({cols},{W * sc:.0f}px);gap:20px 20px}} .wrap{{width:{W * sc:.0f}px;height:{H * sc:.0f}px;overflow:hidden;border-radius:6px}} .board-lbl{{font:15px/1.35 Data;color:#9aa7b4;margin-top:6px;height:60px}} .board-lbl b{{color:#dce9ee}}</style><div class="grid">{cells}</div>')
     return out
 
 
