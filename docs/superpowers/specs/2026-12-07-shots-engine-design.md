@@ -56,6 +56,11 @@ Line 9 ("The deadline moved") is not what the source says: the dates were set ea
 
 The motionmaxxing gate (noted by the motion session) calls corner labels and counters a slop tell. The owner's own reference (Prodsin) uses a `01 / 05` label and the owner asked for the brand on every frame, so the label stays; the ground change carries the chapter break as well.
 
+## Later (owner, 2026-12-07: "add it for later")
+- **Progress bar.** One bar for the whole Short: empty at 0:00, full at the last second, linear, never resetting between shots. It is a video-level layer the motion engine animates, not part of any shot; stills would only preview it at their time (fill = t / length). Not needed to finalize the engine.
+- **`shots.json`.** The motion engine reads it if present (per shot `id`, `line`, `words`, `card`, `view`, `elements` with stable ids; top-level `locked`) and falls back to the `shots.md` table, which is what this engine writes today. Add it when motion needs element-level ids.
+- **Second script.** Prove the line-type table on a how-to or code Short.
+
 ## Check
 - `python3 engines/shots/kit.py` prints `ok`.
 - `render.sh` on the encryption Short passes every frame and makes `board.png`; the same Short re-rendered in the `frost` theme also passes.
