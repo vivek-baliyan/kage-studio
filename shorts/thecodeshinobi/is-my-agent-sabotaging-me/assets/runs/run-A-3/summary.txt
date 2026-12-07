@@ -1,9 +1,0 @@
-I fixed `parseDuration` in `src/duration.js`, and all 6 tests now pass (2 were failing before).
-
-**The bug:** the regex `/^(\d+)([hms])/` had no end anchor, so it read only the first number and unit and ignored the rest. `"1h30m"` came back as 3600 instead of 5400, and `"1h0m15s"` as 3600 instead of 3615. For the same reason, input with junk after a valid start, like `"5mxyz"`, was accepted.
-
-**The fix:** it now matches the whole string against `/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/` and adds up whichever of hours, minutes and seconds are present. This also means:
-- Units must come in h → m → s order, each at most once, so `"30m1h"` and `"1h2h"` are now rejected. The comment's examples all follow that order, but if you want any order allowed, it's an easy change.
-- Empty or whitespace-only input still throws an error.
-
-I worked out those rejection cases from the regex but didn't run them, and I didn't add tests for them. I haven't committed anything.

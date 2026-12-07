@@ -1,3 +1,0 @@
-This will be watched on a phone, so it has to read at a glance. Make the cards much bigger: they should fill most of the frame's width, with headlines at least 48 px. By the end, all three notifications should be visible together as a stack, newest on top. Push the contrast: brighter text, clearer card edges, and a background that isn't nearly black. Make the motion feel physical, with weight and overshoot that settles, and one clear focal point at every moment. Keep the same three notifications and the same 6 seconds.
-
-Keep the same deliverable rules as before (index.html or out.mp4, 1080×1080, no web images, no logos). Record it, look at the frames, and fix what you see before you finish.

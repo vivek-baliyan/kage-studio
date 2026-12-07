@@ -22,7 +22,7 @@
 ## Hard rules
 - Every claim on screen names a source and a date. Every command or code result shown is real.
 - No real person is drawn as a likeness, and no company logos. Names appear as plain text.
-- Every upload gets tags, a description with sources, and a pinned comment.
+- Every upload gets a description with sources and a pinned comment.
 
 ## Fingerprint
 **DRAFT, AWAITING APPROVAL.** Everything marked *proposal* is my suggestion. Change it or strike it.
@@ -36,8 +36,7 @@ A faceless channel needs something other than a face that makes it recognizable.
 - Wired into kage on 2026-12-01: profile `thecodeshinobi` in `assets/voices/voices.json`. Set `"voice": "thecodeshinobi"` in a video's `scenes.json`.
 
 ### 2. Opinion
-- Every video ends with a verdict the narrator stands behind. A neutral recap is not allowed.
-- *Proposal, standing view:* "AI writes the code; someone still has to read it." This was the theme of video 1 and it runs through the formats (Hype vs. Code, Agent Lab, Incident File).
+- Every video ends on a verdict the narrator stands behind. Agreeing with the source is a verdict; a neutral recap is not.
 - Each script's `brief.md` states the video's verdict in one sentence before the script is written.
 
 ### 3. Look
@@ -63,19 +62,9 @@ A faceless channel needs something other than a face that makes it recognizable.
 - **Layout:** everything inside the Shorts safe box x 72–930, y 220–1500; one left margin at x 72; source line at about y 1450.
 - **Source line:** every claim frame carries a mono source line (who, what, date). Test frames say MOCK DATA.
 - B-roll: no stock footage, and no logos or likenesses (hard rules). Real terminal and repo footage counts as evidence, not decoration.
-- *Replaced:* Red earth (Wada No. 190), the three-plate look v3 sets, the 2026-12-01 comic palette (ink, paper, screen green, red, yellow) and the look v2 "Sumi & Signal" draft (`look-v2/`). Kept from v2: the motion grammar (section 8) and the safe box.
-- In the engine (2026-12-05): Shorts scene types `poster` (D), `score` and `playbook` (E) and `shot` (B), in `engine/src/short/v3.js`, styled by the `.v3` rules in `engine/src/short/short.css`. Example and render check: `engine/fixtures/_v3` (mock data). The old comic tokens and scene types stay as they were, so Shorts published before 2026-12-05 still render the same. Colours and fonts come from `brand.json` through `engine/src/brand.js`; check a change in every theme with `node engine/bin/brand-check.mjs <slug>` (sheets in `out/check-<theme>.jpg`).
-
-### 4. Human proof
-- *Proposal:* a 60–90 s channel trailer in your own voice: who runs it, why it exists, what the promise is. Upload it unlisted and set it as the homepage trailer (Customize channel > Home > Channel trailer). The owner records and uploads it.
-- Agent Lab videos show the real runs and the failures, which also works as proof.
-
-### 5. Show format
-- Five formats with fixed arcs (A–E above). Each video stands on its own story.
-- *Proposal:* group Shorts into series by format (for example "Agent Lab" Shorts) once YouTube's Shorts seasons are available on the channel.
 
 ### 6. Title patterns
-Rotate these. No two videos in a row use the same pattern. *Proposal:*
+Pick the pattern that fits; no rotation rule.
 1. Question: "Is Anyone Reading the Code AI Writes?"
 2. Name + colon: "Loop Engineering Explained: ..."
 3. We tried it: "We Gave 3 Agents the Same Bug"
@@ -83,22 +72,22 @@ Rotate these. No two videos in a row use the same pattern. *Proposal:*
 5. Incident: "The Config Push That Took Down ..."
 6. How it really works: "How an Agent Loop Actually Works"
 
-Every title makes a promise the video keeps. Tags still go on every upload (hard rule), but sources say they matter little, so don't spend time on them.
+Every title makes a promise the video keeps. Tags are optional; sources say they matter little.
 
 ### 7. Shorts hook
-**Decided (2026-12-01).** Every Short opens with the same hook: two real results, side by side.
+**Decided (2026-12-01), narrowed 2026-12-07:** open on the strongest real thing you have, in the first sentence, about 3 seconds. For test-and-compare Shorts the form is two real results side by side:
 
 > "Ask [AI] to [task], you get this. [real bad result] Change one thing, you get this."
 
-- Both results must be real runs from our own footage (hard rule). The gap between them carries the channel's verdict.
+- In that form both results must be real runs from our own footage. Other Shorts (a claim checked, a setup explained) open on the claim and its source instead.
 - Say the payoff in the first sentence, about 3 seconds. Add a second hook around 10 s ("here's the one line that did it").
 - Any number in the hook needs a source and a date before it goes on screen.
 - Why this one: of the watchlist Shorts/Reels we studied, it beat its channel's average by the most (54×, a winkguys Claude 3D reel, 2026-11-05). We also pulled the spoken openings of 8 top watchlist videos (Sandcastles labels for the last 30 days, transcribed locally, 2026-12-01). It works faceless and fits every format. These are short-form results, so they don't prove anything for long-form intros.
 
 ### 7b. Shorts narration and HUD (2026-12-05, owner asked for narration that sounds natural; `engine/docs/reference/manytalks-study-2026-12-05.md`)
 - **Talk, don't caption.** About 220 words a minute in full sentences joined by and / so / because; one fragment per beat at most, for the punch line. A 55 s Short is about 200 words. Our Shorts so far ran 160–170 wpm in fragments and read like slides.
-- **Skeleton:** hook (0–3 s) → source by about 10 s → "N steps, and step K is the one…" → "in step K I'll show you…" before step 2 → steps with one number each → payoff → callback to the hook's number → CTA with a reason. The `/story-loop` skill checks this.
-- **HUD** (engine, `engine/src/short/hud.js`): with `"hud"` in `scenes.json` every v3 frame gets the section chip top-left, a live counter top-right, the source as a small tag, the series name and a progress bar whose step flags read `STEP n ?` until reached, and the shuriken as the guide that flies to what matters each beat. It replaces the corner mark and the rig chapter rail. Example: `engine/fixtures/_hud` (the sabotage Short with a HUD). Guide colour: ink by default; `"guide": "accent"` makes it persimmon, which breaks the "persimmon only for the leak" rule, so the owner decides.
+- **Skeleton:** the 8 beats live in `.claude/skills/story-loop/SKILL.md` (Step 4), not here. Run `/story-loop` on every script.
+- **HUD:** on by default, set with `"hud"` in `scenes.json`; what it draws and how it behaves: `engine/src/short/hud.js` and `engine/fixtures/_hud`.
 
 ### 8. Motion (from the skill test, 2026-12-03; `engine/docs/reference/skill-test-2026-12-03.md`)
 - **Personality: snappy and decisive.** `profile('thecodeshinobi')` in `engine/src/kit/motion.js`: `easeOut`, durations 0.18 / 0.35 / 0.6 s, slide-and-scale entrances, no overshoot on UI. One punch (about 6 % scale) on the claim only.
@@ -110,9 +99,7 @@ Every title makes a promise the video keeps. Tags still go on every upload (hard
 ### 9. Music (filled in further by master plan Phases 4 and 6)
 - **Approved cue:** `code-pulse-envision`, "Envision" by Kevin MacLeod (incompetech.com, CC BY 4.0; the credit goes in `out/CREDITS`). It is the only approved cue (`assets/music/cues.json`). `code-verdict-getting-it-done` is a candidate the owner has not heard.
 - **Moods allowed:** `code-pulse` (steady, curious, under the steps) and `code-verdict` (resolves, under the payoff). Prompts in `assets/music/moods.json`: minimal electronic, synth plucks, soft kick, no vocals. Nothing folk, orchestral or with vocals.
-- **Tempo:** not measured yet. Phase 4 runs `beats.py` on `envision.mp3` and writes the tempo here; Envision is not an ACE-Step take, so expect a loose grid and check by ear.
 - **Mix:** voice on top, music ducked under it (sidechain), the master at −14 LUFS (`engine/src/audio.mjs`).
-- **Snap to beats:** off until Phase 6 lands. Then (planned default, reel-tips A2) on for entrances and cuts, only when a beat is within 0.15 s of the word; the word wins otherwise.
 
 ### 10. Sound
 - The engine is ready (master plan Phase 5, 2026-12-06): a video sets its kit in `scenes.json` `"sfxKit"`. Kinds: `hit` (crash moves, sparks, `big`, `comic.sfx`), `cut` (3D hard cuts), `title` (3D title lines). Effects sit 8 dB under the voice, not ducked; a Short has at most one sound per 2.5 s.
@@ -123,28 +110,18 @@ Every title makes a promise the video keeps. Tags still go on every upload (hard
 The `.jpg` files are not committed (`.gitignore`); each is rebuilt from the source named next to it.
 - **Look:** `look-v3/storyboard-kit.jpg` (from `look-v3/build-kit.py`): the explainer kit in Indigo night, the composition every Short starts from. The rest of the adopted look: `look-v3/README.md`.
 - **Engine frames in every theme:** `engine/fixtures/_v3/out/check-{indigo,graphite,frost}.jpg` and `engine/fixtures/_hud/out/check-*.jpg` (from `node engine/bin/brand-check.mjs _v3 _hud`).
-- **A rendered Short:** `shorts/thecodeshinobi/is-my-agent-sabotaging-me/out/review.jpg` (v5, from `node engine/src/cli.mjs review is-my-agent-sabotaging-me`). Replace it with a better sheet when one exists.
 - **3D:** `engine/fixtures/_kit3d/out/stills/` (from `node engine/kit3d/render.mjs ../fixtures/_kit3d --still <times>`).
 
-### 12. Effects
-- None adopted yet. Candidates are in `engine/docs/reference/effect-libraries-2026-12-05.md`; the owner picks from storyboard frames in master plan Phase 8 (reel-tips B3), and each picked effect is written here with when it is allowed and how strong it is.
-- Until then: glow on one lit thing per beat, never on text or the HUD (section 3); no grain, blur or library effects in a video.
-
 ### Before publishing
+Every video:
 1. Swap test: if this channel's name were swapped with another AI-coding channel, would anyone notice?
-2. Rewatched a day later, start to finish, as a stranger.
-3. The video keeps the title's promise.
-4. Checked on a TV or the biggest screen at hand.
-5. AI label on if anything looks like a real event or person and isn't.
-6. `node engine/src/cli.mjs review <slug>` shows no warnings, and `out/review.jpg` has no frame with unreadable text.
-7. `node engine/src/cli.mjs coldreview <slug>`, a fresh subagent reads `out/cold-review/PROMPT.md`, and `coldreview <slug> --check` passes (no P0).
+2. The video keeps the title's promise.
+3. AI label on if anything looks like a real event or person and isn't.
+4. `node engine/src/cli.mjs review <slug>` shows no warnings, and `out/review.jpg` has no frame with unreadable text.
 
-## Published so far (snapshot 2026-12-01, via yt-dlp)
-| Date | Title | Type | Views |
-|---|---|---|---|
-| 2026-11-13 | Is Anyone Reading the Code AI Writes? | long, 6:44 | 37 |
-| 2026-11-29 | Loop Engineering Explained: Letting Claude Code Run While You Sleep | long, 12:12 | 2 |
-| — | All five AI agents went to the same wrong door | short | 11 |
-| — | Why you can't spot the bug in your own prompt | short | 8 |
+Long videos also:
+- Rewatched a day later, start to finish, as a stranger; checked on a TV or the biggest screen at hand.
+- `node engine/src/cli.mjs coldreview <slug>`, a fresh subagent reads `out/cold-review/PROMPT.md`, and `coldreview <slug> --check` passes (no P0).
 
+## Learnings
 Learnings: neither long video had tags. The Shorts are the main way people found the channel. Run `engine/bin/stats.py` for fresh numbers.

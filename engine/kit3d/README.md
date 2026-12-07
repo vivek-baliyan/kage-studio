@@ -2,7 +2,7 @@
 
 A small Three.js kit for vertical 3D Shorts with a crisp finish: selective bloom (thin glowing rims, not haze), sub-frame motion blur, light grain, hard camera cuts, letter-by-letter titles, word-pill captions and a progress bar. It stands apart from `engine/src`.
 
-Reference build: `shorts/thecodeshinobi/proof-3d-opening/scene3d.js`. It scores SSIM 0.783 against the reel's first 12 s; see its `DIAGNOSIS.md`. Small generic test: `engine/fixtures/_kit3d/scene3d.js`.
+Reference build and small generic test: `engine/fixtures/_kit3d/scene3d.js`.
 
 ## Make a Short
 A folder with `scene3d.js` is a 3D video, and the normal `cli.mjs` steps handle it.

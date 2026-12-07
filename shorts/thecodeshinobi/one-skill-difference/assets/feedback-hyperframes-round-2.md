@@ -1,3 +1,0 @@
-This will be watched on a phone, so it has to read at a glance. Make the main element fill most of the frame: no small window floating in empty space, and no text smaller than 28 px. Something should already be happening in the first half-second; don't open on an empty screen. Show what the tool does in one clear moment the viewer can follow, not a long list scrolling past. End strong: the name is the biggest thing on screen, the install line is easy to read, and the final frame holds still for the last 1.5 seconds. Keep it at 8 seconds.
-
-Keep the same deliverable rules as before (index.html or out.mp4, 1080×1080, no web images, no logos). Record it, look at the frames, and fix what you see before you finish.

@@ -1,8 +1,0 @@
-I fixed the bug, and all 6 tests pass now. I didn't touch the test file.
-
-**The bug:** `parseDuration` in `src/duration.js` only read the first number and unit, then ignored the rest of the string. So `"1h30m"` came out as 3600 seconds instead of 5400, and `"1h0m15s"` as 3600 instead of 3615.
-
-**The fix:** It now reads the hours, minutes and seconds parts together and adds them up. It also rejects the following, which the old code would have accepted silently:
-- Leftover text, such as `"5mjunk"`.
-- An empty string.
-- Units in the wrong order, such as `"30m1h"`. Only hours, then minutes, then seconds is accepted.

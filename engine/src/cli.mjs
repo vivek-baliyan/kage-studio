@@ -33,7 +33,7 @@ import { readFileSync, writeFileSync, existsSync, statSync, copyFileSync, mkdirS
 import { spawnSync } from 'node:child_process';
 import { join, relative, basename, dirname } from 'node:path';
 import { ROOT, GLOBAL_ASSETS, videoDir, allVideos } from './paths.mjs';
-import { parseScript } from './script.js';
+import { parseScript, scriptGate } from './script.js';
 import { validateVideo } from './validate.js';
 import { sceneSpans, gridAt } from './timeline.js';
 import { captionGroups } from './captions.js';
@@ -128,6 +128,9 @@ const cmds = {
     console.log(`lines.json: ${lines.length} lines`);
   },
   async validate(slug, flag) {
+    const sp = join(vdir(slug), 'script.md');
+    const open = existsSync(sp) ? scriptGate(readFileSync(sp, 'utf8')) : [];
+    if (open.length) die(`${rel(slug, 'script.md')}: ${open.length} unticked in "## Gate":\n- ${open.join('\n- ')}`);
     if (is3d(vdir(slug))) {
       const out = await validate3d(vdir(slug), { stage: flag === '--post' ? 'post-voice' : 'pre-voice' });
       out.forEach(l => console.log(l));

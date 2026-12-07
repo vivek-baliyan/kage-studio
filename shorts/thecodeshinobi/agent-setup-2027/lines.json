@@ -1,0 +1,47 @@
+[
+ {
+  "i": 0,
+  "section": "hook",
+  "text": "Your agent says it's done, but is it? These five changes to your Claude setup stop it saying \"done\" until the tests pass, and step three is the one that does it."
+ },
+ {
+  "i": 1,
+  "section": "authority",
+  "text": "Anthropic's own docs say it: Claude stops when the work looks finished, not when it is finished."
+ },
+ {
+  "i": 2,
+  "section": "one",
+  "text": "Step one, in settings.json: Opus as the model, and CLAUDE_CODE_SUBAGENT_MODEL set to Sonnet. Opus orchestrates, delegating pieces to subagents that run on Sonnet, so the strongest model does the thinking and the cheaper one does the work."
+ },
+ {
+  "i": 3,
+  "section": "two",
+  "text": "Step two, one line in CLAUDE.md: always explain with an HTML animation. The agent writes a page you watch in your browser, so you never have to read the docs or the code."
+ },
+ {
+  "i": 4,
+  "section": "three",
+  "text": "But how do you know it works? Step three: build the verifiers first, the tests that define finished, then add a Stop hook that runs them. If one fails, the hook blocks the agent from finishing and hands it the failure, so it keeps going until they all pass."
+ },
+ {
+  "i": 5,
+  "section": "four",
+  "text": "Step four, keep two agents from different labs, like Codex: the best model keeps changing, and a second model gives you a second perspective."
+ },
+ {
+  "i": 6,
+  "section": "five",
+  "text": "Step five: before anything that can hurt production ships, the second agent reviews the diff and reruns the verifiers, because a reviewer who never saw the code written catches what the author missed."
+ },
+ {
+  "i": 7,
+  "section": "takeaway",
+  "text": "So only stop reading the code once step three is in place."
+ },
+ {
+  "i": 8,
+  "section": "takeaway",
+  "text": "Send this to the friend who takes \"done\" on trust."
+ }
+]

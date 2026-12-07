@@ -18,3 +18,9 @@ export function parseScript(md) {
 }
 // Words split on whitespace only, so punctuation (। , ?) stays attached: the same rule TTS timings and captions use.
 export const splitWords = text => text.trim().split(/\s+/).filter(Boolean);
+
+// The "## Gate" checklist at the top of script.md (from engine/templates/script.md). Returns the unticked items.
+export const scriptGate = md => {
+  const m = md.match(/^## Gate\b[^\n]*\n([\s\S]*?)(?=^## |$(?![\s\S]))/m);
+  return m ? [...m[1].matchAll(/^- \[ \] (.+)$/gm)].map(x => x[1].trim()) : [];
+};

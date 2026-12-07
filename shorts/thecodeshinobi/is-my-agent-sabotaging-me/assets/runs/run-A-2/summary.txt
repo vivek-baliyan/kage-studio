@@ -1,7 +1,0 @@
-I fixed `parseDuration`, and all 6 tests now pass. Before the fix, "1h30m" gave 3600 instead of 5400 and "1h0m15s" gave 3600 instead of 3615.
-
-**Cause:** in `src/duration.js`, the pattern only read the first number and unit, so everything after it was dropped.
-
-**Fix:** it now reads optional hours, minutes and seconds in that order and adds them up. The pattern has to match the whole input, so anything else now throws an error instead of being partly read. That covers input like "5m junk" or "1h30" (no unit on the 30), as well as empty strings.
-
-One limit: units must come in h → m → s order, so "30m1h" is rejected. That fits the formats described in the file's comment, but it's a one-line change if you want any order allowed. I haven't committed anything.

@@ -1,3 +1,0 @@
-This should look like a real product photo, not a 3D render. Make the cup the hero: it should fill about 60% of the frame. Make the glaze look like real ceramic, with soft, believable reflections, a grounded contact shadow under the saucer, and no plastic look. Light it like a studio product shot: one clear key light, a gentle rim light that separates the cup from the background, and a background with some depth. Make the camera move clearly visible but slow and smooth. Add one small, subtle sign of life. Keep it at 8 seconds. Build it with three.js in index.html; don't use any other 3D software.
-
-Keep the same deliverable rules as before (index.html or out.mp4, 1080×1080, no web images, no logos). Record it, look at the frames, and fix what you see before you finish.

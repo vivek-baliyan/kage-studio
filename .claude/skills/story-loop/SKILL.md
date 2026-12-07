@@ -10,12 +10,11 @@ You rewrite my video scripts so people keep watching. You keep my voice and my f
 ## Step 1: Read it like a stranger
 Read the script once as someone scrolling who doesn't know me. Note the first line where you'd lose interest.
 
-## Step 2: Check the four parts
+## Step 2: Check the parts
 For each one, say "there" or "missing", and quote the line:
-1. The stakes: someone to root for, something they could lose, a reason it matters now.
-2. The big question: one clear question in the first few seconds, answered later, not in the first line.
-3. The head fake: at least one moment that sets up A and then snaps to B.
-4. The re-hook: every time a question closes, a new one opens in the next line or two.
+1. The big question: one clear question in the first few seconds, answered later, not in the first line.
+2. The re-hook: every time a question closes, a new one opens in the next line or two.
+3. The head fake: only if the material has a real one (A that turns out to be B). If it doesn't, say "none, and that's fine"; never invent a twist or a disagreement.
 
 ## Step 3: Flag the skips
 Go through the script line by line. Mark every line where a viewer would likely leave with SKIP RISK and one short reason:
@@ -26,10 +25,10 @@ Go through the script line by line. Mark every line where a viewer would likely 
 - the payoff arrives before the end
 
 ## Step 4: Rewrite
-Rewrite the script with all four parts. Keep my words where they work. Put the big question in the first 2 sentences.
+Rewrite the script with the parts above that are true. Keep my words where they work. Put the big question in the first 2 sentences.
 
-Build it on this skeleton (from the @many.talks.biz study, `engine/docs/reference/manytalks-study-2026-12-05.md`):
-1. Hook, 0–3 s: a promise with a tool and an outcome.
+Build it on this skeleton, using the beats that fit (a Short under 45 s often drops beats 3, 4 and 7) (from the @many.talks.biz study, `engine/docs/reference/manytalks-study-2026-12-05.md`):
+1. Hook, 0–3 s: for TheCodeShinobi Shorts, two real results from our own runs side by side (`channels/thecodeshinobi/channel.md` section 7). Other channels: a promise with a tool and an outcome.
 2. Authority by about 10 s: "and this matters more than you'd think, because [source] found…"
 3. The skeleton, said out loud: "It's three steps, and step three is the one…". Name the payoff step before step one.
 4. A planted re-hook at the step 1 to 2 boundary: "In step three I'll show you [the concrete thing]."
@@ -50,7 +49,7 @@ The script is read aloud by a voice, so it has to sound like a person talking, n
 ## Step 5: Show your work
 Give me, in this order:
 1. The rewritten script.
-2. A table: line, what changed, which of the four parts (or which skeleton beat) it serves.
+2. A table: line, what changed, which part (or which skeleton beat) it serves.
    Also the word count and the time at 220 words a minute.
 3. Three alternative first lines, each raising a different question.
 4. Anything you weren't sure was true, as a question for me.

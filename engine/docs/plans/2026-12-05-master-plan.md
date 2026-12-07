@@ -244,7 +244,7 @@ The route through the world follows the script. It stops wherever the script mak
 - [x] **Channel props in the kit** (`engine/kit3d/src/props-shinobi.js`): the key, the shuriken, and the Workbench (laptop, three-drawer cabinet, printer with log tape, the agent's light beam, the deny wall), each at a fixed station in one world layout. Each prop is built in grey and coloured by the theme, with the same light from the top left.
 - [x] **Evidence in 3D:** a proof station puts the saved evidence (`cli.mjs evidence` output) on a flat card facing the camera, readable at the role floors, with its source line. It uses the same data as the 2D `shot` scene, not a redrawn copy.
 - [x] **Prop rule:** a video may add one new prop, only for its hero object. A prop used a second time moves into `props-shinobi.js`.
-- [ ] **Test the format once:** the next Short is fully 3D on these props. Compare its retention with `is-my-agent-sabotaging-me` (2D + HUD) before 3D becomes the Shorts default.
+- [ ] **Test the format once:** the next Short is fully 3D on these props. Compare its retention with the 2D + HUD Shorts before 3D becomes the Shorts default.
 
 **Done when:** one Short is built from a shot list, with every move on a word anchor and every proof beat from the study, and a second voice take re-times it with no hand edits.
 
@@ -309,12 +309,7 @@ Content keeps going while the engine work runs. Each video uses whatever has lan
 
 | Video | State (from its `brief.md`) | Next |
 |---|---|---|
-| `shorts/thecodeshinobi/is-my-agent-sabotaging-me` | v6 script **AWAITING APPROVAL**; v5 rendered and packaged | owner approves v6; re-render on Indigo with the HUD after Phase 0 |
 | `shorts/thecodeshinobi/claude-code-99-percent` | packaged (old comic look) | owner uploads; stays in the comic look |
-| `shorts/thecodeshinobi/proof-3d-opening`, `proof-reverse` | 3D kit tests | first real 3D Short goes through Phase 3 |
-| `films/thecodeshinobi/fake-api-key-agent` | researching; waiting on the owner's OK of the run plan | runs, then script, then approval; renders on look v3 after Phase 0 |
-| `make-the-tests-pass`, `one-skill-difference` | parked / on hold | — |
-| Pilot formats (powers-of-ten zoom, exploded view) | ideas | add to `ideas.md`, run through the growth playbook, owner picks one (reel-tips D3) |
 
 Rule for every video: approve the script before voice or render (`AWAITING APPROVAL` in `brief.md`), every on-screen claim has a dated source, nothing is uploaded by Claude.
 
