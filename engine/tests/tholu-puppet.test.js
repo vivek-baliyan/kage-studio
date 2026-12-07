@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { parseFigure } from '../src/styles/tholu/rig.js';
 import { makeTholuFigure, solveArm, handTarget, K_REST } from '../src/styles/tholu/puppet.js';
 import { createSwing } from '../src/styles/tholu/swing.js';
-import { FIGURES } from '../src/styles/tholu/figures.gen.js';
+import { FIGURES } from '../src/styles/tholu/build-figures.mjs';
 import { composePose } from '../src/moves.js';
 
 const base = readFileSync(new URL('./fixtures/tholu-inkscape.svg', import.meta.url), 'utf8');

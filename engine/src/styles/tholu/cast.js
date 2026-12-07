@@ -1,5 +1,5 @@
 // Tholu cast registry: one entry per hand-drawn figure in figures/.
-import { FIGURES } from './figures.gen.js';
+import { FIGURES } from './build-figures.mjs';
 import { makeTholuFigure } from './puppet.js';
 
 // SCALE: figures are drawn about 600 tall in pose units; on screen they stand about 70% of frame height.

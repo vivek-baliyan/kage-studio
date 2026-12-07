@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CAST } from '../src/styles/tholu/cast.js';
-import { FIGURES } from '../src/styles/tholu/figures.gen.js';
+import { FIGURES } from '../src/styles/tholu/build-figures.mjs';
 import { cameraAt } from '../src/camera.js';
 
 // Figure-unit bounding box of every filled outline point (clipped stroke patterns skipped), through each part's baked matrix. Rest arms differ a little from the drawing: margin.

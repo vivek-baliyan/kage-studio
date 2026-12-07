@@ -2,8 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseFigure } from '../src/styles/tholu/rig.js';
-import { buildFigures } from '../src/styles/tholu/build-figures.mjs';
-import { FIGURES } from '../src/styles/tholu/figures.gen.js';
+import { FIGURES } from '../src/styles/tholu/build-figures.mjs';
 
 const svg = readFileSync(new URL('./fixtures/tholu-inkscape.svg', import.meta.url), 'utf8');
 const near = (a, b) => assert.ok(Math.abs(a[0] - b[0]) < 1e-6 && Math.abs(a[1] - b[1]) < 1e-6, `${a} != ${b}`);
@@ -58,9 +57,6 @@ test('pin markers are not drawn', () => {
   for (const p of Object.values(f.parts)) assert.ok(!p.svg.includes('id="pin-'));
 });
 
-test('figures.gen.js is in sync', () => {
-  assert.deepEqual(buildFigures(), FIGURES);
-});
 
 test('nested art with rotate/scale passes through untouched', () => {
   const art = '<g transform="rotate(30)"><path d="M1 1"/></g><g transform="scale(-1,1)"><path d="M2 2"/></g>';
