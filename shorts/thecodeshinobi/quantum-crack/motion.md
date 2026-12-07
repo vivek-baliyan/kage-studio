@@ -28,4 +28,4 @@ Camera: only inside cards (spotlight push, timeline sprints, brakes and the pull
 - Shot 12: line 9's wording is open. If it becomes "The clock sped up.", the punch moves to **sped**.
 - Cards whose own motion springs (card-flip-reveal 194° → 180°, doc-park pills outBack, logo lock-up +6 % brake) run on house eases with no overshoot, so the one punch stays the only bounce in the Short.
 
-Status: AWAITING APPROVAL
+Status: APPROVED by the owner, 2026-12-08, after the test render of shots 3, 5 and 13 (out/motion-test/). Line 9 wording still open: re-pick the punch word when it is final.
