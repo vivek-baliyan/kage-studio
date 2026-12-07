@@ -21,6 +21,7 @@ Name what a → b is and take the row's default. A new kind of change gets a new
 |---|---|
 | arrives | `softLand` 12 (hero: `snapSettle` 11); moves in, or comes down from 104-130 %; opacity only as a 4-6 f helper; nothing grows from zero |
 | leaves | `accelExit` 13; `crashOut` 17 into a cut |
+| moves (parks, re-places, shrinks to a label) | `glide` 18, with `to` |
 | drawn (stroke, box, underline, crack) | `softLand` 8 |
 | number, bar, counter | `cruise` (linear), stepped |
 | text replaced | `step`, 1 f |
@@ -30,7 +31,20 @@ Name what a → b is and take the row's default. A new kind of change gets a new
 
 Eases are the 12 in `eases.mjs` plus `step`. `popOver`, `crashIn`, `bounceHard` overshoot: only with an exception.
 
-## 2. Rules
+## 2. How each element travels
+Every step says how its element moves, not only when. Distances are fractions of the frame (`x` of width, `y` of height, `scale` of final size); a card's own path sets the direction, these set the size.
+
+| Field | Says | House default |
+|---|---|---|
+| `from` (every arrival) | where it starts | rises from `y` 0.06-0.08 below, or slides `x` 0.05 from the side the eye comes from; a hero comes down from `scale` 1.04-1.3. Never from `scale` under 0.8, never more than 0.25 of the frame. |
+| `to` (every exit) | where it goes | onward along its heading, accelerating, about 10 % further than it came in |
+| `fade` | opacity helper, frames | 0.3 → 1 over 4-6 f with the move; never a fade on its own |
+| `children` | parts of one element (pills, letters, dots, rows) | `{ "n": 3, "gaps": [2, 1, 3] }`: onsets 1-3 f apart, uneven, each overlapping the last one's tail |
+| `alive` (per shot) | the one thing that moves on the hold | background or parked element drifts 1 px/f, a counter ticks, a scan light passes; text the viewer must read stays still; `"none: <reason>"` if nothing should |
+| `depth` (layered shots) | `{ "bg": 0.5 }` | layers behind move at 0.3-0.7 of the foreground speed, so it reads as depth, not a slide |
+| `react` (per shot) | `{ "dim": 0.55 }` | when the hero moves, the rest dims to 0.3-0.8 and stays put |
+
+## 3. Rules
 - **Trigger on the word.** Every step names its element (`el`: an element id, or `view` for the camera inside a shot) and fires on a word spoken in that shot's `words` (else its line), the word the change is about. Text lands 2 f before it (`lead: 2`). Several steps in a shot: each on its own word.
 - **Hold** at least 1.0 s after the last step, with one living thing on it (1 px/f drift). The last shot holds 1.0-1.4 s.
 - **Join** the next shot by `cut` on motion (the next shot opens mid-move), `carry:<element id>` (one object rides across; the shots engine reuses ids for the same object), `cover` (the next shot slides over the old) or `travel` (the camera moves from this `view` to the next on the one world canvas: two pushes, `glide` then settle, 0.6-1 s, at a story turn only, about 4-6 per Short). Never a crossfade.
@@ -41,17 +55,19 @@ Eases are the 12 in `eases.mjs` plus `step`. `popOver`, `crashIn`, `bounceHard` 
 - **Never move** the caption, the source line, the `NN / NN` chapter label (if the shots have one), any `locked` layer, or the corner mark. Only the mark's end stamp in the last shot moves: `snapSettle` from 350 %, ~18 f.
 - Colours are roles from `brand.json`; motion never names a colour.
 
-## 3. Output (in the video folder)
+## 4. Output (in the video folder)
 `motion.json`:
 ```json
 { "slug": "<slug>", "fps": 30, "shots": [
   { "shot": "s01", "line": 1, "recipe": "<card>",
-    "steps": [{ "el": "lock.crack", "on": "crack", "what": "crack draws across the lock", "change": "drawn", "ease": "softLand", "frames": 8 }],
+    "steps": [{ "el": "sciam-card", "on": "crack", "what": "card lifts toward camera", "change": "arrives",
+                "ease": "snapSettle", "frames": 11, "from": { "scale": 1.12 }, "fade": 5 }],
+    "alive": "dim page drifts 1 px/f", "depth": { "bg": 0.5 }, "react": { "dim": 0.55 },
     "lead": 2, "hold": 1.2, "join": "cut", "punch": false } ] }
 ```
-`shot` is the shots.json `id`; `line` is a number or a list. `motion.md`: the same as a table `# | line | recipe | on word → what (ease, frames) | hold | join`, then exceptions, then `Status: AWAITING APPROVAL`.
+`shot` is the shots.json `id`; `line` is a number or a list. `motion.md`: the same as a table `# | line | recipe | on word → element: from → (ease, frames) | alive on hold | hold | join`, then exceptions, then `Status: AWAITING APPROVAL`.
 
 Run `node engines/motion/check.mjs shorts/<channel>/<slug>/motion.json` and fix every `FAIL`. Then show the owner `motion.md` and stop. Nothing is rendered.
 
-## 4. Learning
+## 5. Learning
 When the owner changes a motion at approval, write down why in `motion.md`. The same correction twice becomes a row or a rule here.

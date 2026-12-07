@@ -35,6 +35,7 @@ Not in scope: rendering, word timestamps, voice, sound, a camera layer.
 |---|---|
 | arrives | `softLand` 12 (hero: `snapSettle` 11), moves in or comes down from 104-130 %; opacity only as a 4-6 f helper |
 | leaves | `accelExit` 13, or `crashOut` 17 into a cut |
+| moves (parks, re-places, shrinks to a label) | `glide` 18, with `to` |
 | drawn (stroke, box, underline) | `softLand` 8 |
 | number, bar, counter | `cruise` (linear), stepped |
 | text replaced | hard step, 1 f |
@@ -45,6 +46,7 @@ Not in scope: rendering, word timestamps, voice, sound, a camera layer.
    A new kind of change is a new row here, not code.
 3. **Trigger.** Each step fires on a word spoken in that shot's line; text lands 2 f before it (`lead`).
 4. **Hold.** At least 1.0 s after the last step. A hold keeps one living thing: 1 px/f drift.
+4b. **How each element travels** (added 2026-12-08, owner asked what the elements themselves do). Every arrival has `from` (rise 0.06-0.08 of the height, slide 0.05 of the width, or come down from scale 1.04-1.3; never under scale 0.8 or over 0.25 of the frame), every exit `to` (onward, accelerating). Opacity is a 4-6 f `fade` helper only. Parts of one element (`children`) start 1-3 f apart, uneven. Each shot names its `alive` thing on the hold, `depth` (layers behind at 0.3-0.7 of the foreground speed) where layered, and `react` (the rest dims to 0.3-0.8 when the hero moves). Sizes from motionmaxxing's measured travel (median entry 8.5 % of height) and its rules R1.6, R1.8, R1.12, R6.5.
 5. **Join.** `cut` on motion (the next shot opens mid-move), `carry:<element id>` (one object rides across), `cover` (the next shot slides over), or `travel` (the camera moves between two `view`s on the world canvas, 0.6-1 s, at story turns only, about 4-6 per Short: the techie007 rule). Never a crossfade.
 6. **Punch.** One ~6 % punch in the whole Short, on the verdict.
 7. **End.** The last shot holds 1.0-1.4 s.
@@ -69,7 +71,7 @@ Not in scope: rendering, word timestamps, voice, sound, a camera layer.
 `what` names keyframe elements in plain words. `exception` (string) is optional per shot.
 
 ## Check
-`check.mjs` fails on: a shot with no steps; a step word not in that shot's `words` (or line of `script.md`); a step `el` that is not an element of `shots.json` or `view`; an ease not among the 12; an overshoot ease (`popOver`, `crashIn`, `bounceHard`) outside an exception; `frames` outside 1-60; a hold under 1.0 s (last shot: outside 1.0-1.4 s); more than one punch; a join other than `cut`, `carry:<x>`, `cover`, `travel`; a step moving a `locked` layer, chapter label, source line or caption. Self-test: every ease has f(0)=0, f(1)=1 and lies within 0.06 of motionmaxxing's measured shape at t = 0.1/0.25/0.5/0.75; a good sample passes and each broken rule fails.
+`check.mjs` fails on: a shot with no steps; a step word not in that shot's `words` (or line of `script.md`); a step `el` that is not an element of `shots.json` or `view`; an ease not among the 12; an overshoot ease (`popOver`, `crashIn`, `bounceHard`) outside an exception; `frames` outside 1-60; a hold under 1.0 s (last shot: outside 1.0-1.4 s); more than one punch; a join other than `cut`, `carry:<x>`, `cover`, `travel`; a step moving a `locked` layer, chapter label, source line or caption; an arrival without `from` or an exit without `to`; `from`/`to` scale under 0.8 or travel over 0.25 of the frame (without an exception); a fade outside 2-8 f; children gaps outside 1-3 f; a shot without `alive`; `react.dim` outside 0.3-0.8; `depth.bg` outside 0.3-0.7. Self-test: every ease has f(0)=0, f(1)=1 and lies within 0.06 of motionmaxxing's measured shape at t = 0.1/0.25/0.5/0.75; a good sample passes and each broken rule fails.
 
 Flexibility test: run on the encryption Short and on the second, unlike script the shots engine tests with. If either needs a code change rather than a new row, fix the design before the commit.
 

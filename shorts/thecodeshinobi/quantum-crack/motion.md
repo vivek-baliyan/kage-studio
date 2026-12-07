@@ -2,28 +2,29 @@
 
 Made with `/motion` (engines/motion) from the approved `shots.md` (13 shots). Machine copy: `motion.json`; `node engines/motion/check.mjs shorts/thecodeshinobi/quantum-crack/motion.json` passes.
 
-House rules: text lands 2 f before its word; holds ≥ 1.0 s with a 1 px/f drift; no overshoot (card springs swapped for house eases); no crossfades; one punch, on the verdict; the caption, source line, chapter label and corner mark never move. Ease names: `engines/motion/eases.mjs`.
+House rules: text lands 2 f before its word; elements arrive by moving (fade only as a 4-6 f helper), nothing grows from zero, nothing flies across the frame; holds ≥ 1.0 s with one living thing; no overshoot (card springs swapped for house eases); no crossfades; one punch, on the verdict; the caption, source line, chapter label and corner mark never move. Distances: share of frame height (↑↓) or width (←→). Eases: `engines/motion/eases.mjs`.
 
-| # | line | recipe | on word → what (ease, frames) | hold | join |
+| # | recipe | on word → element: how it travels (ease, frames) | alive on the hold | hold | join |
 |---|---|---|---|---|---|
-| 1 | 1 | spotlight-hero-card | **AI** → spotlight locks on the SciAm card (glide 24) · **crack** → card lifts, "crack" in leak (snapSettle 11) | 1.0 | cover |
-| 2 | 1 | scan-bracket-sweep | **encryption** → corner brackets drop (glide 10, 1-2 f apart) · **survive** → scan line reads down (cruise 30) · **quantum** → claim line bold (step) | 1.0 | cut |
-| 3 | 2 | timeline-travel | **Two** → Nov 30 card stands up (softLand 12) · **later** → sprint and brake to Dec 2 (glide 36) · **NSA** → Dec 2 card up (softLand 12) · **Faster** → "+2 days" (step) | 1.2 | carry the Dec 2 card |
-| 4 | 3 | card-flip-reveal | **Sounds** → Dec 2 card turns over, no spring (softLand 20) · **backwards** → arc back to Nov 30 (softLand 8) | 1.0 | cut |
-| 5 | 4 | doc-park-left-pill-deal | **target** → FIPS 203 title full (snapSettle 11) · **lattice** → title parks left, pill 1 (softLand 12) · **2012** → pill 2 · **standards** → pill 3 | 1.0 | cut |
-| 6 | 4 | draw-svg-trace | **puzzle** → lattice draws in (softLand 40) · **lock** → target ringed (softLand 8) · **pick** → line to nearest point, "the secret" (softLand 8) | 1.0 | cut |
-| 7 | 5 | title-demote-to-label | **quantum** → "NEEDS quantum computer" lands big (snapSettle 11) | 1.0 | carry: it demotes to a tag (26 f) |
-| 8 | 5 | chart-live-moves | **sizes** → both bars start (cruise 30) · **guessing** → guessing pulls ahead (cruise 20), "ORDER ONLY" label (step) | 1.0 | cut |
-| 9 | 6 | marker-underline-title | **simply** → quote arrives (softLand 12) · **break** → marker under "break of RSA" (softLand 10) | 1.5 | cut |
-| 10 | 7 | research-card-stack-scroll | **Attackers** → session cards drop every 12 f, to 3 (softLand 6) · **today** → to 6, lower cards blur (softLand 6) | 1.0 | cut |
-| 11 | 8 | timeline-travel | **New** → sprint past Dec 2 (glide 36) · **2027** → brake, push 1.28 (glide 10), 2027 card up in leak (snapSettle 11) | 1.0 | travel |
-| 12 | 9 | timeline-travel (pull back) | **Nothing** → pull back to the whole run (accelExit 17) · **broke** → Nov 30 dims (softInOut 9) · **moved** → 2027 takes the leak, **the punch** (snapSettle 11) | 1.2 | cut |
-| 13 | 10 | logo-shrink-wordmark-lockup | **Follow** → shuriken contracts 5.4 → 1, no overshoot (snapSettle 30) · **tell** → wordmark letters slide in (glide 10) | 1.2 (end) | - |
+| 1 | spotlight-hero-card | **AI** → spotlight sweeps in 3 stops, locks on the SciAm card; the other cards dim to 55 % (glide 24) · **crack** → card lifts toward camera from 88 % (snapSettle 11); "A crack, confirmed…" rises 6 % (softLand 12, fade 5) | grid drifts, behind at half speed | 1.0 | cover |
+| 2 | scan-bracket-sweep | **encryption** → paragraph sheet comes down from 106 % (softLand 12); four corner brackets close in from 115 %, 2-1-2 f apart (glide 10) · **survive** → scan line reads down (cruise 30) · **quantum** → claim line bold, the rest dims (step) | scan light keeps passing | 1.0 | cut |
+| 3 | timeline-travel | **Two** → Nov 30 card stands up 6 % from its tick (softLand 12) · **later** → sprint and brake to Dec 2, grid at half speed (glide 36) · **NSA** → Dec 2 card stands up 6 % · **Faster** → "+2 days" comes down from 115 % (snapSettle 8) | grid drifts | 1.2 | carry the Dec 2 card |
+| 4 | card-flip-reveal | **Sounds** → Dec 2 card turns over, 4 f wind-up, no spring (softLand 20) · **backwards** → arc draws back to Nov 30 (softLand 8) | grid drifts | 1.0 | cut |
+| 5 | doc-park-left-pill-deal | **target** → FIPS 203 title comes down from 112 % (snapSettle 11) · **lattice** → title parks up-left to 75 % (glide 18); pill 1 rises 4 % (softLand 12) · **2012** → pill 2 rises 4 % · **standards** → pill 3 rises 4 % | parked title scrolls, as if read | 1.0 | cut |
+| 6 | draw-svg-trace | **puzzle** → lattice rows draw in, back rows first, 1-3 f apart (softLand 40) · **lock** → target ringed (softLand 8) · **pick** → line to the nearest point (softLand 8); "the secret" slides in 3 % (softLand 12) | lattice drifts, back rows at half speed | 1.0 | cut |
+| 7 | title-demote-to-label | **needs** → "NEEDS" rises 3 % (softLand 12) · **quantum** → "quantum computer" comes down from 115 % in leak (snapSettle 11) | none: read | 1.0 | carry: it shrinks into a tag (26 f) |
+| 8 | chart-live-moves | **sizes** → both bars start (cruise 30) · **guessing** → guessing pulls far ahead (cruise 20); "ORDER ONLY" label (step) | guessing bar creeps on | 1.0 | cut |
+| 9 | marker-underline-title | **chief** → name line rises 3 % (softLand 12) · **There** → quote rises 6 %, line 2 3 f after line 1 (softLand 12) · **break** → marker underline left to right (softLand 10) | none: the quote is read | 1.5 | cut |
+| 10 | research-card-stack-scroll | **Attackers** → session cards drop in every 12 f from 2 % above at 94 %, 1.6 f squash on landing, to 3 (softLand 6) · **today** → to 6, lower cards blur and dim | grid slides down under the stack | 1.0 | cut |
+| 11 | timeline-travel | **New** → sprint past Dec 2, grid at half speed (glide 36) · **2027** → hard brake, push to 1.28 (glide 10); 2027 card stands up 6 % in leak (snapSettle 11) | grid drifts | 1.0 | travel |
+| 12 | timeline-travel (pull back) | **Nothing** → pull back to the whole run (accelExit 17) · **broke** → Nov 30 card dims to ink (softInOut 9) · **moved** → 2027 takes the leak, **the punch**: 106 % and back (snapSettle 11) | grid drifts | 1.2 | cut |
+| 13 | logo-shrink-wordmark-lockup | **Follow** → big shuriken contracts from 540 % to mark size, no overshoot (snapSettle 30) · **tell** → shuriken rises 6 % (glide 18); THE CODE SHINOBI letters slide in 3 %, 1-2 f apart (glide 10) · **real** → tagline rises 3 % (softLand 12) | shuriken turns slowly | 1.2 (end) | - |
 
-Camera: only inside cards (spotlight push, timeline sprints and brakes) plus one travel join (11 → 12). Busy motion only in shots 1-3.
+Camera: only inside cards (spotlight push, timeline sprints, brakes and the pull-back) plus one travel join (11 → 12). Busy motion only in shots 1-3.
 
 ## Exceptions
 - Shot 7: `shots.md` asks a 0.8 s hold; held 1.0 s (house minimum).
+- Shot 10: cards land every 12 f, the card's own cadence, not the 1-3 f stagger; it is the point of the shot (a pile growing).
 - Shot 12: line 9's wording is open. If it becomes "The clock sped up.", the punch moves to **sped**.
 - Cards whose own motion springs (card-flip-reveal 194° → 180°, doc-park pills outBack, logo lock-up +6 % brake) run on house eases with no overshoot, so the one punch stays the only bounce in the Short.
 

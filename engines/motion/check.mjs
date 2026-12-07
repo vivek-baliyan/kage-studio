@@ -41,7 +41,20 @@ export function check(plan, lines, shotsJson) {
       if (OVERSHOOT.includes(st.ease) && !s.exception) err.push(`${id}: overshoot ease ${st.ease} needs an exception`);
       if (!(st.frames >= 1 && st.frames <= 60)) err.push(`${id}: frames ${st.frames} outside 1-60`);
       if (HUD.test(st.what || '')) err.push(`${id}: moves the HUD ("${st.what}"); mark, chapter label, source line and caption never move`);
+      // element movement: arrive by moving, nothing grows from zero, no fly-ins, fade only as a short helper
+      if (st.change === 'arrives' && !st.from) err.push(`${id}: "${st.on}" arrives without \`from\` (elements arrive by moving, not by fading)`);
+      if ((st.change === 'leaves' || st.change === 'moves') && !st.to) err.push(`${id}: "${st.on}" ${st.change} without \`to\``);
+      for (const [k, p] of [['from', st.from], ['to', st.to]]) {
+        if (!p) continue;
+        if (k === 'from' && p.scale !== undefined && p.scale < 0.8) err.push(`${id}: ${k}.scale ${p.scale} under 0.8 (nothing grows from zero)`);
+        if (!s.exception && (Math.abs(p.x || 0) > 0.25 || Math.abs(p.y || 0) > 0.25)) err.push(`${id}: ${k} travels over 25 % of the frame (a card signature needs an exception)`);
+      }
+      if (st.fade !== undefined && !(st.fade >= 2 && st.fade <= 8)) err.push(`${id}: fade ${st.fade} f outside 2-8 (opacity is only a helper)`);
+      if (st.children && !(st.children.gaps || []).every(g => g >= 1 && g <= 3)) err.push(`${id}: children gaps must be 1-3 f`);
     }
+    if (!s.alive) err.push(`${id}: no \`alive\` (one thing that moves on the hold, or "none: <reason>")`);
+    if (s.react && !(s.react.dim >= 0.3 && s.react.dim <= 0.8)) err.push(`${id}: react.dim ${s.react.dim} outside 0.3-0.8`);
+    if (s.depth && !(s.depth.bg >= 0.3 && s.depth.bg <= 0.7)) err.push(`${id}: depth.bg ${s.depth.bg} outside 0.3-0.7 of the foreground speed`);
     if (last ? !(s.hold >= 1.0 && s.hold <= 1.4) : !(s.hold >= 1.0)) err.push(`${id}: hold ${s.hold} s ${last ? 'outside 1.0-1.4 (last shot)' : 'under 1.0'}`);
     if (!last && !/^(cut|cover|travel|carry:\S+)$/.test(s.join || '')) err.push(`${id}: join "${s.join}" must be cut, cover, travel or carry:<element> (never a crossfade)`);
     if (s.punch) punches++;
@@ -60,8 +73,10 @@ function selfTest() {
   }
   const lines = { 1: 'An AI just found a crack in the encryption.', 2: 'Follow, and I will tell you.' };
   const good = () => ({ shots: [
-    { shot: 1, line: 1, steps: [{ on: 'crack', what: 'crack draws', ease: 'softLand', frames: 8 }], hold: 1.2, join: 'cut', punch: true },
-    { shot: 2, line: 2, steps: [{ on: 'Follow,', what: 'shuriken stamps', ease: 'snapSettle', frames: 18 }], hold: 1.2 },
+    { shot: 1, line: 1, steps: [{ on: 'crack', what: 'crack draws', change: 'drawn', ease: 'softLand', frames: 8 }], hold: 1.2, join: 'cut', punch: true,
+      alive: 'page drifts 1 px/f', react: { dim: 0.55 }, depth: { bg: 0.5 } },
+    { shot: 2, line: 2, steps: [{ on: 'Follow,', what: 'shuriken stamps', change: 'arrives', ease: 'snapSettle', frames: 18, from: { scale: 1.3 }, fade: 5,
+      children: { n: 3, gaps: [2, 1, 3] } }], hold: 1.2, alive: 'none: end hold' },
   ] });
   assert(check(good(), lines).length === 0, 'good plan passes: ' + check(good(), lines));
   const bad = {
@@ -76,6 +91,15 @@ function selfTest() {
     'HUD moves': p => { p.shots[0].steps[0].what = 'chapter label slides in'; },
     'no steps': p => { p.shots[0].steps = []; },
     'line missing': p => { p.shots[0].line = 7; },
+    'arrives by fade only': p => { delete p.shots[1].steps[0].from; },
+    'leaves without to': p => { p.shots[0].steps[0].change = 'leaves'; },
+    'grows from zero': p => { p.shots[1].steps[0].from = { scale: 0 }; },
+    'flies across the frame': p => { p.shots[1].steps[0].from = { x: -0.6 }; },
+    'long fade': p => { p.shots[1].steps[0].fade = 15; },
+    'children gaps too wide': p => { p.shots[1].steps[0].children.gaps = [6, 6]; },
+    'no alive': p => { delete p.shots[0].alive; },
+    'react dims to black': p => { p.shots[0].react.dim = 0; },
+    'depth too flat': p => { p.shots[0].depth.bg = 1; },
   };
   for (const [name, mut] of Object.entries(bad)) { const p = good(); mut(p); assert(check(p, lines).length > 0, `"${name}" should fail`); }
   const ex = good(); ex.shots[0].steps[0].ease = 'popOver'; ex.shots[0].exception = 'card signature';
