@@ -39,7 +39,7 @@
         { "on": "lattice", "what": "pill 'lattice problem' rises in", "change": "arrives", "ease": "softLand", "frames": 12, "from": { "y": 0.04 }, "fade": 4 },
         { "on": "2012", "what": "pill 'from 2012' rises in", "change": "arrives", "ease": "softLand", "frames": 12, "from": { "y": 0.04 }, "fade": 4 },
         { "on": "standards", "what": "pill 'under the new standard' rises in", "change": "arrives", "ease": "softLand", "frames": 12, "from": { "y": 0.04 }, "fade": 4 } ],
-      "alive": "the parked title scrolls 1 px/f, as if being read",
+      "alive": "ground grid drifts 1 px/f (a drifting parked title runs into the chapter title)",
       "lead": 2, "hold": 1.0, "join": "cut", "punch": false },
     { "shot": 6, "line": 4, "recipe": "draw-svg-trace",
       "steps": [
