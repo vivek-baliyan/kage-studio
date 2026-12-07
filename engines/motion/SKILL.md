@@ -10,7 +10,7 @@ Input: `$ARGUMENTS` = a channel id and a slug; the folder is `shorts/<channel>/<
 
 ## 0. Gate
 - `shots.md` must exist and not say `AWAITING APPROVAL`. If it does, stop: the shots are not approved.
-- Read `shots.json` (the shots engine's hand-off): per shot `id`, `line`, `words` (the spoken words it covers), `card`, `view` (what the camera frames at rest, world coords), `elements` (stable `id`, box, `role`, and `on`, a suggested word: the final timing is yours); top level `locked` (layers that never move: caption, source). Ignore fields you don't need. Without `shots.json`, read the `shots.md` table (`#`, `line(s)`, `recipe: a → b`, `hold`, `leak`); if a needed field is missing, stop and say which.
+- Read `shots.json` if the shots engine wrote one (planned hand-off): per shot `id`, `line`, `words` (the spoken words it covers), `card`, `view` (what the camera frames at rest, world coords), `elements` (stable `id`, box, `role`, and `on`, a suggested word: the final timing is yours); top level `locked` (layers that never move: caption, source). Ignore fields you don't need. Without `shots.json`, read the `shots.md` table (`#`, `line(s)`, `recipe: a → b`, `hold`, `leak`); if a needed field is missing, stop and say which.
 - Also read `script.md`, `channels/<id>/channel.md` §8 and `brand.json`.
 - For each recipe, read its card `~/.claude/skills/video-shotcraft/references/shots/<category>/<name>.md` for its signature timing only.
 
@@ -38,7 +38,7 @@ Eases are the 12 in `eases.mjs` plus `step`. `popOver`, `crashIn`, `bounceHard` 
 - **One punch** (~6 % scale, `snapSettle`) per Short, on the verdict.
 - **Calm body.** Busy motion only in the opening 3 s. One change per spoken key word, about one every 1.6-2.3 s; constant motion reads as cheap.
 - **The card's signature wins** where its timing is the point (a 6 f crash zoom): keep its frames, swap the curve family to the house eases. Anything that breaks a rule: `exception: "<reason>"` on that shot.
-- **Never move** a `locked` layer (caption, source line). The channel mark is only the end stamp: land it in the last shot (`snapSettle` from 350 %, ~18 f).
+- **Never move** the caption, the source line, the `NN / NN` chapter label (if the shots have one), any `locked` layer, or the corner mark. Only the mark's end stamp in the last shot moves: `snapSettle` from 350 %, ~18 f.
 - Colours are roles from `brand.json`; motion never names a colour.
 
 ## 3. Output (in the video folder)

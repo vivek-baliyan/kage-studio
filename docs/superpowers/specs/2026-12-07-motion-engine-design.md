@@ -16,7 +16,7 @@ The engine was first scoped as a camera-direction engine. Once shots moved to on
 
 `.claude/skills/motion` is a symlink to `engines/motion`, so `/motion <channel> <slug>` runs it.
 
-Input: the shots engine's `shots.json` (per shot `id`, `line`, `words`, `card`, `view` on one world canvas, `elements` with stable ids and a suggested `on` word; top-level `locked` layers), approved through `shots.md`; without `shots.json`, the `shots.md` table (`#`, `line(s)`, `recipe: a → b`, `hold`, `leak`). Also `script.md` (the spoken words), `brand.json`. Output in the video folder: `motion.json` and `motion.md`, marked `AWAITING APPROVAL`. Times are spoken words, not seconds; the render engine resolves them once the voice has word timestamps.
+Input: today the approved `shots.md` table; when the shots engine adds it, its `shots.json` (per shot `id`, `line`, `words`, `card`, `view` on one world canvas, `elements` with stable ids and a suggested `on` word; top-level `locked` layers), approved through `shots.md`; without `shots.json`, the `shots.md` table (`#`, `line(s)`, `recipe: a → b`, `hold`, `leak`). Also `script.md` (the spoken words), `brand.json`. Output in the video folder: `motion.json` and `motion.md`, marked `AWAITING APPROVAL`. Times are spoken words, not seconds; the render engine resolves them once the voice has word timestamps.
 
 Not in scope: rendering, word timestamps, voice, sound, a camera layer.
 
@@ -49,7 +49,7 @@ Not in scope: rendering, word timestamps, voice, sound, a camera layer.
 6. **Punch.** One ~6 % punch in the whole Short, on the verdict.
 7. **End.** The last shot holds 1.0-1.4 s.
 8. **The card's signature wins.** Where a card's own timing is its point (a 6 f crash zoom), keep it; swap only the curve family (no springs, no overshoot). Breaking a house rule needs `EXCEPTION: <reason>` in that shot.
-9. **Never move** a `locked` layer (caption, source line; the shots engine dropped the HUD on Shorts, 2026-12-07). The channel mark is only the end stamp, landed in the last shot. Caption words step on as spoken.
+9. **Never move** the caption, the source line, the `NN / NN` chapter label if the shots keep it, any `locked` layer, or the corner mark. The mark's end stamp in the last shot may be landed. Caption words step on as spoken. (Whether Shorts keep the chapter label is the owner's call through the shots engine, open on 2026-12-07.)
 10. **Output and stop.** `motion.json`, `motion.md`, `check.mjs` passes, `Status: AWAITING APPROVAL`.
 
 ## motion.json
