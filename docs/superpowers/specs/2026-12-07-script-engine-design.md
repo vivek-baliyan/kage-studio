@@ -11,7 +11,14 @@ A test script written by hand on 2026-12-07 (this week's post-quantum encryption
 `engines/script/`, a Claude skill (the work is research and writing, not code):
 
 - `SKILL.md`: the method below, one page.
-- `ref.sh <url> <outdir>`: downloads a reference reel or Short with yt-dlp and transcribes it with whisper-cli.
+- `library.md`: the editable knowledge: story shapes (news-twist, myth-bust, how-it-works, roadmap, origin, tested), hook patterns, CTA by goal, tells to cut per language. New techniques are added here; the method does not change.
+- `ref.sh <url> <outdir> [lang]`: downloads a reference reel or Short with yt-dlp and transcribes it with whisper-cli (default English).
+
+## Flexibility (added 2026-12-07)
+Three sources of variation, none of them in the method:
+1. **Intake block** in `brief.md`: Channel (required), Topic, Mode, Angle, Shape, Length, Goal, Refs. Every field but Channel has a default; the engine asks only for missing fields without one.
+2. **`library.md`**: shapes, hooks, CTAs, tells.
+3. **The channel's `channel.md`**: language, pace, promise, verdict rule, what counts as a source, hard rules. The channel wins over the skill. Word target = Length × pace (default 2.7 words/s for English).
 
 `.claude/skills/script` is a symlink to `engines/script`, so `/script <channel> <topic>` runs it.
 
