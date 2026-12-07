@@ -27,4 +27,4 @@ Through-line: the timeline (2012 → 2030) leads in shots 3, 4, 11 and 12; it is
 - EXCEPTION (shot 8): the source gives an order, not numbers; the bars show order only and say so on screen.
 - OPEN (line 9): "The deadline moved" is not what the source says. The dates were set earlier; the NSA call "appears to hasten older timelines" (BD 2026-12-02). Stills use "The clock sped up." until the owner picks the wording.
 
-Status: AWAITING APPROVAL
+Status: APPROVED by the owner, 2026-12-07 (line 9 wording still open).
