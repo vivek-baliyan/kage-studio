@@ -21,7 +21,7 @@ Name what a → b is and take the row's default. A new kind of change gets a new
 |---|---|
 | arrives | `softLand` 12 (hero: `snapSettle` 11); moves in, or comes down from 104-130 %; opacity only as a 4-6 f helper; nothing grows from zero |
 | leaves | `accelExit` 13; `crashOut` 17 into a cut |
-| moves (parks, re-places, shrinks to a label) | `glide` 18, with `to` |
+| moves (parks, re-places, shrinks to a label) | `glide` 18, with `from`, `to`, or `cls` when the a and b stills differ by a class |
 | drawn (stroke, box, underline, crack) | `softLand` 8 |
 | number, bar, counter | `cruise` (linear), stepped |
 | text replaced | `step`, 1 f |
@@ -44,8 +44,10 @@ Every step says how its element moves, not only when. Distances are fractions of
 | `depth` (layered shots) | `{ "bg": 0.5 }` | layers behind move at 0.3-0.7 of the foreground speed, so it reads as depth, not a slide |
 | `react` (per shot) | `{ "dim": 0.55 }` | when the hero moves, the rest dims to 0.3-0.8 and stays put |
 
+**Name the element in the still.** Every step has `sel`, a CSS selector into the shot's keyframe still `out/stills/NN{b}.html` (`"still": "a"` on the shot when only the a still has the element). The still is the end state; `from` says where it starts. Where a and b differ by a class, give `cls` (the b class) and `was` (the a class): the preview switches them on the word and moves the element between the two places. Also: `"split": true` splits text into letters for `children`; `"blur": 1.6` blurs a fast view move at its peak; `"from": { "ry": -90 }` turns on Y; `"alive_move": { "sel": ".star", "y": 0, "rot": 0.2 }` per shot moves one element per frame on the hold.
+
 ## 3. Rules
-- **Trigger on the word.** Every step names its element (`el`: an element id, or `view` for the camera inside a shot) and fires on a word spoken in that shot's `words` (else its line), the word the change is about. Text lands 2 f before it (`lead: 2`). Several steps in a shot: each on its own word.
+- **Trigger on the word.** Every step names its element (`sel` in the still; `el`: an element id, or `view` for the camera inside a shot) and fires on a word spoken in that shot's `words` (else its line), the word the change is about. Text lands 2 f before it (`lead: 2`). Several steps in a shot: each on its own word.
 - **Hold** at least 1.0 s after the last step, with one living thing on it (1 px/f drift). The last shot holds 1.0-1.4 s.
 - **Join** the next shot by `cut` on motion (the next shot opens mid-move), `carry:<element id>` (one object rides across; the shots engine reuses ids for the same object), `cover` (the next shot slides over the old) or `travel` (the camera moves from this `view` to the next on the one world canvas: two pushes, `glide` then settle, 0.6-1 s, at a story turn only, about 4-6 per Short). Never a crossfade.
 - **Caption** words appear on their spoken word (`step`, 1 f); `**key**` words get no extra motion.
@@ -60,14 +62,16 @@ Every step says how its element moves, not only when. Distances are fractions of
 ```json
 { "slug": "<slug>", "fps": 30, "shots": [
   { "shot": "s01", "line": 1, "recipe": "<card>",
-    "steps": [{ "el": "sciam-card", "on": "crack", "what": "card lifts toward camera", "change": "arrives",
+    "steps": [{ "el": "sciam-card", "sel": ".hero", "on": "crack", "what": "card lifts toward camera", "change": "arrives",
                 "ease": "snapSettle", "frames": 11, "from": { "scale": 1.12 }, "fade": 5 }],
     "alive": "dim page drifts 1 px/f", "depth": { "bg": 0.5 }, "react": { "dim": 0.55 },
     "lead": 2, "hold": 1.2, "join": "cut", "punch": false } ] }
 ```
 `shot` is the shots.json `id`; `line` is a number or a list. `motion.md`: the same as a table `# | line | recipe | on word → element: from → (ease, frames) | alive on hold | hold | join`, then exceptions, then `Status: AWAITING APPROVAL`.
 
-Run `node engines/motion/check.mjs shorts/<channel>/<slug>/motion.json` and fix every `FAIL`. Then show the owner `motion.md` and stop. Nothing is rendered.
+Run `node engines/motion/check.mjs shorts/<channel>/<slug>/motion.json` and fix every `FAIL`.
+
+Then render it moving: `node engines/motion/preview.mjs shorts/<channel>/<slug> [shot ...]` writes `out/motion-preview/NN.mp4` and `preview.mp4`, from motion.json over the stills (word times estimated from the `shots.md` spans until there is a voice; no sound). Look at a frame sheet of every shot (`ffmpeg -i NN.mp4 -vf "select='not(mod(n\,9))',scale=240:-1,tile=5x2" -frames:v 1 sheet.png`) and fix what is wrong before the owner sees it. Then show the owner `preview.mp4` and `motion.md`, and stop.
 
 ## 5. Learning
 When the owner changes a motion at approval, write down why in `motion.md`. The same correction twice becomes a row or a rule here.

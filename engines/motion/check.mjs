@@ -43,14 +43,16 @@ export function check(plan, lines, shotsJson) {
       if (HUD.test(st.what || '')) err.push(`${id}: moves the HUD ("${st.what}"); mark, chapter label, source line and caption never move`);
       // element movement: arrive by moving, nothing grows from zero, no fly-ins, fade only as a short helper
       if (st.change === 'arrives' && !st.from) err.push(`${id}: "${st.on}" arrives without \`from\` (elements arrive by moving, not by fading)`);
-      if ((st.change === 'leaves' || st.change === 'moves') && !st.to) err.push(`${id}: "${st.on}" ${st.change} without \`to\``);
+      if (st.change === 'leaves' && !st.to) err.push(`${id}: "${st.on}" leaves without \`to\``);
+      if (st.change === 'moves' && !st.to && !st.from && !st.cls) err.push(`${id}: "${st.on}" moves without \`from\`, \`to\` or \`cls\``);
+      if (!st.sel) err.push(`${id}: "${st.on}" has no \`sel\` (the element in the still that changes)`);
       for (const [k, p] of [['from', st.from], ['to', st.to]]) {
         if (!p) continue;
         if (k === 'from' && p.scale !== undefined && p.scale < 0.8) err.push(`${id}: ${k}.scale ${p.scale} under 0.8 (nothing grows from zero)`);
-        if (!s.exception && (Math.abs(p.x || 0) > 0.25 || Math.abs(p.y || 0) > 0.25)) err.push(`${id}: ${k} travels over 25 % of the frame (a card signature needs an exception)`);
+        if (!s.exception && st.change !== 'view moves' && (Math.abs(p.x || 0) > 0.25 || Math.abs(p.y || 0) > 0.25)) err.push(`${id}: ${k} travels over 25 % of the frame (a card signature needs an exception)`);
       }
       if (st.fade !== undefined && !(st.fade >= 2 && st.fade <= 8)) err.push(`${id}: fade ${st.fade} f outside 2-8 (opacity is only a helper)`);
-      if (st.children && !(st.children.gaps || []).every(g => g >= 1 && g <= 3)) err.push(`${id}: children gaps must be 1-3 f`);
+      if (st.children && !s.exception && !(st.children.gaps || []).every(g => g >= 1 && g <= 3)) err.push(`${id}: children gaps must be 1-3 f`);
     }
     if (!s.alive) err.push(`${id}: no \`alive\` (one thing that moves on the hold, or "none: <reason>")`);
     if (s.react && !(s.react.dim >= 0.3 && s.react.dim <= 0.8)) err.push(`${id}: react.dim ${s.react.dim} outside 0.3-0.8`);
@@ -73,9 +75,9 @@ function selfTest() {
   }
   const lines = { 1: 'An AI just found a crack in the encryption.', 2: 'Follow, and I will tell you.' };
   const good = () => ({ shots: [
-    { shot: 1, line: 1, steps: [{ on: 'crack', what: 'crack draws', change: 'drawn', ease: 'softLand', frames: 8 }], hold: 1.2, join: 'cut', punch: true,
+    { shot: 1, line: 1, steps: [{ on: 'crack', sel: '.crack', what: 'crack draws', change: 'drawn', ease: 'softLand', frames: 8 }], hold: 1.2, join: 'cut', punch: true,
       alive: 'page drifts 1 px/f', react: { dim: 0.55 }, depth: { bg: 0.5 } },
-    { shot: 2, line: 2, steps: [{ on: 'Follow,', what: 'shuriken stamps', change: 'arrives', ease: 'snapSettle', frames: 18, from: { scale: 1.3 }, fade: 5,
+    { shot: 2, line: 2, steps: [{ on: 'Follow,', sel: '.star', what: 'shuriken stamps', change: 'arrives', ease: 'snapSettle', frames: 18, from: { scale: 1.3 }, fade: 5,
       children: { n: 3, gaps: [2, 1, 3] } }], hold: 1.2, alive: 'none: end hold' },
   ] });
   assert(check(good(), lines).length === 0, 'good plan passes: ' + check(good(), lines));
@@ -93,6 +95,8 @@ function selfTest() {
     'line missing': p => { p.shots[0].line = 7; },
     'arrives by fade only': p => { delete p.shots[1].steps[0].from; },
     'leaves without to': p => { p.shots[0].steps[0].change = 'leaves'; },
+    'moves without from, to or cls': p => { p.shots[0].steps[0].change = 'moves'; },
+    'no sel': p => { delete p.shots[0].steps[0].sel; },
     'grows from zero': p => { p.shots[1].steps[0].from = { scale: 0 }; },
     'flies across the frame': p => { p.shots[1].steps[0].from = { x: -0.6 }; },
     'long fade': p => { p.shots[1].steps[0].fade = 15; },
@@ -104,6 +108,8 @@ function selfTest() {
   for (const [name, mut] of Object.entries(bad)) { const p = good(); mut(p); assert(check(p, lines).length > 0, `"${name}" should fail`); }
   const ex = good(); ex.shots[0].steps[0].ease = 'popOver'; ex.shots[0].exception = 'card signature';
   assert(check(ex, lines).length === 0, 'overshoot with exception passes');
+  const vm = good(); Object.assign(vm.shots[0].steps[0], { change: 'view moves', from: { x: 0.55 } });
+  assert(check(vm, lines).length === 0, 'a view move may travel past 25 %: ' + check(vm, lines));
   // with shots.json: triggers come from the shot's words, steps name element ids, locked layers never move
   const sj = { locked: ['caption', 'source'], shots: [
     { id: 's01', line: 1, words: 'An AI just found a crack', elements: [{ id: 'lock.crack' }] },

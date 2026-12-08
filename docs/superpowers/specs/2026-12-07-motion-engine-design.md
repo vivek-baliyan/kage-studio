@@ -13,6 +13,7 @@ The engine was first scoped as a camera-direction engine. Once shots moved to on
 - `SKILL.md`: the method below.
 - `eases.mjs`: the 12 measured eases as functions, so the render engine and the check use the same curves.
 - `check.mjs <motion.json>`: fails on any house rule broken. `node check.mjs` with no file runs its self-test.
+- `preview.mjs <video-folder> [shot ...]` (added 2026-12-09, owner chose a moving preview over approving a table): plays motion.json over the approved keyframe stills in headless Chrome and writes `out/motion-preview/NN.mp4` and `preview.mp4`. Each step names its element with `sel`, a CSS selector into the still (the b still is the end state; `from` gives the start; `cls`/`was` switch a class between the a and b states and move the element between the two places). Word times are estimated from the `shots.md` spans until a voice exists. A `sel` that matches nothing stops the render.
 
 `.claude/skills/motion` is a symlink to `engines/motion`, so `/motion <channel> <slug>` runs it.
 
@@ -76,4 +77,4 @@ Not in scope: rendering, word timestamps, voice, sound, a camera layer.
 Flexibility test: run on the encryption Short and on the second, unlike script the shots engine tests with. If either needs a code change rather than a new row, fix the design before the commit.
 
 ## Rules carried from CLAUDE.md
-The owner approves the motion plan before render. Nothing is rendered or uploaded by this engine.
+The owner approves the motion plan after watching its preview. The preview is the only render this engine makes (silent, estimated times); nothing is uploaded.
