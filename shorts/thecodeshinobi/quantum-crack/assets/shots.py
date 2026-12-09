@@ -185,4 +185,5 @@ LBL = {'01a': '0:00.8 · spotlight-hero-card · light finds the card', '01b': '0
        '11a': '0:35.4 · timeline-travel · sprint', '11b': '0:37.0 · brake on 2027',
        '12a': '0:38.4 · timeline pull back · whole run', '12b': '0:39.8 · 2027 lit',
        '13a': '0:41.3 · logo-shrink-wordmark-lockup · mark', '13b': '0:43.0 · lockup · end 0:44'}
-print(build(b, out, [(n, CSS + s, LBL[n]) for n, s in shots]))
+if __name__ == '__main__':
+    print(build(b, out, [(n, CSS + s, LBL[n]) for n, s in shots]))

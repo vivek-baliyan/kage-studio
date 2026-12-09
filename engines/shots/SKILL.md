@@ -10,10 +10,21 @@ Input: `$ARGUMENTS` = a channel id and a slug; the folder is `shorts/<channel>/<
 
 ## 0. Gate
 - `brief.md` must not say `AWAITING APPROVAL`. If it does, stop: the script is not approved.
+- If `directions.md` says `AWAITING DIRECTION`, stop: the owner has not picked a direction.
 - Read `script.md`, `research.md`, `channels/<id>/channel.md` and `channels/<id>/brand.json`. The video's theme is `"theme"` in `scenes.json` if set, else `defaultTheme`.
 
 ## 1. Chapters
 Group the lines into chapters at the script's own topic changes (usually 3–5). Each gets a short topic name: the `NN / NN` label on screen. The ground alternates by chapter (the kit does it).
+
+## 1b. Two directions
+Skip if the brief's `Direction:` names one (anything but `ask`), or `directions.md` already records a pick: write it at the top of `shots.md` and go on. Spec: `docs/superpowers/specs/2026-12-09-shots-two-directions-design.md`.
+
+1. Take the three key moments: the hook (line 1), the turn (the snapback line `script.md` tags, else the line the story turns on), the verdict.
+2. Write two directions. Each is one staging idea held across all three moments, for example "the real pages and dates" against "one built object that changes". Same theme, colours and fonts in both (the brand is fixed): they differ in what is on screen.
+3. Draw one still per moment per direction, the end state (b keyframe), with the rules below: `assets/directions.py` on `kit.py`, `build(b, out/directions, frames, cols=3)`, names `1-hook`, `1-turn`, `1-verdict`, `2-hook` ...; then `engines/shots/render.sh shorts/<channel>/<slug>/out/directions` and fix every `FAIL`.
+4. Write `directions.md`: per direction the idea in one line and why it fits this script, then the board path, then `Status: AWAITING DIRECTION`. Show the owner `out/directions/board.png` and stop.
+
+After the pick: write `Picked: <n> · <idea>` and the owner's reason in `directions.md` (a moment borrowed from the other direction is an `EXCEPTION:` there), and the direction at the top of `shots.md`. Every shot follows that idea; the three picked stills become those shots' b keyframes. The same reason for a pick twice becomes a rule here.
 
 ## 2. What each line is
 | The line is | On screen |

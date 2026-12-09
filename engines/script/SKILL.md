@@ -20,6 +20,7 @@ Shape:    auto | <a shape from library.md>   (auto: pick by topic and say why)
 Length:   40 s                               (default 40)
 Goal:     follow | comment | save | lead     (default follow; picks the CTA)
 Refs:     <reel links>                       (optional)
+Direction: ask | <one line>                (default ask: shots shows two stagings first)
 ```
 Ask only for what is missing and has no default.
 
