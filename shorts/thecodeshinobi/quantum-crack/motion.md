@@ -31,3 +31,5 @@ Camera: only inside cards (spotlight push, timeline sprints, brakes and the pull
 Status: APPROVED by the owner, 2026-12-08, after the test render of shots 3, 5 and 13 (out/motion-test/). Line 9 wording still open: re-pick the punch word when it is final.
 
 Preview (2026-12-09): `node engines/motion/preview.mjs shorts/thecodeshinobi/quantum-crack` writes `out/motion-preview/preview.mp4` (all 13 shots, 44 s, silent, word times estimated). Each step's `sel` in motion.json names its element in the still. In the preview, shot 9's underline is a class switch, not drawn left to right. Shot 12's still already reads "The clock sped up." while script.md line 9 says "The deadline moved.", so its caption stays dim until line 9 is settled.
+
+Preview approved by the owner, 2026-12-09 ("Looks right").
