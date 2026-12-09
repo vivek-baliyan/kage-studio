@@ -14,7 +14,7 @@ Trial (2026-12-09, quantum-crack shots 1 and 5, four ways: our preview, HyperFra
 ## What it is
 `engines/render/` (`/render <channel> <slug>`, `.claude/skills/render` symlink):
 - `SKILL.md`: the method below.
-- `scaffold.mjs <video-folder>`: writes a HyperFrames project in `<video>/render/`: `index.html` (one host per shot, back to back, plus `<audio>` for voice and mix when they exist) and `compositions/sNN.html` per shot: the approved still's markup and CSS as they are, and a paused GSAP timeline that plays `motion.json` through the motion engine's own runtime. Fonts and grounds are copied into `render/assets/`.
+- `scaffold.mjs <video-folder>`: writes a HyperFrames project in `<video>/out/render/` (generated, so not committed; re-run after any change): `index.html` (one host per shot, back to back, plus `<audio>` for voice and mix when they exist) and `compositions/sNN.html` per shot: the approved still's markup and CSS as they are, and a paused GSAP timeline that plays `motion.json` through the motion engine's own runtime. Fonts and grounds are copied into `render/assets/`.
 
 Shared with the motion engine, so the render plays exactly the motion the owner approved in the preview:
 - `engines/motion/runtime.js`: `makeSeek(root, C)`, the per-frame motion runtime taken out of `preview.mjs`, scoped to one root.
@@ -22,9 +22,9 @@ Shared with the motion engine, so the render plays exactly the motion the owner 
 
 ## Method
 1. **Gate.** `shots.md` and `motion.md` approved (no `AWAITING`). Voice and word times if they exist, else the render is a DRAFT (estimated times, silent). The sound mix if it exists.
-2. **Skills.** Load the `hyperframes` skill and read its vertical, motion and format references. A shot marked `3d` in `shots.md`: load the Remotion skills, build it in `render/remotion/`, render it to mp4 and mount it in its HyperFrames scene as a `<video>` clip.
+2. **Skills.** Load the `hyperframes` skill and read its vertical, motion and format references. A shot marked `3d` in `shots.md`: load the Remotion skills, build it in `out/render/remotion/` (its source kept in the video's `assets/remotion/`), render it to mp4 and mount it in its HyperFrames scene as a `<video>` clip.
 3. **Scaffold** and `hyperframes check`: 0 errors. Its warnings about the picture (safe zone, contrast, holds, text floor) go to the owner as a list; approved shots are not changed silently.
-4. **Match check** (Reanimate's verify loop) for every shot whose `exception` says `matches <reel>`: crop the element region from the reel and from our render (`frames.ts`), `compare.ts` (timing error, activity curve), `sheet.ts compare`; re-measure our render with `measure.py` + `fit.mjs` against its ledger row. Pass: start, end and length within 0.08 s, same ease family, distance within 10 %, nothing moving that is still in the reference. Else fix one cause and re-render, up to 5 rounds; the verification block goes in `render.md`.
+4. **Match check** (Reanimate's verify loop) for every shot whose `exception` says `matches <reel>`: re-measure our render with `measure.py` and compare its per-frame progress with the ledger row's curve; `frames.ts` + `sheet.ts compare` give the side-by-side sheet. `compare.ts` timing is advisory on reels (their camera drift and compression noise move its motion window; tried 2026-12-09) and counts on live-page references. Pass: start, end and length within 0.08 s, same ease family, distance within 10 %, nothing moving that is still in the reference. Else fix one cause and re-render, up to 5 rounds; the verification block goes in `render.md`.
 5. **Stop.** `hyperframes snapshot --review`, the preview link, `render.md` (check warnings, match checks), `Status: AWAITING APPROVAL`. After the owner's yes: `hyperframes render` → `out/video.mp4` (1080x1920, 30 fps). Never uploaded.
 
 Motion engine 2b gains a website branch: a reference that is a live page is captured with Reanimate's `capture.ts` (declared animations, per-element tracks) instead of `measure.py`.

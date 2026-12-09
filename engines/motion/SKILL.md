@@ -53,6 +53,10 @@ The reference wins for that shot. Spec: `docs/superpowers/specs/2026-12-09-motio
 3. `node engines/motion/fit.mjs out/refs/<id>/track.json --add <id> --reel "<creator reelid (date)>" --what "<what moves>"`. It prints the step's ease (the best of the 12 if it fits within 0.04, else `ref:<id>`), `frames` and `from`. Put those in the step as measured, and on the shot `exception: "matches <reel> <range>"`. Rotation and opacity are not measured: say in `what` if the reference also turns or fades.
 4. Run the check and the preview, then show the owner the reference and our shot side by side at half speed (`ffmpeg ... hstack, setpts=2*PTS`) and as two frame strips.
 
+A reference that is a live web page (not a reel): use the `reanimate` skill's `capture.ts --url <page> --out out/refs/<id> --selector <section> --trigger load|scroll|hover --track "<el>"`, which reads the page's declared animations and tracks the element; take its timing, ease and travel into the step and the ledger row the same way (`--add` needs a `track.json`; write the row by hand from its spec if the format differs).
+
+The render engine checks the copied move again on the final render (its step 4).
+
 `engines/motion/measured.json` is the ledger of every measured move. `node engines/motion/fit.mjs --report` proposes a new ease when 3 or more moves fit none of the 12 and share a shape, and, from 30 moves, flags eases none of them used. Show its proposals to the owner; change `eases.mjs` only on their yes, with the ledger ids as its source.
 
 ## 3. Rules
