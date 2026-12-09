@@ -112,7 +112,7 @@ def css(b):
 .topic{{position:absolute;left:{s["x0"]}px;top:{z["rail"] + 60}px;font:700 60px Head;letter-spacing:-.02em;z-index:5}}
 .ch{{font:500 {b["textFloor"]}px Data;color:var(--m55);letter-spacing:.1em;margin-bottom:8px}}
 .stage{{position:absolute;left:0;right:0;top:{z["object"][0] + 110}px;height:{z["object"][1] - z["object"][0] - 110}px;perspective:1200px}}
-.cap{{position:absolute;left:{s["x0"]}px;width:{s["x1"] - s["x0"]}px;top:{z["caption"][0]}px;text-align:center;font:800 {capf}px/1.12 Head;letter-spacing:-.02em;z-index:5}}
+.cap{{position:absolute;left:{s["x0"]}px;width:{s["x1"] - s["x0"]}px;bottom:{H - z["caption"][1]}px;text-align:center;font:800 {capf}px/1.12 Head;letter-spacing:-.02em;z-index:5}}
 .cap .w{{position:relative;color:var(--m35)}} .cap .r,.cap .a{{color:var(--ink)}} .cap .key{{ box-shadow:inset 0 -6px var(--ink)}}
 .cap .w i{{position:absolute;left:0;bottom:-4px;height:6px;background:var(--ink)}}
 .src{{position:absolute;left:{s["x0"]}px;width:{s["x1"] - s["x0"]}px;top:{z["source"]}px;font:{srcf}px/1.2 Data;color:var(--m55);text-align:center;z-index:5}}

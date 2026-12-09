@@ -45,6 +45,7 @@ For each shot pick one card from `~/.claude/skills/video-shotcraft/gallery/api/l
 ## 4. On screen
 - One real object changes on the spoken word; about one change every 1.6–2.3 s. Hard cuts are rare.
 - Only the keyword on screen; the caption carries the sentence.
+- Everything readable inside `brand.json` `safe` (x 120-888, y 288-1248: what Shorts, Reels and TikTok all leave clear, the HyperFrames check's zone, 2026-12-09). The bottom 672 px are the platform's buttons. The shot body gets 768 x 550 px (`zones.object`); captions grow upward from y 1190, so a third caption line takes body room.
 - Leak colour (class `leak`) on the one most important thing, at most once per frame, often not at all. Colours only as roles (`var(--ink)`, `var(--leak)`, `var(--m35)` ...), never hex.
 - Every frame with a claim has its dated source line.
 - Dim or push back with `opacity` and blur, never `filter: brightness()`: brightness turns things black on a light theme.
