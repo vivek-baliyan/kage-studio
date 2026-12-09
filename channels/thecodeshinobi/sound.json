@@ -1,0 +1,20 @@
+{
+ "_": "Sound palette (engines/sound). Owner-approved world: real objects (2026-12-09). Any key here can be overridden per video in that video's sound.json.",
+ "world": "real-object",
+ "levels": { "voice_lufs": -14, "bed_lu": -18, "back_db": 3, "sfx_lu": -9, "hit_lu": -6, "master_lufs": -14, "true_peak": -1 },
+ "arc": { "bed": true, "silence": 3.0, "fade_in": 0.05, "fade_out": 2.4 },
+ "gap": 2.5,
+ "seed_memory": 3,
+ "moods": ["code-pulse", "code-verdict"],
+ "hit": { "sound": "boom/heavy" },
+ "_rules": "first match wins; keys on / change / what are regexes on the motion step; a video adds its own rules ahead of these in its sound.json",
+ "rules": [
+  { "what": "shuriken|THE CODE SHINOBI",  "sound": "lock/latch",         "pri": 2, "align": "end" },
+  { "change": "view moves",               "sound": "whoosh/airy",        "pri": 2, "align": "mid", "lu": -10 },
+  { "what": "underline|marker",           "sound": "marker/whiteboard",  "pri": 1, "align": "start", "lu": -11 },
+  { "change": "drawn",                    "sound": "pencil/write",       "pri": 1, "align": "start", "lu": -12 },
+  { "what": "turns over|flip",            "sound": "page/turn",          "pri": 1, "align": "end" },
+  { "change": "arrives",                  "sound": "book/place",         "pri": 1, "align": "end" },
+  { "change": "",                         "sound": null }
+ ]
+}
