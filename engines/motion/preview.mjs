@@ -15,7 +15,8 @@ const dir = path.resolve(dirArg), stills = path.join(dir, 'out/stills'), out = p
 const FPS = 30, W = 1080, H = 1920;
 const plan = JSON.parse(fs.readFileSync(path.join(dir, 'motion.json'), 'utf8'));
 const lines = scriptLines(fs.readFileSync(path.join(dir, 'script.md'), 'utf8'));
-const eases = fs.readFileSync(new URL('./eases.mjs', import.meta.url), 'utf8').replace(/^export /gm, '');
+const eases = fs.readFileSync(new URL('./eases.mjs', import.meta.url), 'utf8').replace(/^export /gm, '')
+  + `\nObject.assign(EASE, refEases(${fs.readFileSync(new URL('./measured.json', import.meta.url), 'utf8')}));`;
 const norm = w => w.toLowerCase().replace(/[^a-z0-9]/g, '');
 
 // shot spans from the shots.md table: "| 3 | 2 | 5.5–9.5 |" or "0:00–3.0"

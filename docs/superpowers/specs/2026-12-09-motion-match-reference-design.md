@@ -20,14 +20,14 @@ Second idea taken from "The $99 Claude Motion Guide" (Eslam Elfeky, PDF v4, 2026
 - `check.mjs` and `preview.mjs` accept `ease: "ref:<id>"` from the ledger. `check.mjs` fails on a `ref:` id missing from the ledger and on a shot that copies a reference without `exception`.
 
 ## Method (motion SKILL, "Match a reference")
-1. `engines/script/ref.sh <url> shorts/<channel>/<slug>/assets/refs` (links from the owner only).
+1. `engines/script/ref.sh <url> shorts/<channel>/<slug>/out/refs` (links from the owner only; `out/` is not committed, so reels stay out of git).
 2. A frame strip of the range to find the move and the element's box on its last frame.
 3. `measure.py`, then look at `strip.png`: every frame of the move green and on the element, or the track is thrown out.
 4. `fit.mjs --add`. The step takes the measured `frames` and `from`; its ease is the best of the 12 when its error is ≤ 0.04, else `ref:<id>`. The shot gets `exception: "matches <reel> <range>"`.
 5. `preview.mjs`, then the reference and our shot side by side (half speed) and as frame strips for the owner.
 
 ## Proof (2026-12-09)
-Prodsin DgWrGUAKHAb, 0:03.87, the tablet card landing: found in frames 9-27, 9 frames, rises 0.229 of the height from scale 1.1, no overshoot; best fit `softLand` (0.024; next `whip` 0.062). Copied onto quantum-crack shot 5 (the FIPS 203 card) in a copy of the Short; the approved motion plan is unchanged. First ledger row.
+Prodsin DgWrGUAKHAb, 0:03.87, the tablet card landing: found in frames 9-27, 9 frames, rises 0.229 of the height from scale 1.1, no overshoot; best fit `softLand` (prototype: 0.024 over 9 f; built tool, fitting length and ease together: 0.013 over 8 f). Copied onto quantum-crack shot 5 (the FIPS 203 card) in a copy of the Short; the approved motion plan is unchanged. First ledger row.
 
 ## Limits
 Rotation is not measured. Opacity is not measured. A move that starts off frame is measured from its first visible frame. Camera moves are measured by the 2026-12-07 method (`motion-refs-2026-12-07.md`), not this tool.

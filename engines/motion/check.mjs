@@ -4,7 +4,9 @@
 // node check.mjs (no file): self-test of the eases and of every rule.
 import fs from 'node:fs';
 import path from 'node:path';
-import { EASE, OVERSHOOT } from './eases.mjs';
+import { EASE, OVERSHOOT, refEases } from './eases.mjs';
+// measured moves copied from references (fit.mjs): ease "ref:<id>"
+const REF = refEases(JSON.parse(fs.readFileSync(new URL('./measured.json', import.meta.url), 'utf8')));
 
 const HUD = /\b(chapter label|source line|caption)\b/i;
 const words = s => s.toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -37,7 +39,8 @@ export function check(plan, lines, shotsJson) {
       if (!st.on || !` ${text} `.includes(` ${words(st.on)} `)) err.push(`${id}: trigger "${st.on}" is not spoken in ${from ? 'its words' : `line ${s.line}`}`);
       if (locked.has(st.el)) err.push(`${id}: moves locked layer "${st.el}"`);
       else if (shotsJson && st.el !== 'view' && !els.has(st.el)) err.push(`${id}: element "${st.el}" not in shots.json`);
-      if (st.ease !== 'step' && !EASE[st.ease]) err.push(`${id}: unknown ease "${st.ease}"`);
+      if (st.ease !== 'step' && !EASE[st.ease] && !REF[st.ease]) err.push(`${id}: unknown ease "${st.ease}"${st.ease?.startsWith('ref:') ? ' (not in measured.json)' : ''}`);
+      if (st.ease?.startsWith('ref:') && !s.exception) err.push(`${id}: copies a reference (${st.ease}) without exception: "matches <reel> <range>"`);
       if (OVERSHOOT.includes(st.ease) && !s.exception) err.push(`${id}: overshoot ease ${st.ease} needs an exception`);
       if (!(st.frames >= 1 && st.frames <= 60)) err.push(`${id}: frames ${st.frames} outside 1-60`);
       if (HUD.test(st.what || '')) err.push(`${id}: moves the HUD ("${st.what}"); mark, chapter label, source line and caption never move`);
@@ -84,6 +87,8 @@ function selfTest() {
   const bad = {
     'word not spoken': p => { p.shots[0].steps[0].on = 'lattice'; },
     'unknown ease': p => { p.shots[0].steps[0].ease = 'power2.out'; },
+    'ref not in ledger': p => { p.shots[0].steps[0].ease = 'ref:no-such-move'; p.shots[0].exception = 'matches x'; },
+    'ref without exception': p => { p.shots[0].steps[0].ease = 'ref:' + (Object.keys(REF)[0] || 'x').slice(4); },
     'overshoot': p => { p.shots[0].steps[0].ease = 'popOver'; },
     'frames': p => { p.shots[0].steps[0].frames = 90; },
     'short hold': p => { p.shots[0].hold = 0.6; },

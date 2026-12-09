@@ -29,7 +29,7 @@ Name what a → b is and take the row's default. A new kind of change gets a new
 | view moves inside the card (push, pull, pan) | the card's move, house ease: push `glide`, pull `accelExit` |
 | state flips (colour, on/off, dim) | `step` 1 f, or `softInOut` 9 |
 
-Eases are the 12 in `eases.mjs` plus `step`. `popOver`, `crashIn`, `bounceHard` overshoot: only with an exception.
+Eases are the 12 in `eases.mjs` plus `step`, and `ref:<id>` for a move copied from a reference (2b). `popOver`, `crashIn`, `bounceHard` overshoot: only with an exception.
 
 ## 2. How each element travels
 Every step says how its element moves, not only when. Distances are fractions of the frame (`x` of width, `y` of height, `scale` of final size); a card's own path sets the direction, these set the size.
@@ -45,6 +45,15 @@ Every step says how its element moves, not only when. Distances are fractions of
 | `react` (per shot) | `{ "dim": 0.55 }` | when the hero moves, the rest dims to 0.3-0.8 and stays put |
 
 **Name the element in the still.** Every step has `sel`, a CSS selector into the shot's keyframe still `out/stills/NN{b}.html` (`"still": "a"` on the shot when only the a still has the element). The still is the end state; `from` says where it starts. Where a and b differ by a class, give `cls` (the b class) and `was` (the a class): the preview switches them on the word and moves the element between the two places. Also: `"split": true` splits text into letters for `children`; `"blur": 1.6` blurs a fast view move at its peak; `"from": { "ry": -90 }` turns on Y; `"alive_move": { "sel": ".star", "y": 0, "rot": 0.2 }` per shot moves one element per frame on the hold.
+
+## 2b. Match a reference (when the owner names a reel, a range and a shot)
+The reference wins for that shot. Spec: `docs/superpowers/specs/2026-12-09-motion-match-reference-design.md`. OpenCV setup, once: `python3 -m venv ~/.venvs/kage-motion && ~/.venvs/kage-motion/bin/pip install opencv-python-headless numpy`.
+1. `engines/script/ref.sh <url> shorts/<channel>/<slug>/out/refs` (links from the owner only; `out/` is not committed). A frame strip of the range (`ffmpeg -ss <t0> -t <len> -i <clip> -vf "scale=216:-1,tile=9x4" -frames:v 1 s.png`) finds the move and the element's box at rest on its last frame, in the clip's pixels.
+2. `~/.venvs/kage-motion/bin/python -I engines/motion/measure.py <clip> <t0> <t1> <x,y,w,h> out/refs/<id>`. Look at `strip.png`: every frame of the move green and on the element, or move the box or range and measure again. A slipped track never enters the ledger.
+3. `node engines/motion/fit.mjs out/refs/<id>/track.json --add <id> --reel "<creator reelid (date)>" --what "<what moves>"`. It prints the step's ease (the best of the 12 if it fits within 0.04, else `ref:<id>`), `frames` and `from`. Put those in the step as measured, and on the shot `exception: "matches <reel> <range>"`. Rotation and opacity are not measured: say in `what` if the reference also turns or fades.
+4. Run the check and the preview, then show the owner the reference and our shot side by side at half speed (`ffmpeg ... hstack, setpts=2*PTS`) and as two frame strips.
+
+`engines/motion/measured.json` is the ledger of every measured move. `node engines/motion/fit.mjs --report` proposes a new ease when 3 or more moves fit none of the 12 and share a shape, and, from 30 moves, flags eases none of them used. Show its proposals to the owner; change `eases.mjs` only on their yes, with the ledger ids as its source.
 
 ## 3. Rules
 - **Trigger on the word.** Every step names its element (`sel` in the still; `el`: an element id, or `view` for the camera inside a shot) and fires on a word spoken in that shot's `words` (else its line), the word the change is about. Text lands 2 f before it (`lead: 2`). Several steps in a shot: each on its own word.

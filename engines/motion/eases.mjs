@@ -29,3 +29,8 @@ export const EASE = {
 export const FRAMES = { snapSettle: 11, softLand: 12, whip: 7, glide: 10, cruise: 9, softInOut: 9, gentleIn: 9, accelExit: 13, crashOut: 17, popOver: 15, crashIn: 10, bounceHard: 22 };
 
 export const OVERSHOOT = ['popOver', 'crashIn', 'bounceHard'];
+
+// A measured curve from the ledger (measured.json) as an ease: progress sampled once per frame, ending at 1.
+export const sampled = c => guard(t => { const x = t * (c.length - 1), i = Math.floor(x); return i >= c.length - 1 ? c.at(-1) : c[i] + (c[i + 1] - c[i]) * (x - i); });
+// Every ledger row as an ease named ref:<id>, for a shot that copies a reference.
+export const refEases = ledger => Object.fromEntries(ledger.map(r => ['ref:' + r.id, sampled(r.curve)]));
