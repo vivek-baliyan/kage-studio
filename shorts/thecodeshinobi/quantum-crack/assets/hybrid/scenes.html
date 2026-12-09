@@ -48,6 +48,7 @@ const sm=(d,f=46)=>{const h=d.querySelector('.hd');h.style.fontSize=f+'px';h.sty
 /* word clock: every move is keyed to a spoken word, so the real voice only changes TW */
 const WPS=.279; // 215 wpm (production rule 1)
 let TW=[];const wt=i=>TW[Math.min(i,TW.length-1)];
+const VT=TIMINGS_JSON; // the voice engine's timings.json (per-line word times), or null: then WPS estimates
 
 /* the crack drawn across a card: k = how far it has run, w = 1 full, smaller = a hairline */
 const CRACK='M30 0 L26 18 L33 34 L24 52 L31 68 L27 84 L33 100';
@@ -169,7 +170,7 @@ let cur=null,upd=null,W=[],CH=[],KEY=new Set(),curCh=-1;
 function load(n){const s=SC[n];obj.innerHTML='';obj.style.transform='';cur=s;
  topicEl.style.opacity=1;topicEl.innerHTML=`<div class="ch">${String(s.ch[0]).padStart(2,'0')} / 05</div>${s.ch[1]}`;
  document.getElementById('src').textContent=s.src;const ill=document.getElementById('ill');ill.textContent=s.ill||'';ill.style.opacity=1;
- W=s.words.split(' ');TW=W.map((w,i)=>i*WPS);s.dur=+(TW[TW.length-1]+WPS+.3+(s.hold||0)).toFixed(2);
+ W=s.words.split(' ');if(VT){const L=VT.lines,i=L.findIndex(l=>l.n===n),f=x=>Math.round(x*30)/30,a=i?f((L[i-1].e+L[i].s)/2):0,b=i+1<L.length?f((L[i].e+L[i+1].s)/2):f(L[i].e+.3+(s.hold||0));TW=L[i].words.map(w=>w.s-a);s.dur=+(b-a).toFixed(4)}else{TW=W.map((w,i)=>i*WPS);s.dur=+(TW[TW.length-1]+WPS+.3+(s.hold||0)).toFixed(2)}
  const norm=w=>w.toLowerCase().replace(/[^a-z0-9-]/g,'');KEY=new Set(W.map((w,i)=>s.key.includes(norm(w))?i:-1));
  CH=[];let c=[];W.forEach((w,i)=>{c.push(i);if(c.length===3||/[,.:?!"]$/.test(w)){CH.push(c);c=[]}});if(c.length)CH.push(c);curCh=-1;
  upd=s.setup();}

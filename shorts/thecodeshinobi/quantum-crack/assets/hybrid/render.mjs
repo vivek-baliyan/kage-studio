@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// render.mjs: hybrid scenes -> out/hybrid/NN.mp4 and draft.mp4 (all scenes in a row). 1080x1920, 30 fps, silent, estimated word times.
+// render.mjs: hybrid scenes -> out/hybrid/NN.mp4 and draft.mp4 (all scenes in a row). 1080x1920, 30 fps; word times from ../../timings.json (voice engine) when it exists, else estimated.
 // usage: node render.mjs                 all scenes
 //        node render.mjs 1 5 8           only these scenes (draft.mp4 is rebuilt from every NN.mp4 present)
 //        node render.mjs still 4:6.9 8:5 write PNG stills "scene:seconds" to out/hybrid/stills/ and stop
@@ -8,6 +8,7 @@ import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'
 const here = path.dirname(new URL(import.meta.url).pathname), root = path.resolve(here, '../../../../..');
 const out = path.resolve(here, '../../out/hybrid'); fs.mkdirSync(out, { recursive: true });
 const html = fs.readFileSync(path.join(here, 'scenes.html'), 'utf8').replace('BRAND_JSON', fs.readFileSync(path.join(root, 'channels/thecodeshinobi/brand.json'), 'utf8'))
+  .replace('TIMINGS_JSON', fs.existsSync(path.resolve(here, '../../timings.json')) ? fs.readFileSync(path.resolve(here, '../../timings.json'), 'utf8') : 'null')
   .replace('FONT_INTER', 'file://' + path.join(root, 'assets/fonts/inter.woff2')).replace('FONT_MONO', 'file://' + path.join(root, 'assets/fonts/jetbrains-mono.woff2'));
 const page = path.join(out, 'scenes.html'); fs.writeFileSync(page, html);
 const args = process.argv.slice(2), stills = args[0] === 'still', FPS = 30;
@@ -42,6 +43,8 @@ try {
     const files = all.map(n => path.join(out, `${String(n).padStart(2, '0')}.mp4`)).filter(f => fs.existsSync(f));
     fs.writeFileSync(path.join(out, 'list.txt'), files.map(f => `file '${f}'`).join('\n'));
     execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', path.join(out, 'list.txt'), '-c', 'copy', path.join(out, 'draft.mp4')]);
+    const voice = path.resolve(here, '../../out/voice.wav');  // the approved voice, when it exists, under the picture
+    if (fs.existsSync(voice)) { execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', path.join(out, 'draft.mp4'), '-i', voice, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', path.join(out, 'draft-voice.mp4')]); console.log('with voice:', path.join(out, 'draft-voice.mp4')); }
     console.log('draft:', path.join(out, 'draft.mp4'));
   }
 } finally { ws.close(); p.kill(); fs.rmSync(prof, { recursive: true, force: true, maxRetries: 5 }); }
