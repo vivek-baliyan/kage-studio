@@ -6,10 +6,10 @@ description: Write a YouTube Short script from real, dated sources, with a tripl
 
 Writes the words of one Short. Shots are a different engine: give each line a one-phrase visual hint and nothing more.
 
-The method below stays fixed. What changes by topic lives in the brief, the channel and `engines/script/library.md` (story shapes, hook patterns, CTAs, tells).
+The method below stays fixed. What changes by topic lives in the intake block at the top of `script.md`, the channel and `engines/script/library.md` (story shapes, hook patterns, CTAs, tells).
 
 ## 0. Intake
-`$ARGUMENTS` = a channel id from `channels/channels.json` and a topic. If `shorts/<channel>/<slug>/brief.md` already exists, read its intake block. Every field but Channel has a default:
+`$ARGUMENTS` = a channel id from `channels/channels.json` and a topic. If `shorts/<channel>/<slug>/script.md` already exists, read its intake block. Every field but Channel has a default:
 
 ```
 Channel:  thecodeshinobi                     (required)
@@ -60,8 +60,8 @@ Hook, then the shape's middle, then the verdict (follow the channel's verdict ru
 - Read it aloud and cut the tells listed in `library.md` for the channel's language. Run the `humanizer` skill on the spoken lines.
 
 ## 7. Output (folder `shorts/<channel>/<slug>/`)
-- `brief.md`: the intake block as used (defaults filled in), the verdict, and `Status: AWAITING APPROVAL`.
+- `script.md` is the one main file: it opens with the intake block as used (defaults filled in), `Verdict line: <n>` (the line the voice puts a beat before) and `Status: AWAITING APPROVAL`; punctuation in the table is exactly how it is voiced. There is no `brief.md`.
 - `research.md`: sources (title, outlet, date, URL), facts, disagreements, reference notes.
-- `script.md`: mode, angle, shape, word count, seconds, verdict; the hook (spoken, on-screen text, visual hint, and which words are context/lean/snapback); the table `# | spoken line | visual hint | source and date`; the 10 hooks considered.
+- `script.md` also holds: mode, angle, shape, word count, seconds, verdict; the hook (spoken, on-screen text, visual hint, and which words are context/lean/snapback); the table `# | spoken line | visual hint | source and date`; the 10 hooks considered.
 
 Then stop and show the owner the script. Nothing is voiced, rendered or uploaded.

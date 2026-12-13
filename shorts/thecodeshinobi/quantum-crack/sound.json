@@ -1,0 +1,156 @@
+{
+ "cue": "code-pulse-envision",
+ "sfx": [
+  {
+   "t": 0.98,
+   "shot": 1,
+   "on": "crack",
+   "sound": "pencil/write",
+   "align": "start",
+   "lu": -12,
+   "why": "the crack drawn on the hook card",
+   "seed": 1,
+   "trim": 0.4,
+   "file": "out/sound/00-pencil-write-1.wav",
+   "credit": "pencil/write: \"Pencil #2\" by BigSoundBank (bigsoundbank.com), https://bigsoundbank.com/pencil-2-s3233.html, CC0 1.0 (bigsoundbank.com/licenses.html; sound page: \"CC0 (public domain): Free and royalty-free\")"
+  },
+  {
+   "t": 7.45,
+   "shot": 4,
+   "on": "security",
+   "sound": "book/place",
+   "align": "peak",
+   "lu": -12,
+   "why": "NSA card lands",
+   "seed": 1,
+   "file": "out/sound/01-book-place-1.wav",
+   "credit": "book/place: \"rpg-audio/bookPlace1\" by Kenney (kenney.nl), https://kenney.nl/assets/rpg-audio, CC0 1.0 (kenney.nl asset page and the pack License.txt)"
+  },
+  {
+   "t": 10.2,
+   "shot": 4,
+   "on": "faster",
+   "sound": "whoosh/airy",
+   "align": "peak",
+   "lu": -10,
+   "why": "FASTER stamp",
+   "seed": 1,
+   "file": "out/sound/02-whoosh-airy-1.wav",
+   "credit": "whoosh/airy: \"whip03.wav (by snowflakes)\" by snowflakes, https://freesound.org/people/snowflakes/sounds/72191, CC0 1.0 (Openverse API license field \"cc0\" 1.0 for the Freesound page; preview MP3)"
+  },
+  {
+   "t": 13.6,
+   "shot": 7,
+   "on": "field",
+   "sound": "pencil/write",
+   "align": "start",
+   "lu": -12,
+   "why": "lattice dots drawn",
+   "seed": 2,
+   "trim": 1.0,
+   "file": "out/sound/03-pencil-write-2.wav",
+   "credit": "pencil/write: \"Pencil, signature #2\" by BigSoundBank (bigsoundbank.com), https://bigsoundbank.com/pencil-signature-2-s3237.html, CC0 1.0 (bigsoundbank.com/licenses.html; sound page: \"CC0 (public domain): Free and royalty-free\")"
+  },
+  {
+   "t": 18.8,
+   "shot": 8,
+   "on": "target",
+   "sound": "lock/latch",
+   "align": "peak",
+   "lu": -9,
+   "why": "the lock",
+   "seed": 1,
+   "file": "out/sound/04-lock-latch-1.wav",
+   "credit": "lock/latch: \"rpg-audio/metalLatch\" by Kenney (kenney.nl), https://kenney.nl/assets/rpg-audio, CC0 1.0 (kenney.nl asset page and the pack License.txt)"
+  },
+  {
+   "t": 22.6,
+   "shot": 9,
+   "on": "sizes",
+   "sound": "whoosh/airy",
+   "align": "peak",
+   "lu": -10,
+   "why": "ruler pans far right",
+   "seed": 2,
+   "file": "out/sound/05-whoosh-airy-2.wav",
+   "credit": "whoosh/airy: \"whip02.wav (by snowflakes)\" by snowflakes, https://freesound.org/people/snowflakes/sounds/72190, CC0 1.0 (Openverse API license field \"cc0\" 1.0 for the Freesound page; preview MP3)"
+  },
+  {
+   "t": 25.4,
+   "shot": 10,
+   "on": "quantum",
+   "sound": "book/place",
+   "align": "peak",
+   "lu": -9,
+   "why": "+ needs a quantum computer tag",
+   "seed": 2,
+   "file": "out/sound/06-book-place-2.wav",
+   "credit": "book/place: \"rpg-audio/bookPlace2\" by Kenney (kenney.nl), https://kenney.nl/assets/rpg-audio, CC0 1.0 (kenney.nl asset page and the pack License.txt)"
+  },
+  {
+   "t": 28.6,
+   "shot": 11,
+   "on": "falls",
+   "sound": "marker/whiteboard",
+   "align": "start",
+   "lu": -11,
+   "why": "highlight on the panel quote",
+   "seed": 1,
+   "trim": 1.2,
+   "file": "out/sound/07-marker-whiteboard-1.wav",
+   "credit": "marker/whiteboard: \"Whiteboard marker\" by BigSoundBank (bigsoundbank.com), https://bigsoundbank.com/whiteboard-marker-s0807.html, CC0 1.0 (bigsoundbank.com/licenses.html; sound page: \"CC0 (public domain): Free and royalty-free\")"
+  },
+  {
+   "t": 34.85,
+   "shot": 13,
+   "on": "Anthropic",
+   "sound": "book/place",
+   "align": "peak",
+   "lu": -9,
+   "why": "Anthropic quote card",
+   "seed": 3,
+   "file": "out/sound/08-book-place-3.wav",
+   "credit": "book/place: \"rpg-audio/bookPlace1\" by Kenney (kenney.nl), https://kenney.nl/assets/rpg-audio, CC0 1.0 (kenney.nl asset page and the pack License.txt)"
+  },
+  {
+   "t": 44.25,
+   "shot": 15,
+   "on": "NSA",
+   "sound": "book/place",
+   "align": "peak",
+   "lu": -9,
+   "why": "NSA quote card",
+   "seed": 4,
+   "file": "out/sound/09-book-place-4.wav",
+   "credit": "book/place: \"rpg-audio/bookPlace2\" by Kenney (kenney.nl), https://kenney.nl/assets/rpg-audio, CC0 1.0 (kenney.nl asset page and the pack License.txt)"
+  },
+  {
+   "t": 47.0,
+   "shot": 16,
+   "on": "broken",
+   "sound": "book/place",
+   "align": "peak",
+   "lu": -9,
+   "why": "NOT BROKEN stamp",
+   "seed": 5,
+   "file": "out/sound/10-book-place-5.wav",
+   "credit": "book/place: \"rpg-audio/bookPlace1\" by Kenney (kenney.nl), https://kenney.nl/assets/rpg-audio, CC0 1.0 (kenney.nl asset page and the pack License.txt)"
+  },
+  {
+   "t": 53.428,
+   "shot": 17,
+   "on": "on schedule",
+   "sound": "boom/heavy",
+   "align": "peak",
+   "lu": -6,
+   "hit": true,
+   "why": "the punch",
+   "seed": 1,
+   "file": "out/sound/11-boom-heavy-1.wav",
+   "credit": "boom/heavy: \"[Boom SFX] air effect 1 (by waveplaySFX)\" by waveplaySFX, https://freesound.org/people/waveplaySFX/sounds/264211, CC0 1.0 (Openverse API license field \"cc0\" 1.0 for the Freesound page; preview MP3)"
+  }
+ ],
+ "levels": {
+  "bed_lu": -11
+ }
+}

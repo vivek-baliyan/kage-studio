@@ -1,21 +1,33 @@
-# Render: quantum-crack
+# Render: quantum-crack (DRAFT)
 
-DRAFT, 2026-12-09 (redrawn in the new safe box): all 13 shots, 44.0 s, estimated word times, silent (no voice yet). `out/video-draft.mp4`, made by `engines/render/scaffold.mjs` + HyperFrames. Against the approved preview: average 34.6 dB PSNR over 1320 frames; the only frames under 30 dB are the edges of fast moves, where HyperFrames adds motion blur.
+Draft with the approved voice (out/voice.wav), no music or sound effects yet (sound mix not built for v3). 57.3 s, 1080x1920, 30 fps, 18 scenes. Video: `out/video-draft.mp4`. Scaffold: `out/render/` (generated).
 
-## Check findings (HyperFrames `check`)
-2026-12-09, after the owner moved the safe box to HyperFrames' zone (x 120-888, y 288-1248) and the stills were redrawn inside it: no YouTube safe-zone finding left in a rendered frame. The 15 left on the axis labels (shots 3 and 11) and one on the FIPS card (shot 5) are the check sampling the frame before the motion runtime places them (held 0 ms); the rendered frames are clean. TikTok's narrower right edge below 840 px is not applied (YouTube channel).
-Still for the owner to decide:
-| finding | shots | what it means |
+Check: `out/render-check.json`. 8 errors-class overlaps, all in shot 14; the rest are warnings. `gsap_callback_dom_measurement` x18 is expected.
+
+## Findings by shot (no still or plan changed)
+| Shot | Time | Finding |
 |---|---|---|
-| line_unread | 1, 2 (3), 4, 5, 8, 13 | a line leaves before 0.5 s + 0.3 s a word; the closing line needs 2 s. Estimated times: re-check with the voice |
-| contrast_aa_failure | 15 | dimmed cards and dim caption words under 4.5:1 |
-| content_overlap | 10 (8) | the stacked "saved, unread" cards overlap their text while they deal |
-| text_below_floor | 12 | "line 9 wording open" draft note at 20 px (goes when line 9 is final) |
+| 14 | 40.6-43.8 | content_overlap (error): TLS session rows overlap "saved, unread" in the illustrative stack; text_occluded same area; contrast on the 09:41 labels |
+| 2 | 3.2 | outside_safe_zone: quote lines and source; contrast on "survive / quantum / computers"; line_unread on the 3 quote lines |
+| 4 | 9.5 | outside_safe_zone + canvas_overflow: timeline labels 2012, NOV 30, DEC 2, 2027, 2030, "AI finds a crack", "NSA: immediately accelerate" (the timeline runs wide on purpose) |
+| 5 | 10.6 | line_unread: "AI finds a crack", "move to the cracked one", source (short hold) |
+| 6 | 11.7 | line_unread: "under the new standard" |
+| 7 | 14.1 | outside_safe_zone: "with a secret hiding at", plain-words line; text_over_line "target" |
+| 9, 10 | 19-26 | line_unread "where the attack wins" (escaped_container), "the new attack" |
+| 11 | 25.9 | outside_safe_zone: panel quote and source; contrast on "far / short" |
+| 13 | 34.7 | outside_safe_zone: "it lowers its long-term confidence", source |
+| 15 | 43.8 | line_unread: NSA quote and source |
+| 16, 17 | 46-54 | outside_safe_zone: 2030 label, captions |
+| 18 | 54.1 | outside_safe_zone + line_unread: "a crack, only when it's real", CTA |
 
-## Match check (test copy: shot 5's FIPS card set to `ref:prodsin-tablet-land`, scratchpad only)
-| element / property | timing (start / length) | ease ref → ours | progress RMS / max | result |
-|---|---|---|---|---|
-| .fips y + scale | 0 / 8 f vs 8 f | prodsin-tablet-land → same curve | 0.013 / 0.029 | pass |
-Sheet: `out/render-trial/match-check/sheet.png`. Residual: after landing, the reel's tablet keeps drifting with its camera; ours holds still (our hold rule allows 1 px/f drift on the ground only). Reanimate's pixel `compare.ts` fails on reels by design (different content, reel camera drift and compression noise), so the element track decides.
+Most "outside_safe_zone" hits are captions and sources that the still check passed (x120-888, y288-1248), so the render check is probably measuring the caption box edge, not the text. Shot 14 overlap and the contrast hits are the ones worth a look.
 
-Status: DRAFT, AWAITING APPROVAL of the findings above. Final render waits for the voice.
+## Match check
+No shot matches a reference reel. Not run.
+
+## Open
+- Shot 14: fix the TLS rows overlap in shots (owner decides).
+- Sound mix not built (`/sound`). Final render = this video with the mix.
+- Watch: `open shorts/thecodeshinobi/quantum-crack/out/video-draft.mp4`
+
+Status: AWAITING APPROVAL

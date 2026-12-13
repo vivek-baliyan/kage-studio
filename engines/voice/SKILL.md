@@ -11,7 +11,7 @@ Spec: `docs/superpowers/specs/2026-12-09-voice-engine-design.md`. Input: `$ARGUM
 ## 0. Gate
 - `script.md` says `Status: APPROVED`. Else stop: the owner approves the script before voice.
 - Read the channel's profile in `assets/voices/voices.json` (voice, model, settings, tag, `edit`) and its lexicon (respellings, e.g. `NIST` → `Nist`).
-- `brief.md` may hold `Verdict line: <n>` (the beat goes before it; default: the second-to-last line) and `Voice: <n>: <line>` overrides that change punctuation only (`Voice: 3: Sounds backwards?`). Never other words: the script is approved as written. Ask the owner which line is the verdict if the brief does not say.
+- `script.md` may hold `Verdict line: <n>` (the beat goes before it; default: the second-to-last line). It is voiced exactly as written, punctuation included; change a word or a mark in the script, never in a side file. Ask the owner which line is the verdict if it does not say.
 
 ## 1. Take (credits)
 `$PY engines/voice/voice.py take <dir> <id>` is a dry run: it prints the characters. Tell the owner the number of takes and characters, and wait for their yes; then run it again with `--go`. Never spend credits without that yes.

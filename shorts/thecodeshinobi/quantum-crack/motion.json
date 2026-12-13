@@ -1,104 +1,930 @@
 {
-  "slug": "quantum-crack",
-  "fps": 30,
-  "_units": "sel: CSS selector into the shot's still (out/stills/NN{still}.html, default b); from/to: x of frame width, y of frame height (+ = right/down), scale of final size; fade and frames in frames @30",
-  "shots": [
-    { "shot": 1, "line": 1, "recipe": "spotlight-hero-card",
-      "steps": [
-        { "on": "AI", "sel": ".page", "what": "spotlight sweeps the dim page in 3 stops and locks on the SciAm card", "change": "view moves", "ease": "glide", "frames": 24, "cls": "dark2", "was": "dark" },
-        { "on": "crack", "sel": ".hero", "what": "SciAm card lifts toward camera", "change": "moves", "ease": "snapSettle", "frames": 11, "cls": "up", "was": "lit" },
-        { "on": "crack", "sel": ".say", "what": "'A crack, confirmed by cryptographers' rises under it, 'crack' in leak", "change": "arrives", "ease": "softLand", "frames": 12, "from": {"y": 0.06}, "fade": 5 } ],
-      "alive": "ground grid drifts 1 px/f", "depth": { "bg": 0.5 }, "react": { "dim": 0.55 },
-      "lead": 2, "hold": 1.0, "join": "cover", "punch": false },
-    { "shot": 2, "still": "a", "line": 1, "recipe": "scan-bracket-sweep",
-      "steps": [
-        { "on": "encryption", "sel": ".doc", "what": "SciAm paragraph sheet comes down onto the page", "change": "arrives", "ease": "softLand", "frames": 12, "from": {"scale": 1.06}, "fade": 4 },
-        { "on": "encryption", "sel": ".br", "what": "four corner brackets close in on the sheet", "change": "list or grid fills", "ease": "glide", "frames": 10, "from": {"scale": 1.15}, "children": {"n": 4, "gaps": [2, 1, 2]} },
-        { "on": "survive", "sel": ".scan", "what": "scan line reads down the paragraph", "change": "moves", "ease": "cruise", "frames": 30, "from": {"y": -0.1} },
-        { "on": "quantum", "sel": ".db p.lit", "what": "the claim line turns bold, the other lines dim", "change": "state flips", "ease": "step", "frames": 1, "cls": "hit", "was": "lit" } ],
-      "alive": "the scan light keeps passing slowly", "react": { "dim": 0.55 },
-      "lead": 2, "hold": 1.0, "join": "cut", "punch": false },
-    { "shot": 3, "line": 2, "recipe": "timeline-travel",
-      "steps": [
-        { "on": "Two", "sel": ".tk:nth-child(5) .tc", "what": "Nov 30 'AI finds a crack' card stands up from its tick (leak)", "change": "arrives", "ease": "softLand", "frames": 12, "from": {"y": 0.06}, "fade": 4 },
-        { "on": "later", "sel": ".ax", "what": "timeline sprints to Dec 2 and brakes (card's speed curve)", "change": "view moves", "ease": "glide", "frames": 36, "from": {"x": 0.148}, "blur": 1.6 },
-        { "on": "NSA", "sel": ".tk:nth-child(6) .tc", "what": "Dec 2 NSA 'immediately accelerate' card stands up from its tick", "change": "arrives", "ease": "softLand", "frames": 12, "from": {"y": 0.06}, "fade": 4 },
-        { "on": "Faster", "sel": ".gap", "what": "'+2 days' comes down between the ticks", "change": "arrives", "ease": "snapSettle", "frames": 8, "from": {"scale": 1.15}, "fade": 4 } ],
-      "alive": "ground grid drifts 1 px/f", "depth": { "bg": 0.5 },
-      "lead": 2, "hold": 1.2, "join": "carry:dec2-card", "punch": false },
-    { "shot": 4, "line": 3, "recipe": "card-flip-reveal",
-      "steps": [
-        { "on": "Sounds", "sel": ".tk:nth-child(6) .tc", "what": "Dec 2 card turns over on Y (4 f wind-up, 16 f turn, no spring)", "change": "state flips", "ease": "softLand", "frames": 20, "cls": "turned", "from": {"ry": -90} },
-        { "on": "backwards", "sel": ".arc", "what": "arc draws from the back face to the Nov 30 card", "change": "drawn", "ease": "softLand", "frames": 8 } ],
-      "alive": "ground grid drifts 1 px/f", "react": { "dim": 0.75 },
-      "lead": 2, "hold": 1.0, "join": "cut", "punch": false },
-    { "shot": 5, "line": 4, "recipe": "doc-park-left-pill-deal",
-      "steps": [
-        { "on": "target", "sel": ".fips", "what": "FIPS 203 title card comes down full", "change": "arrives", "ease": "snapSettle", "frames": 11, "from": {"scale": 1.12}, "fade": 5 },
-        { "on": "lattice", "sel": ".fips", "what": "title card parks up-left, smaller", "change": "moves", "ease": "glide", "frames": 18, "cls": "parked" },
-        { "on": "lattice", "sel": ".pills b:nth-child(1)", "what": "pill 'lattice problem' rises in", "change": "arrives", "ease": "softLand", "frames": 12, "from": {"y": 0.04}, "fade": 4 },
-        { "on": "2012", "sel": ".pills b:nth-child(2)", "what": "pill 'from 2012' rises in", "change": "arrives", "ease": "softLand", "frames": 12, "from": {"y": 0.04}, "fade": 4 },
-        { "on": "standards", "sel": ".pills b:nth-child(3)", "what": "pill 'under the new standard' rises in", "change": "arrives", "ease": "softLand", "frames": 12, "from": {"y": 0.04}, "fade": 4 } ],
-      "alive": "ground grid drifts 1 px/f (a drifting parked title runs into the chapter title)",
-      "lead": 2, "hold": 1.0, "join": "cut", "punch": false },
-    { "shot": 6, "line": 4, "recipe": "draw-svg-trace",
-      "steps": [
-        { "on": "puzzle", "sel": "svg.lat[data-bg] line", "what": "lattice rows draw in, back rows first", "change": "drawn", "ease": "softLand", "frames": 40, "children": {"n": 8, "gaps": [2, 2, 1, 3, 2, 1, 2]} },
-        { "on": "lock", "sel": "svg.lat:not([data-bg]) > circle:nth-of-type(1), svg.lat:not([data-bg]) > text:nth-of-type(1)", "what": "the target gets ringed", "change": "drawn", "ease": "softLand", "frames": 8 },
-        { "on": "pick", "sel": "svg.lat:not([data-bg]) > line, svg.lat:not([data-bg]) > circle:nth-of-type(2)", "what": "line to the nearest point", "change": "drawn", "ease": "softLand", "frames": 8 },
-        { "on": "pick", "sel": "svg.lat:not([data-bg]) > text:nth-of-type(2)", "what": "'the secret' label slides in beside it", "change": "arrives", "ease": "softLand", "frames": 12, "from": {"x": 0.03}, "fade": 4 } ],
-      "alive": "the lattice drifts 1 px/f, back rows at half speed", "depth": { "bg": 0.5 },
-      "lead": 2, "hold": 1.0, "join": "cut", "punch": false },
-    { "shot": 7, "still": "a", "line": 5, "recipe": "title-demote-to-label",
-      "steps": [
-        { "on": "needs", "sel": ".big .ill", "what": "'NEEDS' label rises in", "change": "arrives", "ease": "softLand", "frames": 12, "from": {"y": 0.03}, "fade": 4 },
-        { "on": "quantum", "sel": ".big .leak", "what": "'quantum computer' comes down big, in leak", "change": "arrives", "ease": "snapSettle", "frames": 11, "from": {"scale": 1.15}, "fade": 4 } ],
-      "alive": "none: the big words are read",
-      "lead": 2, "hold": 1.0, "join": "carry:quantum-tag", "punch": false,
-      "exception": "shots.md asks 0.8 s hold; held 1.0 s (house minimum); the demote to a tag (26 f, softInOut) is the join into shot 8" },
-    { "shot": 8, "line": 5, "recipe": "chart-live-moves",
-      "steps": [
-        { "on": "sizes", "sel": ".ln:nth-child(2) .tr i", "what": "both bars start growing", "change": "number, bar", "ease": "cruise", "frames": 30 },
-        { "on": "guessing", "sel": ".ln:nth-child(1) .tr i", "what": "guessing bar pulls far ahead", "change": "number, bar", "ease": "cruise", "frames": 20 },
-        { "on": "guessing", "sel": ".ill", "what": "'ORDER ONLY \u00b7 the source gives no numbers' label", "change": "text replaced", "ease": "step", "frames": 1 } ],
-      "alive": "the guessing bar keeps creeping 1 px/f",
-      "lead": 2, "hold": 1.0, "join": "cut", "punch": false },
-    { "shot": 9, "line": 6, "recipe": "marker-underline-title",
-      "steps": [
-        { "on": "chief", "sel": ".who", "what": "'Rob Joyce \u00b7 former NSA cybersecurity director' rises in", "change": "arrives", "ease": "softLand", "frames": 12, "from": {"y": 0.03}, "fade": 4 },
-        { "on": "There", "sel": ".quote", "what": "the quote rises in, line by line", "change": "arrives", "ease": "softLand", "frames": 12, "from": {"y": 0.06}, "fade": 5 },
-        { "on": "break", "sel": ".mu", "what": "marker underline lands under 'break of RSA.' (a class switch in the preview; the render draws it left to right)", "change": "state flips", "ease": "softLand", "frames": 10, "cls": "mu" } ],
-      "alive": "none: the quote is read",
-      "lead": 2, "hold": 1.5, "join": "cut", "punch": false },
-    { "shot": 10, "line": 7, "recipe": "research-card-stack-scroll",
-      "steps": [
-        { "on": "Attackers", "sel": ".sw:nth-child(-n+3)", "what": "captured-session cards drop onto the stack every 12 f (card cadence), to 3; 1.6 f squash on landing", "change": "list or grid fills", "ease": "softLand", "frames": 6, "from": {"y": -0.02, "scale": 0.94}, "children": {"n": 3, "gaps": [12, 12]} },
-        { "on": "today", "sel": ".sw:nth-child(n+4)", "what": "stack grows to 6; lower cards blur and dim, only the top sharp", "change": "list or grid fills", "ease": "softLand", "frames": 6, "from": {"y": -0.02, "scale": 0.94}, "children": {"n": 3, "gaps": [12, 12]} } ],
-      "alive": "ground grid slides down 1 px/f under the stack", "depth": { "bg": 0.5 }, "react": { "dim": 0.55 },
-      "lead": 2, "hold": 1.0, "join": "cut", "punch": false,
-      "exception": "cards land every 12 f (the card's cadence), wider than the 1-3 f children gap" },
-    { "shot": 11, "line": 8, "recipe": "timeline-travel",
-      "steps": [
-        { "on": "New", "sel": ".ax", "what": "timeline sprints past Dec 2", "change": "view moves", "ease": "glide", "frames": 36, "from": {"x": 0.556}, "blur": 1.6 },
-        { "on": "2027", "sel": ".axw", "what": "hard brake, push 1 -> 1.28 (card signature)", "change": "view moves", "ease": "glide", "frames": 10, "to": {"scale": 1.28} },
-        { "on": "2027", "sel": ".tk:nth-child(7) .tc", "what": "2027 'new systems must comply' card stands up from its tick (leak)", "change": "arrives", "ease": "snapSettle", "frames": 11, "from": {"y": 0.06}, "fade": 4 } ],
-      "alive": "ground grid drifts 1 px/f", "depth": { "bg": 0.5 },
-      "lead": 2, "hold": 1.0, "join": "travel", "punch": false },
-    { "shot": 12, "line": 9, "recipe": "timeline-travel",
-      "steps": [
-        { "on": "Nothing", "sel": ".axw", "what": "pull back to the whole run, 2024 to 2030", "change": "view moves", "ease": "accelExit", "frames": 17, "from": {"scale": 2} },
-        { "on": "broke", "sel": ".tk.dim", "what": "Nov 30 crack card dims to ink", "change": "state flips", "ease": "softInOut", "frames": 9, "cls": "dim" },
-        { "on": "moved", "sel": ".tk:nth-child(7) .tc", "what": "2027 card takes the leak, the Short's one punch (scale 1.06 and back)", "change": "state flips", "ease": "snapSettle", "frames": 11, "cls": "leak" } ],
-      "alive": "ground grid drifts 1 px/f", "depth": { "bg": 0.5 }, "react": { "dim": 0.55 },
-      "lead": 2, "hold": 1.2, "join": "cut", "punch": true,
-      "exception": "line 9 wording is open; re-pick the last trigger when it is final ('moved' -> 'sped' if 'The clock sped up.')" },
-    { "shot": 13, "line": 10, "recipe": "logo-shrink-wordmark-lockup",
-      "steps": [
-        { "on": "Follow", "sel": ".star", "what": "big shuriken contracts to its mark size, no overshoot", "change": "arrives", "ease": "snapSettle", "frames": 30, "from": {"scale": 5.4}, "fade": 4 },
-        { "on": "tell", "sel": ".star", "what": "shuriken rises to make room", "change": "moves", "ease": "glide", "frames": 18, "from": {"y": 0.05} },
-        { "on": "tell", "sel": ".wm", "what": "THE CODE SHINOBI letters slide in", "change": "list or grid fills", "ease": "glide", "frames": 10, "from": {"x": 0.03}, "fade": 4, "split": true, "children": {"n": 15, "gaps": [1, 2, 1, 1, 2, 1, 2, 1, 1, 2, 1, 2, 1, 1]} },
-        { "on": "real", "sel": ".fl", "what": "'a crack, only when it's real' rises in", "change": "arrives", "ease": "softLand", "frames": 12, "from": {"y": 0.03}, "fade": 4 } ],
-      "alive": "the shuriken turns 0.2 deg/f", "alive_move": { "sel": ".star", "rot": 0.2 },
-      "lead": 2, "hold": 1.2, "punch": false }
-  ]
+ "slug": "quantum-crack",
+ "fps": 30,
+ "_units": "sel: CSS selector into the shot's still (out/stills/NN{still}.html, default b); from/to: x of frame width, y of frame height (+ = right/down), scale of final size; fade and frames in frames @30",
+ "shots": [
+  {
+   "shot": 1,
+   "line": 1,
+   "recipe": "spotlight-hero-card",
+   "steps": [
+    {
+     "on": "AI",
+     "sel": ".page",
+     "what": "spotlight sweeps the dim page in 3 stops and locks on the SciAm card",
+     "change": "view moves",
+     "ease": "glide",
+     "frames": 24,
+     "cls": "dark2",
+     "was": "dark"
+    },
+    {
+     "on": "crack",
+     "sel": ".hero",
+     "what": "SciAm card lifts toward camera",
+     "change": "moves",
+     "ease": "snapSettle",
+     "frames": 11,
+     "cls": "up",
+     "was": "lit"
+    },
+    {
+     "on": "crack in post-quantum encryption",
+     "sel": ".say",
+     "what": "'A crack, confirmed by cryptographers' rises under it, 'crack' in leak",
+     "change": "arrives",
+     "ease": "softLand",
+     "frames": 12,
+     "from": {
+      "y": 0.06
+     },
+     "fade": 5
+    }
+   ],
+   "alive": "ground grid drifts 1 px/f",
+   "depth": {
+    "bg": 0.5
+   },
+   "react": {
+    "dim": 0.55
+   },
+   "lead": 2,
+   "hold": 1.0,
+   "join": "cover",
+   "punch": false
+  },
+  {
+   "shot": 2,
+   "still": "a",
+   "line": 1,
+   "recipe": "scan-bracket-sweep",
+   "steps": [
+    {
+     "on": "math",
+     "sel": ".doc",
+     "what": "SciAm paragraph sheet comes down onto the page",
+     "change": "arrives",
+     "ease": "softLand",
+     "frames": 12,
+     "from": {
+      "scale": 1.06
+     },
+     "fade": 4
+    },
+    {
+     "on": "built",
+     "sel": ".br",
+     "what": "four corner brackets close in on the sheet",
+     "change": "list or grid fills",
+     "ease": "glide",
+     "frames": 10,
+     "from": {
+      "scale": 1.15
+     },
+     "children": {
+      "n": 4,
+      "gaps": [
+       2,
+       1,
+       2
+      ]
+     }
+    },
+    {
+     "on": "survive",
+     "sel": ".scan",
+     "what": "scan line reads down the paragraph",
+     "change": "moves",
+     "ease": "cruise",
+     "frames": 30,
+     "from": {
+      "y": -0.1
+     }
+    },
+    {
+     "on": "quantum",
+     "sel": ".db p.lit",
+     "what": "the claim line turns bold, the other lines dim",
+     "change": "state flips",
+     "ease": "step",
+     "frames": 1,
+     "cls": "hit",
+     "was": "lit"
+    }
+   ],
+   "alive": "the scan light keeps passing slowly",
+   "react": {
+    "dim": 0.55
+   },
+   "lead": 2,
+   "hold": 1.0,
+   "join": "cut",
+   "punch": false
+  },
+  {
+   "shot": 3,
+   "line": 2,
+   "recipe": "timeline-travel",
+   "steps": [
+    {
+     "on": "alone",
+     "sel": ".ax",
+     "what": "timeline eases in from a sprint to the crack card, which stands held",
+     "change": "view moves",
+     "ease": "glide",
+     "frames": 30,
+     "from": {
+      "x": 0.11
+     },
+     "blur": 1.6
+    },
+    {
+     "on": "days later",
+     "sel": ".tk:nth-child(6)",
+     "what": "the Dec 2 tick comes into view",
+     "change": "arrives",
+     "ease": "softLand",
+     "frames": 12,
+     "from": {
+      "x": 0.03
+     },
+     "fade": 4
+    }
+   ],
+   "alive": "ground grid drifts 1 px/f",
+   "depth": {
+    "bg": 0.5
+   },
+   "lead": 2,
+   "hold": 1.0,
+   "join": "cut",
+   "punch": false
+  },
+  {
+   "shot": 4,
+   "line": 2,
+   "recipe": "timeline-travel",
+   "steps": [
+    {
+     "on": "told",
+     "sel": ".ax",
+     "what": "timeline sprints on to Dec 2 and brakes (card speed curve)",
+     "change": "view moves",
+     "ease": "glide",
+     "frames": 30,
+     "from": {
+      "x": 0.093
+     },
+     "blur": 1.6
+    },
+    {
+     "on": "security",
+     "sel": ".tk:nth-child(6) .tc",
+     "what": "Dec 2 NSA \"immediately accelerate\" card stands up from its tick",
+     "change": "arrives",
+     "ease": "softLand",
+     "frames": 12,
+     "from": {
+      "y": 0.06
+     },
+     "fade": 4
+    },
+    {
+     "on": "faster",
+     "sel": ".gap",
+     "what": "\"+2 days\" comes down between the ticks",
+     "change": "arrives",
+     "ease": "snapSettle",
+     "frames": 8,
+     "from": {
+      "scale": 1.15
+     },
+     "fade": 4
+    }
+   ],
+   "alive": "ground grid drifts 1 px/f",
+   "depth": {
+    "bg": 0.5
+   },
+   "lead": 2,
+   "hold": 1.0,
+   "join": "cut",
+   "punch": false
+  },
+  {
+   "shot": 5,
+   "line": 3,
+   "recipe": "card-flip-reveal",
+   "steps": [
+    {
+     "on": "Sounds",
+     "sel": ".tk:nth-child(6) .tc",
+     "what": "Dec 2 card turns over on Y (4 f wind-up, 16 f turn, no spring)",
+     "change": "state flips",
+     "ease": "softLand",
+     "frames": 20,
+     "cls": "turned",
+     "from": {
+      "ry": -90
+     }
+    },
+    {
+     "on": "backwards",
+     "sel": ".arc",
+     "what": "arc draws from the back face to the Nov 30 card",
+     "change": "drawn",
+     "ease": "softLand",
+     "frames": 8
+    }
+   ],
+   "alive": "ground grid drifts 1 px/f",
+   "react": {
+    "dim": 0.75
+   },
+   "lead": 2,
+   "hold": 1.0,
+   "join": "cut",
+   "punch": false
+  },
+  {
+   "shot": 6,
+   "line": 4,
+   "recipe": "doc-park-left-pill-deal",
+   "steps": [
+    {
+     "on": "crack",
+     "sel": ".fips",
+     "what": "FIPS 203 title card comes down full",
+     "change": "arrives",
+     "ease": "snapSettle",
+     "frames": 11,
+     "from": {
+      "scale": 1.12
+     },
+     "fade": 5
+    },
+    {
+     "on": "lattice",
+     "sel": ".fips",
+     "what": "title card parks up-left, smaller",
+     "change": "moves",
+     "ease": "glide",
+     "frames": 18,
+     "cls": "parked"
+    },
+    {
+     "on": "problem Picture a huge",
+     "sel": ".pills b",
+     "what": "pills deal out: lattice problem, from 2012, under the new standard",
+     "change": "list or grid fills",
+     "ease": "glide",
+     "frames": 10,
+     "from": {
+      "y": 0.04
+     },
+     "fade": 4,
+     "children": {
+      "n": 3,
+      "gaps": [
+       2,
+       1
+      ]
+     }
+    }
+   ],
+   "alive": "ground grid drifts 1 px/f",
+   "react": {
+    "dim": 0.55
+   },
+   "exception": "line-bound: the sentence is short, so the hold before the dots begin on \"field\" is about 0.7 s",
+   "lead": 2,
+   "hold": 1.0,
+   "join": "cut",
+   "punch": false
+  },
+  {
+   "shot": 7,
+   "line": 4,
+   "recipe": "draw-svg-trace",
+   "steps": [
+    {
+     "on": "field",
+     "sel": "svg.lat[data-bg] line",
+     "what": "lattice rows draw in, back rows first",
+     "change": "drawn",
+     "ease": "softLand",
+     "frames": 40,
+     "children": {
+      "n": 8,
+      "gaps": [
+       2,
+       2,
+       1,
+       3,
+       2,
+       1,
+       2
+      ]
+     }
+    },
+    {
+     "on": "hiding at",
+     "sel": "svg.lat:not([data-bg]) > circle:nth-of-type(1), svg.lat:not([data-bg]) > text:nth-of-type(1)",
+     "what": "the target gets ringed",
+     "change": "drawn",
+     "ease": "softLand",
+     "frames": 8
+    }
+   ],
+   "alive": "the lattice drifts 1 px/f",
+   "lead": 2,
+   "hold": 1.0,
+   "join": "cut",
+   "punch": false
+  },
+  {
+   "shot": 8,
+   "line": 4,
+   "recipe": "draw-svg-trace",
+   "steps": [
+    {
+     "on": "closest",
+     "sel": "svg.lat:not([data-bg]) > line, svg.lat:not([data-bg]) > circle:nth-of-type(2)",
+     "what": "line to the nearest dot",
+     "change": "drawn",
+     "ease": "softLand",
+     "frames": 8
+    },
+    {
+     "on": "target",
+     "sel": "svg.lat:not([data-bg]) > text:nth-of-type(2)",
+     "what": "\"the secret\" label slides in beside it",
+     "change": "arrives",
+     "ease": "softLand",
+     "frames": 12,
+     "from": {
+      "x": 0.03
+     },
+     "fade": 4
+    }
+   ],
+   "alive": "the lattice drifts 1 px/f",
+   "lead": 2,
+   "hold": 1.5,
+   "join": "cut",
+   "punch": false
+  },
+  {
+   "shot": 9,
+   "line": 5,
+   "recipe": "chart-live-moves",
+   "steps": [
+    {
+     "on": "attack",
+     "sel": ".post",
+     "what": "the 256 post and its label come down at the left",
+     "change": "arrives",
+     "ease": "softLand",
+     "frames": 12,
+     "from": {
+      "y": 0.04
+     },
+     "fade": 4
+    },
+    {
+     "on": "sizes",
+     "sel": ".zone",
+     "what": "the attack zone slides in from far right (the ruler shrinks to the whole run)",
+     "change": "view moves",
+     "ease": "glide",
+     "frames": 30,
+     "from": {
+      "x": 0.55
+     }
+    },
+    {
+     "on": "bigger than anything",
+     "sel": ".zone b",
+     "what": "\"where the attack wins\" label lands in the zone",
+     "change": "arrives",
+     "ease": "softLand",
+     "frames": 12,
+     "from": {
+      "y": 0.02
+     },
+     "fade": 4
+    }
+   ],
+   "alive": "the post line creeps 1 px/f",
+   "exception": "the ruler is a built object; its view move travels over 25 % of the frame",
+   "lead": 2,
+   "hold": 1.0,
+   "join": "cut",
+   "punch": false
+  },
+  {
+   "shot": 10,
+   "line": 5,
+   "recipe": "title-demote-to-label",
+   "steps": [
+    {
+     "on": "only",
+     "sel": ".tg",
+     "what": "the \"NEEDS · a quantum computer\" tag lands, shrinking from a big label",
+     "change": "moves",
+     "ease": "glide",
+     "frames": 18,
+     "from": {
+      "scale": 1.5,
+      "y": 0.03
+     }
+    },
+    {
+     "on": "quantum",
+     "sel": ".atk",
+     "what": "\"the new attack\" settles under the tag",
+     "change": "arrives",
+     "ease": "softLand",
+     "frames": 12,
+     "from": {
+      "y": 0.03
+     },
+     "fade": 4
+    }
+   ],
+   "alive": "none: the tag is read",
+   "exception": "the big-then-demote beat (a to b) is played as the tag shrinking from 150 %; the b still is the end state",
+   "lead": 2,
+   "hold": 1.0,
+   "join": "cut",
+   "punch": false
+  },
+  {
+   "shot": 11,
+   "line": 6,
+   "recipe": "marker-underline-title",
+   "steps": [
+    {
+     "on": "21",
+     "sel": ".dots i",
+     "what": "21 dots tick in, one per expert",
+     "change": "list or grid fills",
+     "ease": "softLand",
+     "frames": 6,
+     "from": {
+      "y": 0.02
+     },
+     "children": {
+      "n": 21,
+      "gaps": [
+       1,
+       2,
+       1,
+       2,
+       1,
+       2,
+       1,
+       2,
+       1,
+       2,
+       1,
+       2,
+       1,
+       2,
+       1,
+       2,
+       1,
+       2,
+       1,
+       2
+      ]
+     }
+    },
+    {
+     "on": "panel",
+     "sel": ".quote",
+     "what": "the quote rises in, line by line",
+     "change": "arrives",
+     "ease": "softLand",
+     "frames": 12,
+     "from": {
+      "y": 0.06
+     },
+     "fade": 5
+    },
+    {
+     "on": "falls",
+     "sel": ".mu",
+     "what": "marker underline lands under \"falls far short\" (a class switch in the preview; the render draws it left to right)",
+     "change": "state flips",
+     "ease": "softLand",
+     "frames": 10,
+     "cls": "mu"
+    }
+   ],
+   "alive": "none: the quote is read",
+   "lead": 2,
+   "hold": 1.5,
+   "join": "cut",
+   "punch": false
+  },
+  {
+   "shot": 12,
+   "line": 7,
+   "recipe": "brace-expand",
+   "steps": [
+    {
+     "on": "migrating",
+     "sel": ".pillm",
+     "what": "\"keep migrating\" pill rises in",
+     "change": "arrives",
+     "ease": "softLand",
+     "frames": 12,
+     "from": {
+      "y": 0.03
+     },
+     "fade": 4
+    },
+    {
+     "on": "expect",
+     "sel": ".zone:not(.ghostz)",
+     "what": "the attack zone slides toward 256",
+     "change": "moves",
+     "ease": "glide",
+     "frames": 24,
+     "from": {
+      "x": 0.21
+     }
+    },
+    {
+     "on": "expect",
+     "sel": ".ghostz",
+     "what": "a dashed ghost marks where the zone was",
+     "change": "arrives",
+     "ease": "softLand",
+     "frames": 12,
+     "from": {
+      "y": 0.02
+     },
+     "fade": 6
+    },
+    {
+     "on": "get better",
+     "sel": ".rgap",
+     "what": "the \"still far\" bracket draws between 256 and the zone",
+     "change": "drawn",
+     "ease": "softLand",
+     "frames": 8
+    }
+   ],
+   "alive": "the ghost zone drifts 1 px/f",
+   "react": {
+    "dim": 0.55
+   },
+   "lead": 2,
+   "hold": 1.0,
+   "join": "cut",
+   "punch": false
+  },
+  {
+   "shot": 13,
+   "line": 7,
+   "recipe": "document-typewriter-reveal",
+   "steps": [
+    {
+     "on": "Anthropic",
+     "sel": ".who",
+     "what": "\"Anthropic · about the new papers\" rises in",
+     "change": "arrives",
+     "ease": "softLand",
+     "frames": 12,
+     "from": {
+      "y": 0.03
+     },
+     "fade": 4
+    },
+    {
+     "on": "lowers",
+     "sel": ".quote",
+     "what": "the quote rises in",
+     "change": "arrives",
+     "ease": "softLand",
+     "frames": 12,
+     "from": {
+      "y": 0.06
+     },
+     "fade": 5
+    },
+    {
+     "on": "confidence",
+     "sel": ".quote .leak",
+     "what": "\"confidence\" lands in leak",
+     "change": "arrives",
+     "ease": "snapSettle",
+     "frames": 11,
+     "from": {
+      "scale": 1.15
+     },
+     "fade": 4
+    }
+   ],
+   "alive": "none: the quote is read",
+   "lead": 2,
+   "hold": 1.5,
+   "join": "cut",
+   "punch": false
+  },
+  {
+   "shot": 14,
+   "line": 8,
+   "recipe": "research-card-stack-scroll",
+   "steps": [
+    {
+     "on": "Attackers",
+     "sel": ".sw:nth-child(-n+3)",
+     "what": "captured-session cards drop onto the stack every 12 f (card cadence), to 3; 1.6 f squash on landing",
+     "change": "list or grid fills",
+     "ease": "softLand",
+     "frames": 6,
+     "from": {
+      "y": -0.02,
+      "scale": 0.94
+     },
+     "children": {
+      "n": 3,
+      "gaps": [
+       12,
+       12
+      ]
+     }
+    },
+    {
+     "on": "today",
+     "sel": ".sw:nth-child(n+4)",
+     "what": "stack grows to 6; lower cards blur and dim, only the top sharp",
+     "change": "list or grid fills",
+     "ease": "softLand",
+     "frames": 6,
+     "from": {
+      "y": -0.02,
+      "scale": 0.94
+     },
+     "children": {
+      "n": 3,
+      "gaps": [
+       12,
+       12
+      ]
+     }
+    },
+    {
+     "on": "quantum computers arrive",
+     "sel": ".badge",
+     "what": "\"ILLUSTRATIVE · saved today, read later\" label rises in",
+     "change": "arrives",
+     "ease": "softLand",
+     "frames": 12,
+     "from": {
+      "y": 0.02
+     },
+     "fade": 4
+    }
+   ],
+   "alive": "ground grid slides down 1 px/f under the stack",
+   "depth": {
+    "bg": 0.5
+   },
+   "react": {
+    "dim": 0.55
+   },
+   "lead": 2,
+   "hold": 1.0,
+   "join": "cut",
+   "punch": false,
+   "exception": "cards land every 12 f (the card's cadence), wider than the 1-3 f children gap; the \"So why the hurry?\" re-hook text exists only in still a, so the preview cannot show it (the caption carries it)"
+  },
+  {
+   "shot": 15,
+   "line": 8,
+   "recipe": "paper-title-card",
+   "steps": [
+    {
+     "on": "NSA",
+     "sel": ".quote",
+     "what": "the NSA's words rise in",
+     "change": "arrives",
+     "ease": "softLand",
+     "frames": 12,
+     "from": {
+      "y": 0.06
+     },
+     "fade": 5
+    },
+    {
+     "on": "says",
+     "sel": ".who",
+     "what": "\"NSA press release · 2026-12-02\" rises in",
+     "change": "arrives",
+     "ease": "softLand",
+     "frames": 12,
+     "from": {
+      "y": 0.03
+     },
+     "fade": 4
+    },
+    {
+     "on": "collecting",
+     "sel": ".mu",
+     "what": "marker underline lands under \"already collecting\"",
+     "change": "state flips",
+     "ease": "softLand",
+     "frames": 10,
+     "cls": "mu"
+    }
+   ],
+   "alive": "none: the quote is read",
+   "lead": 2,
+   "hold": 1.0,
+   "join": "cut",
+   "punch": false
+  },
+  {
+   "shot": 16,
+   "line": 9,
+   "recipe": "timeline-travel",
+   "steps": [
+    {
+     "on": "Nothing",
+     "sel": ".axw",
+     "what": "pull back to the whole run, 2012 to 2030",
+     "change": "view moves",
+     "ease": "accelExit",
+     "frames": 17,
+     "from": {
+      "scale": 2
+     }
+    },
+    {
+     "on": "broken",
+     "sel": ".tk.dim",
+     "what": "Nov 30 crack card dims to ink",
+     "change": "state flips",
+     "ease": "softInOut",
+     "frames": 9,
+     "cls": "dim"
+    },
+    {
+     "on": "2027",
+     "sel": ".tk:nth-child(7) .tc",
+     "what": "2027 card takes the leak",
+     "change": "state flips",
+     "ease": "snapSettle",
+     "frames": 11,
+     "cls": "leak"
+    },
+    {
+     "on": "already set",
+     "sel": ".gap",
+     "what": "\"already set\" lands between the cards",
+     "change": "arrives",
+     "ease": "snapSettle",
+     "frames": 8,
+     "from": {
+      "scale": 1.15
+     },
+     "fade": 4
+    }
+   ],
+   "alive": "ground grid drifts 1 px/f",
+   "depth": {
+    "bg": 0.5
+   },
+   "react": {
+    "dim": 0.55
+   },
+   "lead": 2,
+   "hold": 1.0,
+   "join": "cut",
+   "punch": false
+  },
+  {
+   "shot": 17,
+   "line": 9,
+   "recipe": "timeline-travel",
+   "steps": [
+    {
+     "on": "warning",
+     "sel": ".tk:nth-child(5) .tc",
+     "what": "the warning card eases from lit to a plain card",
+     "change": "state flips",
+     "ease": "softInOut",
+     "frames": 9,
+     "cls": "",
+     "was": "leak"
+    },
+    {
+     "on": "on schedule",
+     "sel": ".gap",
+     "what": "\"on schedule\" lands, the Short's one punch",
+     "change": "arrives",
+     "ease": "snapSettle",
+     "frames": 8,
+     "from": {
+      "scale": 1.15
+     },
+     "fade": 4
+    }
+   ],
+   "alive": "ground grid drifts 1 px/f",
+   "punch": true,
+   "depth": {
+    "bg": 0.5
+   },
+   "lead": 2,
+   "hold": 1.0,
+   "join": "cut"
+  },
+  {
+   "shot": 18,
+   "line": 10,
+   "recipe": "logo-shrink-wordmark-lockup",
+   "steps": [
+    {
+     "on": "Follow",
+     "sel": ".star",
+     "what": "big shuriken contracts to its mark size, no overshoot",
+     "change": "arrives",
+     "ease": "snapSettle",
+     "frames": 30,
+     "from": {
+      "scale": 5.4
+     },
+     "fade": 4
+    },
+    {
+     "on": "tell",
+     "sel": ".star",
+     "what": "shuriken rises to make room",
+     "change": "moves",
+     "ease": "glide",
+     "frames": 18,
+     "from": {
+      "y": 0.05
+     }
+    },
+    {
+     "on": "tell",
+     "sel": ".wm",
+     "what": "THE CODE SHINOBI letters slide in",
+     "change": "list or grid fills",
+     "ease": "glide",
+     "frames": 10,
+     "from": {
+      "x": 0.03
+     },
+     "fade": 4,
+     "split": true,
+     "children": {
+      "n": 15,
+      "gaps": [
+       1,
+       2,
+       1,
+       1,
+       2,
+       1,
+       2,
+       1,
+       1,
+       2,
+       1,
+       2,
+       1,
+       1
+      ]
+     }
+    },
+    {
+     "on": "real",
+     "sel": ".fl",
+     "what": "'a crack, only when it's real' rises in",
+     "change": "arrives",
+     "ease": "softLand",
+     "frames": 12,
+     "from": {
+      "y": 0.03
+     },
+     "fade": 4
+    }
+   ],
+   "alive": "the shuriken turns 0.2 deg/f",
+   "alive_move": {
+    "sel": ".star",
+    "rot": 0.2
+   },
+   "lead": 2,
+   "hold": 1.2,
+   "punch": false
+  }
+ ]
 }

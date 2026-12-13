@@ -9,7 +9,7 @@ Turns an approved `script.md` into a shot list and stills. The script's visual h
 Input: `$ARGUMENTS` = a channel id and a slug; the folder is `shorts/<channel>/<slug>/`.
 
 ## 0. Gate
-- `brief.md` must not say `AWAITING APPROVAL`. If it does, stop: the script is not approved.
+- `script.md` must say `Status: APPROVED`. Else stop: the script is not approved.
 - If `directions.md` says `AWAITING DIRECTION`, stop: the owner has not picked a direction.
 - Read `script.md`, `research.md`, `channels/<id>/channel.md` and `channels/<id>/brand.json`. The video's theme is `"theme"` in `scenes.json` if set, else `defaultTheme`.
 
@@ -17,7 +17,7 @@ Input: `$ARGUMENTS` = a channel id and a slug; the folder is `shorts/<channel>/<
 Group the lines into chapters at the script's own topic changes (usually 3–5). Each gets a short topic name: the `NN / NN` label on screen. The ground alternates by chapter (the kit does it).
 
 ## 1b. Two directions
-Skip if the brief's `Direction:` names one (anything but `ask`), or `directions.md` already records a pick: write it at the top of `shots.md` and go on. Spec: `docs/superpowers/specs/2026-12-09-shots-two-directions-design.md`.
+Skip if `script.md`'s `Direction:` names one (anything but `ask`), or `directions.md` already records a pick: write it at the top of `shots.md` and go on. Spec: `docs/superpowers/specs/2026-12-09-shots-two-directions-design.md`.
 
 1. Take the three key moments: the hook (line 1), the turn (the snapback line `script.md` tags, else the line the story turns on), the verdict.
 2. Write two directions. Each is one staging idea held across all three moments, for example "the real pages and dates" against "one built object that changes". Same theme, colours and fonts in both (the brand is fixed): they differ in what is on screen.

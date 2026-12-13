@@ -1,35 +1,38 @@
-# Motion: quantum-crack
+# Motion: quantum-crack (script v3)
 
-Made with `/motion` (engines/motion) from the approved `shots.md` (13 shots). Machine copy: `motion.json`; `node engines/motion/check.mjs shorts/thecodeshinobi/quantum-crack/motion.json` passes.
+Made with `/motion`. Plan: `motion.json` (18 shots, passes `engines/motion/check.mjs`). Preview: `out/motion-preview/preview.mp4` (all 18 shots, no sound; word times estimated from the shot spans, the render uses the real ones in `timings.json`, which the voice build already wrote for 18 shots). Frame sheets checked by eye for every shot.
 
-House rules: text lands 2 f before its word; elements arrive by moving (fade only as a 4-6 f helper), nothing grows from zero, nothing flies across the frame; holds ≥ 1.0 s with one living thing; no overshoot (card springs swapped for house eases); no crossfades; one punch, on the verdict; the caption, source line, chapter label and corner mark never move. Distances: share of frame height (↑↓) or width (←→). Eases: `engines/motion/eases.mjs`.
+| # | line | recipe | on word → element: from → (ease, frames) | alive on hold | hold | join |
+|---|---|---|---|---|---|---|
+| 1 | 1 | spotlight-hero-card | AI → .page: (glide, 24 f); crack → .hero: (snapSettle, 11 f); crack in post-quantum encryption → .say: from {"y": 0.06} (softLand, 12 f) | ground grid drifts 1 px/f | 1.0 | cover |
+| 2 | 1 | scan-bracket-sweep | math → .doc: from {"scale": 1.06} (softLand, 12 f); built → .br: from {"scale": 1.15} (glide, 10 f); survive → .scan: from {"y": -0.1} (cruise, 30 f); quantum → .db p.lit: (step, 1 f) | the scan light keeps passing slowly | 1.0 | cut |
+| 3 | 2 | timeline-travel | alone → .ax: from {"x": 0.11} (glide, 30 f); days later → .tk:nth-child(6): from {"x": 0.03} (softLand, 12 f) | ground grid drifts 1 px/f | 1.0 | cut |
+| 4 | 2 | timeline-travel | told → .ax: from {"x": 0.093} (glide, 30 f); security → .tk:nth-child(6) .tc: from {"y": 0.06} (softLand, 12 f); faster → .gap: from {"scale": 1.15} (snapSettle, 8 f) | ground grid drifts 1 px/f | 1.0 | cut |
+| 5 | 3 | card-flip-reveal | Sounds → .tk:nth-child(6) .tc: from {"ry": -90} (softLand, 20 f); backwards → .arc: (softLand, 8 f) | ground grid drifts 1 px/f | 1.0 | cut |
+| 6 | 4 | doc-park-left-pill-deal | crack → .fips: from {"scale": 1.12} (snapSettle, 11 f); lattice → .fips: (glide, 18 f); problem Picture a huge → .pills b: from {"y": 0.04} (glide, 10 f) | ground grid drifts 1 px/f | 1.0 | cut |
+| 7 | 4 | draw-svg-trace | field → svg.lat[data-bg] line: (softLand, 40 f); hiding at → svg.lat:not([data-bg]) > circle…: (softLand, 8 f) | the lattice drifts 1 px/f | 1.0 | cut |
+| 8 | 4 | draw-svg-trace | closest → svg.lat:not([data-bg]) > line, …: (softLand, 8 f); target → svg.lat:not([data-bg]) > text:n…: from {"x": 0.03} (softLand, 12 f) | the lattice drifts 1 px/f | 1.5 | cut |
+| 9 | 5 | chart-live-moves | attack → .post: from {"y": 0.04} (softLand, 12 f); sizes → .zone: from {"x": 0.55} (glide, 30 f); bigger than anything → .zone b: from {"y": 0.02} (softLand, 12 f) | the post line creeps 1 px/f | 1.0 | cut |
+| 10 | 5 | title-demote-to-label | only → .tg: from {"scale": 1.5, "y": 0.03} (glide, 18 f); quantum → .atk: from {"y": 0.03} (softLand, 12 f) | none: the tag is read | 1.0 | cut |
+| 11 | 6 | marker-underline-title | 21 → .dots i: from {"y": 0.02} (softLand, 6 f); panel → .quote: from {"y": 0.06} (softLand, 12 f); falls → .mu: (softLand, 10 f) | none: the quote is read | 1.5 | cut |
+| 12 | 7 | brace-expand | migrating → .pillm: from {"y": 0.03} (softLand, 12 f); expect → .zone:not(.ghostz): from {"x": 0.21} (glide, 24 f); expect → .ghostz: from {"y": 0.02} (softLand, 12 f); get better → .rgap: (softLand, 8 f) | the ghost zone drifts 1 px/f | 1.0 | cut |
+| 13 | 7 | document-typewriter-reveal | Anthropic → .who: from {"y": 0.03} (softLand, 12 f); lowers → .quote: from {"y": 0.06} (softLand, 12 f); confidence → .quote .leak: from {"scale": 1.15} (snapSettle, 11 f) | none: the quote is read | 1.5 | cut |
+| 14 | 8 | research-card-stack-scroll | Attackers → .sw:nth-child(-n+3): from {"y": -0.02, "scale": 0.94} (softLand, 6 f); today → .sw:nth-child(n+4): from {"y": -0.02, "scale": 0.94} (softLand, 6 f); quantum computers arrive → .badge: from {"y": 0.02} (softLand, 12 f) | ground grid slides down 1 px/f under the stack | 1.0 | cut |
+| 15 | 8 | paper-title-card | NSA → .quote: from {"y": 0.06} (softLand, 12 f); says → .who: from {"y": 0.03} (softLand, 12 f); collecting → .mu: (softLand, 10 f) | none: the quote is read | 1.0 | cut |
+| 16 | 9 | timeline-travel | Nothing → .axw: from {"scale": 2} (accelExit, 17 f); broken → .tk.dim: (softInOut, 9 f); 2027 → .tk:nth-child(7) .tc: (snapSettle, 11 f); already set → .gap: from {"scale": 1.15} (snapSettle, 8 f) | ground grid drifts 1 px/f | 1.0 | cut |
+| 17 | 9 | timeline-travel | warning → .tk:nth-child(5) .tc: (softInOut, 9 f); on schedule → .gap: from {"scale": 1.15} (snapSettle, 8 f) | ground grid drifts 1 px/f | 1.0 | cut |
+| 18 | 10 | logo-shrink-wordmark-lockup | Follow → .star: from {"scale": 5.4} (snapSettle, 30 f); tell → .star: from {"y": 0.05} (glide, 18 f); tell → .wm: from {"x": 0.03} (glide, 10 f); real → .fl: from {"y": 0.03} (softLand, 12 f) | the shuriken turns 0.2 deg/f | 1.2 | end |
 
-| # | recipe | on word → element: how it travels (ease, frames) | alive on the hold | hold | join |
-|---|---|---|---|---|---|
-| 1 | spotlight-hero-card | **AI** → spotlight sweeps in 3 stops, locks on the SciAm card; the other cards dim to 55 % (glide 24) · **crack** → card lifts toward camera from 88 % (snapSettle 11); "A crack, confirmed…" rises 6 % (softLand 12, fade 5) | grid drifts, behind at half speed | 1.0 | cover |
-| 2 | scan-bracket-sweep | **encryption** → paragraph sheet comes down from 106 % (softLand 12); four corner brackets close in from 115 %, 2-1-2 f apart (glide 10) · **survive** → scan line reads down (cruise 30) · **quantum** → claim line bold, the rest dims (step) | scan light keeps passing | 1.0 | cut |
-| 3 | timeline-travel | **Two** → Nov 30 card stands up 6 % from its tick (softLand 12) · **later** → sprint and brake to Dec 2, grid at half speed (glide 36) · **NSA** → Dec 2 card stands up 6 % · **Faster** → "+2 days" comes down from 115 % (snapSettle 8) | grid drifts | 1.2 | carry the Dec 2 card |
-| 4 | card-flip-reveal | **Sounds** → Dec 2 card turns over, 4 f wind-up, no spring (softLand 20) · **backwards** → arc draws back to Nov 30 (softLand 8) | grid drifts | 1.0 | cut |
-| 5 | doc-park-left-pill-deal | **target** → FIPS 203 title comes down from 112 % (snapSettle 11) · **lattice** → title parks up-left to 75 % (glide 18); pill 1 rises 4 % (softLand 12) · **2012** → pill 2 rises 4 % · **standards** → pill 3 rises 4 % | grid drifts | 1.0 | cut |
-| 6 | draw-svg-trace | **puzzle** → lattice rows draw in, back rows first, 1-3 f apart (softLand 40) · **lock** → target ringed (softLand 8) · **pick** → line to the nearest point (softLand 8); "the secret" slides in 3 % (softLand 12) | lattice drifts, back rows at half speed | 1.0 | cut |
-| 7 | title-demote-to-label | **needs** → "NEEDS" rises 3 % (softLand 12) · **quantum** → "quantum computer" comes down from 115 % in leak (snapSettle 11) | none: read | 1.0 | carry: it shrinks into a tag (26 f) |
-| 8 | chart-live-moves | **sizes** → both bars start (cruise 30) · **guessing** → guessing pulls far ahead (cruise 20); "ORDER ONLY" label (step) | guessing bar creeps on | 1.0 | cut |
-| 9 | marker-underline-title | **chief** → name line rises 3 % (softLand 12) · **There** → quote rises 6 %, line 2 3 f after line 1 (softLand 12) · **break** → marker underline left to right (softLand 10) | none: the quote is read | 1.5 | cut |
-| 10 | research-card-stack-scroll | **Attackers** → session cards drop in every 12 f from 2 % above at 94 %, 1.6 f squash on landing, to 3 (softLand 6) · **today** → to 6, lower cards blur and dim | grid slides down under the stack | 1.0 | cut |
-| 11 | timeline-travel | **New** → sprint past Dec 2, grid at half speed (glide 36) · **2027** → hard brake, push to 1.28 (glide 10); 2027 card stands up 6 % in leak (snapSettle 11) | grid drifts | 1.0 | travel |
-| 12 | timeline-travel (pull back) | **Nothing** → pull back to the whole run (accelExit 17) · **broke** → Nov 30 card dims to ink (softInOut 9) · **moved** → 2027 takes the leak, **the punch**: 106 % and back (snapSettle 11) | grid drifts | 1.2 | cut |
-| 13 | logo-shrink-wordmark-lockup | **Follow** → big shuriken contracts from 540 % to mark size, no overshoot (snapSettle 30) · **tell** → shuriken rises 6 % (glide 18); THE CODE SHINOBI letters slide in 3 %, 1-2 f apart (glide 10) · **real** → tagline rises 3 % (softLand 12) | shuriken turns slowly | 1.2 (end) | - |
-
-Camera: only inside cards (spotlight push, timeline sprints, brakes and the pull-back) plus one travel join (11 → 12). Busy motion only in shots 1-3.
+## How the shots split the voice
+A shot's words end at its last trigger (a multi-word trigger reaches to its last word), so the boundaries are: line 1 after "encryption," (shot 1 ends 2.6 s); line 2 after "later," (5.0 to 7.1 s, then 7.1 to 10.6 s); line 4 after "huge" (the FIPS card holds until the dots begin on "field"), then after "at"; line 5 after "anything" (the ruler), then "we use, and only with a quantum computer"; line 7 after "better."; line 8 after "arrive,"; line 9 after "set.". `shots.md` times were updated to these real spans.
 
 ## Exceptions
-- Shot 7: `shots.md` asks a 0.8 s hold; held 1.0 s (house minimum).
-- Shot 10: cards land every 12 f, the card's own cadence, not the 1-3 f stagger; it is the point of the shot (a pile growing).
-- Shot 12: line 9's wording is open. If it becomes "The clock sped up.", the punch moves to **sped**.
-- Cards whose own motion springs (card-flip-reveal 194° → 180°, doc-park pills outBack, logo lock-up +6 % brake) run on house eases with no overshoot, so the one punch stays the only bounce in the Short.
+- shot 6: line-bound: the sentence is short, so the hold before the dots begin on "field" is about 0.7 s
+- shot 9: the ruler is a built object; its view move travels over 25 % of the frame
+- shot 10: the big-then-demote beat (a to b) is played as the tag shrinking from 150 %; the b still is the end state
+- shot 14: cards land every 12 f (the card's cadence), wider than the 1-3 f children gap; the "So why the hurry?" re-hook text exists only in still a, so the preview cannot show it (the caption carries it)
+- shot 14: the "So why the hurry?" re-hook text is in still `a` only; the caption carries it in the preview.
+- shot 6 has about 0.7 s of hold, not 1.0 s: the sentence is short and the dots must begin on "field".
+- Punch: one, on shot 17 ("on schedule"), the verdict.
 
-Status: APPROVED by the owner, 2026-12-08, after the test render of shots 3, 5 and 13 (out/motion-test/). Line 9 wording still open: re-pick the punch word when it is final.
-
-Preview (2026-12-09): `node engines/motion/preview.mjs shorts/thecodeshinobi/quantum-crack` writes `out/motion-preview/preview.mp4` (all 13 shots, 44 s, silent, word times estimated). Each step's `sel` in motion.json names its element in the still. In the preview, shot 9's underline is a class switch, not drawn left to right. Shot 12's still already reads "The clock sped up." while script.md line 9 says "The deadline moved.", so its caption stays dim until line 9 is settled.
-
-Preview approved by the owner, 2026-12-09 ("Looks right").
+Status: APPROVED by the owner, 2026-12-12

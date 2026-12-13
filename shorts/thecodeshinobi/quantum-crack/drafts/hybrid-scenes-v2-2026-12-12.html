@@ -1,0 +1,181 @@
+<!doctype html><meta charset="utf-8"><title>quantum-crack hybrid scenes</title>
+<style>
+@font-face{font-family:Head;src:url(FONT_INTER);font-weight:100 900}
+@font-face{font-family:Data;src:url(FONT_MONO);font-weight:100 900}
+@font-face{font-family:Serif;src:local("Georgia"),local("Times New Roman")}
+html,body{margin:0;background:#000}
+#f{position:relative;width:1080px;height:1920px;overflow:hidden;background:var(--g)}
+canvas{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#obj{position:absolute;left:0;top:470px;width:1080px;height:560px;overflow:hidden;z-index:3;transform-origin:540px 280px}
+.mark{position:absolute;left:120px;top:288px;display:flex;gap:14px;align-items:center;font:600 28px Data;letter-spacing:.12em;color:var(--m75);z-index:6}
+.topic{position:absolute;left:120px;top:348px;font:700 60px Head;letter-spacing:-.02em;color:var(--ink);z-index:5}.topic .ch{font:600 28px Data;color:var(--m55);letter-spacing:.06em;margin-bottom:6px}
+/* captions: one chunk of 1-3 words, each word appears as it is spoken (production rule 3) */
+.cap{position:absolute;left:120px;width:768px;top:1036px;height:160px;display:flex;align-items:center;justify-content:center;text-align:center;font:900 70px/1.06 Head;letter-spacing:-.02em;z-index:5}
+.cap span{visibility:hidden;color:var(--ink)}.cap span.r{visibility:visible}.cap span.k{color:var(--leak)}
+.src{position:absolute;left:120px;width:768px;top:1206px;font:28px/1.2 Data;color:var(--m55);text-align:center;z-index:5}
+.ill{position:absolute;left:120px;width:768px;top:962px;text-align:right;font:600 28px Data;letter-spacing:.06em;color:var(--m55);z-index:5}
+.doc{position:absolute;left:120px;width:768px;background:var(--ink);color:var(--g);border-radius:26px;overflow:hidden;box-shadow:0 50px 90px #000a}
+.doc .bar{background:var(--m22);color:var(--ink);font:600 28px Data;padding:16px 28px;letter-spacing:.03em}
+.doc .hd{font:800 58px/1.1 Head;padding:28px 30px 30px;letter-spacing:-.025em}
+.doc .bd{font:32px/1.38 Serif,Georgia,serif;padding:0 30px 30px;color:var(--m22)}
+.hl{background:linear-gradient(var(--leak),var(--leak)) no-repeat left/calc(var(--h,0)*100%) 100%;padding:0 4px;border-radius:5px}
+.pill{position:absolute;font:600 34px Data;padding:10px 26px;border-radius:40px;white-space:nowrap}
+.lab{position:absolute;font:800 52px Head;white-space:nowrap;color:var(--ink)}
+</style>
+<div id="f"><canvas id="c" width="1080" height="1920"></canvas><div id="obj"></div>
+<div class="mark"><svg width="40" height="40" viewBox="-10 -10 20 20"><path d="M0,-9 L2,-2 L9,0 L2,2 L0,9 L-2,2 L-9,0 L-2,-2Z" fill="var(--ink)"/><circle r="1.6" fill="var(--g)"/></svg><span>THE CODE SHINOBI</span></div>
+<div class="topic" id="topic"></div><div class="ill" id="ill"></div><div class="cap" id="cap"></div><div class="src" id="src"></div></div>
+<script>
+const B=BRAND_JSON, th=B.themes.indigo, G=th.ground, INK=th.ink, LEAK=th.leak;
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), mixc=(a,b,p)=>{const A=hex(a),Bb=hex(b);return '#'+A.map((v,i)=>Math.round(v+(Bb[i]-v)*p).toString(16).padStart(2,'0')).join('')};
+const rgb=h=>hex(h).join(',');const M55=mixc(G,INK,.55),M75=mixc(G,INK,.75);
+const rs=document.documentElement.style;rs.setProperty('--g',G);rs.setProperty('--ink',INK);rs.setProperty('--leak',LEAK);for(const k of [15,22,35,55,75])rs.setProperty('--m'+k,mixc(G,INK,k/100));
+const c=document.getElementById('c'),x=c.getContext('2d'),obj=document.getElementById('obj'),topicEl=document.getElementById('topic'),capEl=document.getElementById('cap');
+const clamp=v=>Math.min(1,Math.max(0,v)),E=(t,a,b)=>clamp((t-a)/(b-a)),eo=v=>1-Math.pow(1-v,3),eio=v=>v<.5?4*v*v*v:1-Math.pow(-2*v+2,3)/2,lerp=(a,b,p)=>a+(b-a)*p;
+const bo=v=>v<=0?0:1+2.70158*Math.pow(v-1,3)+1.70158*Math.pow(v-1,2); // back-out: overshoot then settle
+const el=(h,st={})=>{const d=document.createElement('div');d.innerHTML=h;const e=d.firstElementChild;Object.assign(e.style,st);obj.appendChild(e);return e};
+const doc=(dom,head,body,top)=>el(`<div class="doc"><div class="bar">${dom}</div><div class="hd">${head}</div>${body?`<div class="bd">${body}</div>`:''}</div>`,{top:top+'px'});
+const setH=(e,v)=>e.style.setProperty('--h',v);
+function sprite(col,size){const s=document.createElement('canvas');s.width=s.height=size;const g=s.getContext('2d'),gr=g.createRadialGradient(size/2,size/2,0,size/2,size/2,size/2);gr.addColorStop(0,`rgba(${rgb(col)},1)`);gr.addColorStop(.25,`rgba(${rgb(col)},.55)`);gr.addColorStop(1,`rgba(${rgb(col)},0)`);g.fillStyle=gr;g.fillRect(0,0,size,size);return s}
+const spInk=sprite(INK,64),spLeak=sprite(LEAK,128);
+function glow(px,py,r,col,a){const g=x.createRadialGradient(px,py,0,px,py,Math.max(1,r));g.addColorStop(0,`rgba(${rgb(col)},${a})`);g.addColorStop(1,`rgba(${rgb(col)},0)`);x.fillStyle=g;x.beginPath();x.arc(px,py,Math.max(1,r),0,7);x.fill()}
+function txt(s,px,py,size,col=INK,al='center',w=700,f='Head'){x.font=`${w} ${size}px ${f}`;x.fillStyle=col;x.textAlign=al;x.fillText(s,px,py)}
+function proj(p,cam,f=1500){const dx=p[0]-cam.x,dy=p[1]-cam.y,dz=p[2]-cam.z;if(dz<.5)return null;return{x:540+f*dx/dz,y:cam.h-f*dy/dz,z:dz,k:f/dz}}
+function ground(){x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.fillStyle=G;x.fillRect(0,0,1080,1920);const g=x.createRadialGradient(540,700,50,540,700,900);g.addColorStop(0,`rgba(${rgb(INK)},.07)`);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,1080,1920)}
+function vignette(){const v=x.createLinearGradient(0,980,0,1230);v.addColorStop(0,'rgba(15,27,45,0)');v.addColorStop(.35,'rgba(15,27,45,.9)');v.addColorStop(1,G);x.fillStyle=v;x.fillRect(0,980,1080,260);x.fillStyle='rgba(15,27,45,.8)';x.fillRect(0,1240,1080,680)}
+const sm=(d,f=46)=>{const h=d.querySelector('.hd');h.style.fontSize=f+'px';h.style.padding='20px 30px 22px';return d};
+
+/* word clock: every move is keyed to a spoken word, so the real voice only changes TW */
+const WPS=.279; // 215 wpm (production rule 1)
+let TW=[];const wt=i=>TW[Math.min(i,TW.length-1)];
+const VT=TIMINGS_JSON; // the voice engine's timings.json (per-line word times), or null: then WPS estimates
+
+/* the crack drawn across a card: k = how far it has run, w = 1 full, smaller = a hairline */
+const CRACK='M30 0 L26 18 L33 34 L24 52 L31 68 L27 84 L33 100';
+function addCrack(d){d.insertAdjacentHTML('beforeend',`<svg style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none"><path d="${CRACK}" fill="none" stroke="#000a" stroke-width="14" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><path d="${CRACK}" fill="none" stroke="${LEAK}" stroke-width="6" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>`);return d}
+function crack(d,k,w=1){const [s,l]=d.querySelectorAll('svg path');if(!d.dataset.cw){const W=d.offsetWidth,H=d.offsetHeight,P=CRACK.replace(/(\d+) (\d+)/g,(m,a,b)=>(a*W/100).toFixed(1)+' '+(b*H/100).toFixed(1));d.querySelector('svg').setAttribute('viewBox',`0 0 ${W} ${H}`);s.setAttribute('d',P);l.setAttribute('d',P);d.dataset.cw=1}for(const p of [s,l])p.style.strokeDashoffset=1-k;s.style.opacity=w;l.style.strokeWidth=Math.max(1.5,6*w);l.style.opacity=lerp(.45,1,w)}
+
+const NSA_HEAD='NSA urges ‘<span class="hl" id="hn">immediate</span>’ shift to post-quantum encryption';
+const SCI_HEAD='Anthropic AI reveals major <span class="hl" id="hc">crack</span> in encryption protection';
+const SCI_BAR='scientificamerican.com · NOV 30, 2026', BD_BAR='breakingdefense.com · DEC 2, 2026';
+/* the hook card: scene 1 opens on it and scene 10 ends on it, so the Short loops into its own hook */
+function hookCard(){const d=addCrack(doc(SCI_BAR,SCI_HEAD,'',40));setH(d.querySelector('#hc'),1);d.style.transformOrigin='384px 150px';return d}
+
+/* lattice (scene 4) */
+const pts=[];for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++)for(let k=-3;k<=3;k++)pts.push({i,j,k,p:[i+.3*j+.1*k,.2*i+j+.2*k,.2*i+k]});
+const TG=[.45,.38,.4];let best=pts[0],bd=9;for(const o of pts){const d=Math.hypot(o.p[0]-TG[0],o.p[1]-TG[1],o.p[2]-TG[2]);if(d<bd){bd=d;best=o}}
+
+/* size ruler (scenes 5 and 7): flat, left to right, so "far beyond" is far to the right */
+function ruler(camX,zm,o){const S=w=>540+(w-camX)*zm,Y=800;
+ x.lineCap='butt';x.strokeStyle=M55;x.lineWidth=4;x.beginPath();x.moveTo(Math.max(-10,S(0)),Y);x.lineTo(Math.min(1090,S(3300)),Y);x.stroke();
+ for(let w=0;w<=3300;w+=100){const sx=S(w);if(sx<0||sx>1080)continue;const big=w%500===0;if(zm<.5&&!big)continue;x.lineWidth=big?4:2;x.beginPath();x.moveTo(sx,Y);x.lineTo(sx,Y+(big?26:14));x.stroke()}
+ if(o.ghostA>0){x.setLineDash([10,10]);x.strokeStyle=`rgba(${rgb(LEAK)},${.75*o.ghostA})`;x.lineWidth=3;x.strokeRect(S(o.ghost),Y-200,550*zm,200);x.setLineDash([])}
+ const zl=S(o.zone),zw=550*zm;glow(zl+zw/2,Y-100,Math.max(160,zw),LEAK,.45);const g=x.createLinearGradient(0,Y-200,0,Y);g.addColorStop(0,`rgba(${rgb(LEAK)},.15)`);g.addColorStop(1,`rgba(${rgb(LEAK)},.95)`);x.fillStyle=g;x.fillRect(zl,Y-200,zw,200);
+ if(zl+zw>120&&zl<888)txt('where the attack wins',Math.min(688,Math.max(320,zl+zw/2)),Y-222,34,LEAK,'center',700);
+ const px=S(250);if(px>-300){x.strokeStyle=INK;x.lineWidth=10;x.lineCap='round';x.beginPath();x.moveTo(px,Y-210);x.lineTo(px,Y);x.stroke();const tx=Math.max(120,px+26);txt('256',tx,Y-110,120,INK,'left',800);txt('today’s locks',tx,Y-64,32,M75,'left',600);txt('(degree 256)',tx,Y-26,28,M55,'left',600,'Data')}
+ if(o.brA>0){const a=S(250)+16,b=S(o.brTo)-12;x.globalAlpha=o.brA;x.strokeStyle=INK;x.lineWidth=4;x.lineCap='butt';x.setLineDash([12,12]);x.beginPath();x.moveTo(a,Y+70);x.lineTo(b,Y+70);x.stroke();x.setLineDash([]);for(const v of [a,b]){x.beginPath();x.moveTo(v,Y+52);x.lineTo(v,Y+88);x.stroke()}txt(o.brLab,(a+b)/2,Y+132,42,INK,'center',800);x.globalAlpha=1}}
+
+const SC={};
+SC[1]={ch:[1,'The crack'],words:'An AI just found a crack in the math behind post-quantum encryption.',key:['crack','post-quantum'],src:'SciAm 2026-11-30',
+ setup(){const d=hookCard(),pill=el('<div class="pill" style="background:var(--g);border:3px solid var(--leak);color:var(--ink);left:120px;top:395px;opacity:0">built to survive quantum computers</div>'),D=cur.dur;
+  return t=>{ground();const c0=wt(5);crack(d,eo(E(t,c0,c0+.25)));const sh=t>c0&&t<c0+.3?Math.sin(t*120)*12*(1-E(t,c0,c0+.3)):0;
+   d.style.transform=`translateX(${sh}px) scale(${1+.05*E(t,0,D)})`;const k=eo(E(t,wt(10),wt(10)+.25));pill.style.opacity=k;pill.style.transform=`translateY(${(1-k)*24}px)`}}};
+SC[2]={ch:[2,'The rush'],words:'Two days later, the NSA told government systems to move to it. Faster.',key:['nsa','faster'],src:'SciAm 2026-11-30 · BD 2026-12-02',
+ setup(){const a=addCrack(sm(doc(SCI_BAR,SCI_HEAD,'',0)));a.style.width='700px';a.querySelector('.bar').style.fontSize='24px';a.querySelector('.hd').style.fontSize='42px';setH(a.querySelector('#hc'),1);crack(a,1);
+  const b=sm(doc(BD_BAR,NSA_HEAD,'',290));b.style.width='700px';b.querySelector('.bar').style.fontSize='24px';b.querySelector('.hd').style.fontSize='42px';
+  const g=el('<div class="pill" style="background:var(--g);border:4px solid var(--ink);color:var(--ink);left:390px;top:212px;opacity:0">+2 days</div>');
+  const ar=el(`<svg width="1080" height="560" style="position:absolute;left:0;top:0"><path d="M828 400 C 886 400 886 110 846 110" fill="none" stroke="${LEAK}" stroke-width="9" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><path d="M864 92 L838 110 L864 128" fill="none" stroke="${LEAK}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity="0"/></svg>`);const [ap,ah]=ar.querySelectorAll('path');
+  const F=el('<div style="position:absolute;left:0;width:1080px;top:170px;text-align:center;font:900 190px/1 Head;color:var(--leak);letter-spacing:-.03em;text-shadow:0 10px 50px #000;opacity:0">FASTER.</div>');
+  return t=>{ground();g.style.opacity=eo(E(t,wt(0),wt(1)+.1));g.style.transform=`scale(${lerp(.6,1,bo(E(t,wt(0),wt(1)+.1)))})`;
+   const s=E(t,wt(4)-.08,wt(4)+.17);b.style.opacity=s>0?1:0;b.style.transform=`translateY(${(1-bo(s))*700}px)`;setH(b.querySelector('#hn'),E(t,wt(4)+.2,wt(5)+.2));
+   const k=eio(E(t,wt(9),wt(11)+.1));ap.style.strokeDashoffset=1-k;ah.setAttribute('opacity',k>.95?1:0);
+   const f=E(t,wt(12)-.06,wt(12)+.14);F.style.opacity=eo(f);F.style.transform=`scale(${lerp(1.5,1,eo(f))})`;obj.style.transform=`scale(${1+.08*eo(f)})`}}};
+SC[3]={ch:[2,'The rush'],words:'Sounds backwards.',key:['backwards'],src:'Breaking Defense 2026-12-02',
+ setup(){const a=addCrack(sm(doc(SCI_BAR,SCI_HEAD,'',0)));a.style.width='700px';a.querySelector('.bar').style.fontSize='24px';a.querySelector('.hd').style.fontSize='42px';setH(a.querySelector('#hc'),1);crack(a,1);const b=sm(doc(BD_BAR,NSA_HEAD,'',290));b.style.width='700px';b.querySelector('.bar').style.fontSize='24px';b.querySelector('.hd').style.fontSize='42px';setH(b.querySelector('#hn'),1);
+  for(const e of [a,b])e.style.transformOrigin='0 0';
+  const q=el('<div style="position:absolute;left:640px;top:20px;width:260px;text-align:center;font:900 400px/1 Head;color:var(--leak);opacity:0">?</div>');
+  return t=>{ground();const p=eio(E(t,0,.22)),sh=t>.22&&t<.55?Math.sin(t*95)*9*(1-E(t,.22,.55)):0;
+   a.style.transform=`translateX(${sh}px) scale(${lerp(1,.8,p)}) rotate(${-2*p}deg)`;b.style.transform=`translate(${-sh}px,${-50*p}px) scale(${lerp(1,.8,p)}) rotate(${2*p}deg)`;
+   const k=E(t,.12,.32);q.style.opacity=k;q.style.transform=`scale(${lerp(.4,1,bo(k))})`}}};
+SC[4]={ch:[3,'The lock'],words:'The crack is in a lattice problem, the math puzzle that makes the lock hard to pick.',key:['lattice','lock'],src:'SciAm 2026-11-30 · NIST FIPS 203 2024-08-13',ill:'ILLUSTRATIVE · 3-D',
+ setup(){const pill=el('<div class="pill" style="background:var(--ink);color:var(--g);left:120px;top:0px;opacity:0">lattice problem</div>'),lab=el('<div class="pill" style="background:var(--leak);color:var(--g);left:120px;top:0px;opacity:0">the secret = the key</div>');
+  const rk=pts.map(o=>(o.i+o.j+o.k+9)/18),BX=350,BY=700,BW=380,BH=260,SY=640,SR=95;
+  return t=>{ground();
+   const build=lerp(.2,1,E(t,0,wt(5))),tgA=eo(E(t,wt(8),wt(8)+.35)),sph=eo(E(t,wt(9),wt(11))),ign=E(t,wt(11),wt(11)+.3),pull=eio(E(t,wt(13)-.15,wt(13)+.55));
+   const ang=.4+Math.min(t,wt(13))*.12,ca=Math.cos(ang),sa=Math.sin(ang),R=p=>[p[0]*ca-p[2]*sa,p[1],p[0]*sa+p[2]*ca];
+   const cam={x:0,y:0,z:lerp(lerp(-14,-12,E(t,0,wt(13))),-41,pull),h:lerp(750,830,pull)},tgt=proj(R(TG),cam),bq=proj(R(best.p),cam);
+   if(pull>0){x.globalAlpha=pull;x.fillStyle=mixc(G,INK,.08);x.beginPath();x.roundRect(BX,BY,BW,BH,30);x.fill();x.globalAlpha=1}
+   x.save();x.beginPath();x.rect(lerp(0,BX,pull),lerp(470,BY,pull),lerp(1080,BW,pull),lerp(560,BH,pull));x.clip();
+   const P=pts.map((o,n)=>({o,q:proj(R(o.p),cam),a:clamp((build*1.25-rk[n])/.25)})),idx=new Map(P.map(a=>[a.o.i+','+a.o.j+','+a.o.k,a]));x.lineWidth=2;
+   for(const a of P){if(!a.q||!a.a)continue;for(const [di,dj,dk] of [[1,0,0],[0,1,0],[0,0,1]]){const b=idx.get((a.o.i+di)+','+(a.o.j+dj)+','+(a.o.k+dk));if(!b||!b.q||!b.a)continue;const al=.1*Math.min(a.a,b.a)*clamp(1.2-(a.q.z-8)/14+pull);if(al<=.01)continue;x.strokeStyle=`rgba(${rgb(INK)},${al})`;x.beginPath();x.moveTo(a.q.x,a.q.y);x.lineTo(b.q.x,b.q.y);x.stroke()}}
+   x.globalCompositeOperation='lighter';
+   P.filter(a=>a.q&&a.a).sort((a,b)=>b.q.z-a.q.z).forEach(a=>{const q=a.q;const dof=Math.abs(q.z-12)/12*(1-pull);const sz=Math.max(5,.16*q.k*(1+.9*dof));let al=clamp(1.25-(q.z-7)/15+pull)*(.9-.45*clamp(dof))*a.a;
+    if(a.o===best&&ign>0){x.globalAlpha=1;x.drawImage(spLeak,q.x-sz*2.2*ign-6,q.y-sz*2.2*ign-6,sz*4.4*ign+12,sz*4.4*ign+12);return}
+    if(sph>0&&Math.hypot(a.o.p[0]-TG[0],a.o.p[1]-TG[1],a.o.p[2]-TG[2])<=sph*bd)al=Math.min(1,al*1.6);x.globalAlpha=clamp(al*(ign>0?1-.55*ign:1));x.drawImage(spInk,q.x-sz,q.y-sz,sz*2,sz*2)});
+   x.globalAlpha=1;x.globalCompositeOperation='source-over';
+   if(tgt&&tgA>0&&pull<1){const ra=lerp(120,.32*tgt.k*.9,tgA),fa=tgA*(1-pull);x.globalAlpha=fa;x.strokeStyle=INK;x.lineWidth=5;x.beginPath();x.arc(tgt.x,tgt.y,ra,0,7);x.stroke();
+    if(sph>0){const rr=sph*bd*tgt.k*.78;x.strokeStyle=LEAK;x.lineWidth=4;x.beginPath();x.arc(tgt.x,tgt.y,rr,0,7);x.stroke()}x.globalAlpha=1}
+   if(bq&&ign>0){x.fillStyle=LEAK;x.beginPath();x.arc(bq.x,bq.y,Math.min(26,10+.05*bq.k)*ign*(1-.4*pull),0,7);x.fill()}
+   x.restore();
+   if(tgt&&tgA>0&&pull<1){const ra=lerp(120,.32*tgt.k*.9,tgA),L=tgt.x>600,lx=L?tgt.x-ra-18:tgt.x+ra+18;x.globalAlpha=tgA*(1-pull);x.fillStyle='rgba(15,27,45,.75)';x.font='600 34px Data';const tw=x.measureText('find the closest dot').width;x.fillRect(L?lx-tw-10:lx-10,tgt.y-ra-52,tw+20,46);txt('find the closest dot',lx,tgt.y-ra-18,34,INK,L?'right':'left',600,'Data');x.globalAlpha=1}
+   if(pull>0){x.globalAlpha=pull;x.strokeStyle=INK;x.lineWidth=8;x.lineCap='round';x.beginPath();x.roundRect(BX,BY,BW,BH,30);x.stroke();x.beginPath();x.moveTo(540-SR,BY);x.lineTo(540-SR,SY);x.arc(540,SY,SR,Math.PI,0);x.lineTo(540+SR,BY);x.stroke();
+    if(bq){x.strokeStyle=LEAK;x.lineWidth=5;x.beginPath();x.arc(bq.x,bq.y-10,16,0,7);x.stroke();x.beginPath();x.moveTo(bq.x-9,bq.y+4);x.lineTo(bq.x-14,bq.y+34);x.lineTo(bq.x+14,bq.y+34);x.lineTo(bq.x+9,bq.y+4);x.stroke()}x.globalAlpha=1}
+   pill.style.opacity=eo(E(t,wt(5),wt(5)+.3))*(1-pull);lab.style.opacity=pull;lab.style.transform=`translateY(${(1-pull)*20}px)`;vignette()}}};
+SC[5]={ch:[3,'The lock'],words:'But it only wins at sizes far beyond the real locks, and it needs a quantum computer.',key:['far','beyond','quantum','computer'],src:'Trail of Bits · MIT Tech Review 2026-12-01',ill:'NOT TO SCALE',
+ setup(){const tag=el('<div class="pill" style="background:var(--leak);color:var(--g);right:192px;top:10px;opacity:0">+ needs a quantum computer</div>');
+  return t=>{ground();const p1=eio(E(t,wt(5)-.1,wt(7)+.15)),p2=eio(E(t,wt(8)+.05,wt(10)+.15));
+   ruler(lerp(lerp(540,2725,p1),1650,p2),lerp(1,.25,p2),{zone:2450,brA:eo(E(t,wt(9),wt(10)+.25)),brTo:2450,brLab:'far beyond'});
+   const k=eo(E(t,wt(13),wt(13)+.3));tag.style.opacity=k;tag.style.transform=`translateY(${(1-k)*-30}px)`;vignette()}}};
+SC[6]={ch:[3,'The lock'],words:'A panel of 21 cryptographers: the attack "falls far short of compromising the current NIST standards."',key:['21','short'],src:'CIRG via MIT Tech Review 2026-12-01',
+ setup(){const ic=Array.from({length:21},(_,i)=>el(`<svg viewBox="0 0 40 46" style="position:absolute;width:46px;height:52px;left:${120+(i%7)*114+34}px;top:${Math.floor(i/7)*60}px;opacity:0"><circle cx="20" cy="11" r="10" fill="${INK}"/><path d="M2 46 C2 29 10 24 20 24 C30 24 38 29 38 46Z" fill="${INK}"/></svg>`));
+  const d=el('<div class="doc" style="top:195px;opacity:0"><div class="bar">Cryptography Incident Review Group</div><div class="hd" style="font-size:62px;padding:22px 30px 18px">The attack <span class="hl" id="hv">falls far short</span></div><div class="bd" id="rest" style="font:600 34px/1.3 Head;opacity:0">of compromising the current NIST standards</div></div>');
+  return t=>{ground();ic.forEach((e,i)=>{const k=E(t,i*wt(3)/22,i*wt(3)/22+.2);e.style.opacity=k;e.style.transform=`scale(${bo(k)})`});
+   const s=E(t,wt(5)-.05,wt(5)+.25);d.style.opacity=eo(s);d.style.transform=`translateY(${(1-eo(s))*60}px)`;setH(d.querySelector('#hv'),eio(E(t,wt(7),wt(9)+.15)));d.querySelector('#rest').style.opacity=eo(E(t,wt(10),wt(10)+.3))}}};
+SC[7]={ch:[3,'The lock'],words:'They also said: expect the attack to get better.',key:['better'],src:'CIRG via SecurityWeek 2026-12-01',ill:'NOT TO SCALE',
+ setup(){const w=el('<div class="lab" style="left:120px;top:0px;font-size:50px;opacity:0">expect it to improve</div>');
+  return t=>{ground();const m=eio(E(t,wt(3),wt(8)+.1)),z=lerp(2450,1500,m);
+   ruler(1650,.25,{zone:z,ghost:2450,ghostA:E(t,wt(3),wt(3)+.3),brA:1,brTo:z,brLab:m>.75?'still far':'far beyond'});w.style.opacity=eo(E(t,0,.3));vignette()}}};
+SC[8]={ch:[4,'Why the rush'],words:'So why the rush? Attackers can save encrypted traffic today, and read it once quantum computers arrive.',key:['rush','today','quantum','computers'],src:'NSA PP-26-4956 via QCR 2026-12-02',ill:'ILLUSTRATED · not a real capture',
+ setup(){const why=el('<div style="position:absolute;left:0;width:1080px;top:110px;text-align:center;font:900 150px/1 Head;color:var(--ink);letter-spacing:-.03em">WHY THE<br><span style="color:var(--leak)">RUSH?</span></div>');
+  const tg=el('<div class="pill" style="background:var(--leak);color:var(--g);left:240px;top:0px;opacity:0">quantum computer</div>');
+  const ill=document.getElementById('ill'),fx=500,fy=565,w=340,h=340,dx=44,dy=-44,N=24;
+  const lockg=(px,py,s,col,op=0)=>{x.fillStyle=col;x.fillRect(px-14*s,py-6*s,28*s,22*s);x.strokeStyle=col;x.lineWidth=4*s;x.beginPath();x.arc(px+5*s*op,py-6*s-9*s*op,10*s,Math.PI,0);x.stroke()};
+  const qc=(cx,y)=>{x.strokeStyle=INK;x.fillStyle=mixc(G,INK,.18);x.lineWidth=4;glow(cx,y+60,150,LEAK,.25);x.beginPath();x.moveTo(cx,y-70);x.lineTo(cx,y);x.stroke();
+   [[0,75],[42,58],[84,40]].forEach(([oy,r])=>{x.beginPath();x.ellipse(cx,y+oy,r,12,0,0,7);x.fill();x.stroke()});for(const o of [-48,0,48]){x.beginPath();x.moveTo(cx+o,y+8);x.lineTo(cx+o*.55,y+80);x.stroke()}
+   x.beginPath();x.moveTo(cx-22,y+96);x.lineTo(cx,y+120);x.lineTo(cx+22,y+96);x.stroke()};
+  return t=>{ground();const w4=wt(4),wa=eo(E(t,0,.16)),wo=E(t,w4-.12,w4);why.style.opacity=wa*(1-wo);why.style.transform=`scale(${lerp(.85,1,wa)+.04*E(t,0,w4)})`;
+   ill.style.opacity=t<w4-.05?0:1;if(t<w4-.05){vignette();return}
+   x.lineWidth=5;x.strokeStyle=INK;x.strokeRect(fx+dx,fy+dy,w,h);x.strokeRect(fx,fy,w,h);[[0,0],[w,0],[0,h],[w,h]].forEach(([a,b])=>{x.beginPath();x.moveTo(fx+a,fy+b);x.lineTo(fx+a+dx,fy+b+dy);x.stroke()});
+   const step=(wt(11)-w4)/N;
+   for(let i=0;i<N;i++){const s0=w4+i*step,p=(t-s0)/.55,gx=fx+50+(i%6)*48,gy=fy+60+Math.floor(i/6)*72;
+    if(p>=1){const op=eo(E(t,wt(15)+(i%6)*.03+Math.floor(i/6)*.04,wt(15)+(i%6)*.03+Math.floor(i/6)*.04+.25));
+     if(op<.6)lockg(gx,gy,1.2,op>0?LEAK:INK,op/.6);else{x.fillStyle=LEAK;for(const [yy,ww] of [[-14,34],[-2,26],[10,30]])x.fillRect(gx-17,gy+yy,ww,6)}}
+    else if(p>0){const e=eio(p),px=lerp(130,gx,e),py=lerp(560+(i%5)*70,gy,e)-Math.sin(e*3.14)*70;x.fillStyle='#1b2a40';x.strokeStyle=INK;x.lineWidth=3;x.fillRect(px-30,py-20,60,40);x.strokeRect(px-30,py-20,60,40);lockg(px,py,.9,INK)}}
+   const tb=t<wt(9)?-1:lerp(130,880,eio(E(t,wt(13),wt(15))));x.strokeStyle='#2a3a52';x.lineWidth=6;x.beginPath();x.moveTo(120,930);x.lineTo(888,930);x.stroke();txt('today',120,915,30,M75,'left',600,'Data');txt('later',888,915,30,M75,'right',600,'Data');if(tb>0){x.fillStyle=INK;x.beginPath();x.arc(tb,930,14,0,7);x.fill()}
+   const q=E(t,wt(13),wt(14)+.1);if(q>0)qc(fx+dx/2+w/2,lerp(-150,400,bo(q)));tg.style.opacity=eo(E(t,wt(14),wt(14)+.25));vignette()}}};
+SC[9]={ch:[5,'What moved'],words:'Nothing broke this week. And the 2027 date was already set.',key:['nothing','2027'],src:'PQC Handbook 2026-12-02 · SITG 2026-12-03',
+ setup(){const d=addCrack(sm(doc(SCI_BAR,SCI_HEAD,'',0)));setH(d.querySelector('#hc'),1);
+  const st=el('<div style="position:absolute;left:500px;top:150px;border:6px solid var(--leak);color:var(--leak);font:900 54px Head;letter-spacing:.02em;padding:4px 20px;border-radius:12px;background:#0f1b2dd9;opacity:0">NOT BROKEN</div>');
+  const rail=el('<div style="position:absolute;left:120px;width:768px;height:6px;background:var(--m35);top:470px;opacity:0"></div>'),gate=el('<div style="position:absolute;left:800px;width:10px;height:140px;background:var(--leak);top:336px;opacity:0"></div>'),gl=el('<div class="pill" style="background:var(--m22);color:var(--ink);right:192px;top:270px;opacity:0">2027 · already set</div>');
+  const srv=[0,1,2].map(()=>el('<div style="position:absolute;width:56px;height:72px;border-radius:9px;background:var(--ink);top:396px;left:130px;opacity:0;padding-top:4px;box-sizing:border-box">'+'<div style="margin:9px 9px 0;height:7px;border-radius:3px;background:var(--g)"></div>'.repeat(3)+'</div>'));
+  return t=>{ground();crack(d,1,lerp(1,.2,eio(E(t,wt(1)-.05,wt(1)+.35))));const k=E(t,wt(1)+.1,wt(1)+.3);st.style.opacity=k>0?1:0;st.style.transform=`rotate(-8deg) scale(${lerp(1.7,1,eo(k))})`;
+   const a=eo(E(t,wt(4),wt(4)+.3));for(const e of [rail,gate,gl])e.style.opacity=a;srv.forEach((e,i)=>{const p=eio(E(t,wt(6)+i*.12,wt(10)+i*.12));e.style.opacity=a;e.style.transform=`translateX(${p*(590-i*72)}px)`})}}};
+SC[10]={ch:[5,'What moved'],words:"Follow, and I'll tell you when a crack is real.",key:['follow','real'],src:'',hold:.7,
+ setup(){const s=el('<svg viewBox="-10 -10 20 20" style="position:absolute;left:370px;top:10px;width:340px;height:340px"><path d="M0,-9 L2,-2 L9,0 L2,2 L0,9 L-2,2 L-9,0 L-2,-2Z" fill="var(--ink)"/><circle r="1.6" fill="var(--g)"/></svg>'),w=el('<div style="position:absolute;left:0;width:1080px;top:385px;text-align:center;font:700 52px Data;letter-spacing:.12em;color:var(--ink)">THE CODE SHINOBI</div>');
+  const d=hookCard();topicEl.innerHTML='<div class="ch">01 / 05</div>The crack';
+  return t=>{ground();const p=eio(E(t,0,.8)),sw=eio(E(t,wt(7)-.1,wt(7)+.25));s.style.transform=`scale(${lerp(2.2,1,p)*(1-.4*sw)}) rotate(${t*30}deg)`;s.style.opacity=1-sw;w.style.opacity=eo(E(t,.5,.9))*(1-sw);
+   d.style.opacity=sw;topicEl.style.opacity=sw}}};
+
+let cur=null,upd=null,W=[],CH=[],KEY=new Set(),curCh=-1;
+function load(n){const s=SC[n];obj.innerHTML='';obj.style.transform='';cur=s;
+ topicEl.style.opacity=1;topicEl.innerHTML=`<div class="ch">${String(s.ch[0]).padStart(2,'0')} / 05</div>${s.ch[1]}`;
+ document.getElementById('src').textContent=s.src;const ill=document.getElementById('ill');ill.textContent=s.ill||'';ill.style.opacity=1;
+ W=s.words.split(' ');if(VT){const L=VT.lines,i=L.findIndex(l=>l.n===n),f=x=>Math.round(x*30)/30,a=i?f((L[i-1].e+L[i].s)/2):0,b=i+1<L.length?f((L[i].e+L[i+1].s)/2):f(L[i].e+.3+(s.hold||0));TW=L[i].words.map(w=>w.s-a);s.dur=+(b-a).toFixed(4)}else{TW=W.map((w,i)=>i*WPS);s.dur=+(TW[TW.length-1]+WPS+.3+(s.hold||0)).toFixed(2)}
+ const norm=w=>w.toLowerCase().replace(/[^a-z0-9-]/g,'');KEY=new Set(W.map((w,i)=>s.key.includes(norm(w))?i:-1));
+ CH=[];let c=[];W.forEach((w,i)=>{c.push(i);if(c.length===3||/[,.:?!"]$/.test(w)){CH.push(c);c=[]}});if(c.length)CH.push(c);curCh=-1;
+ upd=s.setup();}
+function seek(t){upd(t);let cw=0;TW.forEach((v,i)=>{if(t>=v-.04)cw=i});const ci=CH.findIndex(c=>c.includes(cw));
+ if(ci!==curCh){curCh=ci;capEl.innerHTML='<div>'+CH[ci].map(i=>`<span data-i="${i}"${KEY.has(i)?' class="k"':''}>${W[i]}</span>`).join(' ')+'</div>'}
+ capEl.querySelectorAll('span').forEach(e=>e.classList.toggle('r',+e.dataset.i<=cw))}
+window.load=load;window.seek=seek;window.SC=SC;document.fonts.ready.then(()=>{window.__ready=true});
+</script>

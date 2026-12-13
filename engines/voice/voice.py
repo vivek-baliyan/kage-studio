@@ -22,19 +22,16 @@ def script_lines(d):  # same table read as engines/motion/check.mjs scriptLines
     if not re.search(r'Status:\s*APPROVED', md): sys.exit('script.md is not APPROVED: the owner approves the script before voice')
     return {int(m[1]): m[2].strip() for m in re.finditer(r'^\|\s*(\d+)\s*\|([^|]*)\|', md, re.M)}
 
-def brief(d, key):  # "Voice: 3: Sounds backwards?" lines and "Verdict line: 9" in brief.md
-    t = (d / 'brief.md').read_text() if (d / 'brief.md').exists() else ''
-    return re.findall(rf'^{key}:\s*(.+)$', t, re.M)
+def header(d, key):  # "Verdict line: 9" in script.md: the script is the one file that says what is spoken and how
+    return re.findall(rf'^{key}:\s*(.+)$', (d / 'script.md').read_text(), re.M)
 
 def voice_line(d, v, n, line):
-    over = dict(re.match(r'(\d+):\s*(.+)', x).groups() for x in brief(d, 'Voice'))
-    s = over.get(str(n), line)
-    assert len(s.split()) == len(line.split()), f'line {n}: a Voice: override may change punctuation only, not words'
+    s = line
     for a, b in v['lex'].items(): s = re.sub(rf'\b{re.escape(a)}\b', b, s)
     return s
 
 def verdict(d, L):
-    b = brief(d, 'Verdict line')
+    b = header(d, 'Verdict line')
     return int(b[0]) if b else max(L) - 1
 
 def env():
