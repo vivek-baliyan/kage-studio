@@ -1,0 +1,71 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+</head><body>
+<script type="module">
+// Starter for a 3D shot (render engine, SKILL.md "3D shot"): quantum-crack shot 4, the lattice problem, 4 s.
+// Copy it to the video's assets/3d/<shot>.html and change the model and the beats; keep the brand rules marked RULE.
+// capture.mjs replaces SHOT_JSON with { ground, ink, leak, w, h } from the channel's brand.json and drives window.seek(t).
+import * as THREE from 'three';
+const S = SHOT_JSON, { w: W, h: H } = S;
+const clamp = v => Math.min(1, Math.max(0, v)), E = (t, a, b) => clamp((t - a) / (b - a));
+const eo = v => 1 - Math.pow(1 - v, 3), eio = v => v < .5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2, lerp = (a, b, p) => a + (b - a) * p;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H); document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(S.ground);
+// RULE: no bloom or post passes. Bloom's wide blur lifts the whole ground off the brand colour (tested 2026-12-13); glow comes from halo sprites.
+// RULE: fog in the ground colour carries depth, so every shade is a ground/ink mix.
+scene.fog = new THREE.Fog(S.ground, 4, 12);
+const cam = new THREE.PerspectiveCamera(38, W / H, .1, 100);
+
+// The model: lattice points i*b1 + j*b2 + k*b3 with a skewed basis, a field larger than the view.
+// RULE: compute the truth the picture claims. Here the secret is the exact closest lattice point to the target (brute force).
+const B = [[1, .2, .2], [.3, 1, 0], [.1, .2, 1]];
+const P = (i, j, k) => new THREE.Vector3(i * B[0][0] + j * B[1][0] + k * B[2][0], i * B[0][1] + j * B[1][1] + k * B[2][1], i * B[0][2] + j * B[1][2] + k * B[2][2]);
+const pts = []; for (let i = -5; i <= 5; i++) for (let j = -5; j <= 5; j++) for (let k = -5; k <= 5; k++) pts.push({ i, j, k, v: P(i, j, k), rank: P(i, j, k).length() / 8.7 });
+const TG = new THREE.Vector3(.45, .38, .4);
+let best = pts[0]; for (const o of pts) if (o.v.distanceTo(TG) < best.v.distanceTo(TG)) best = o;
+const R = best.v.distanceTo(TG);
+
+const cG = new THREE.Color(S.ground), cI = new THREE.Color(S.ink), cL = new THREE.Color(S.leak), m = new THREE.Matrix4(), col = new THREE.Color();
+const dots = new THREE.InstancedMesh(new THREE.SphereGeometry(.04, 16, 12), new THREE.MeshBasicMaterial(), pts.length); scene.add(dots);
+const ev = [], key = (i, j, k) => `${i},${j},${k}`, idx = new Map(pts.map(o => [key(o.i, o.j, o.k), o]));
+for (const o of pts) for (const [a, b, c] of [[1, 0, 0], [0, 1, 0], [0, 0, 1]]) { const n = idx.get(key(o.i + a, o.j + b, o.k + c)); if (n) ev.push(o.v.x, o.v.y, o.v.z, n.v.x, n.v.y, n.v.z); }
+const eg = new THREE.BufferGeometry(); eg.setAttribute('position', new THREE.Float32BufferAttribute(ev, 3));
+const edges = new THREE.LineSegments(eg, new THREE.LineBasicMaterial({ color: S.ink, transparent: true, opacity: 0 })); scene.add(edges);  // RULE: thousands of lines stack; keep them faint (~.05)
+const ring = new THREE.Mesh(new THREE.RingGeometry(.15, .18, 48), new THREE.MeshBasicMaterial({ color: S.ink, transparent: true, side: THREE.DoubleSide, fog: false })); ring.position.copy(TG); scene.add(ring);
+const sph = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), new THREE.MeshBasicMaterial({ color: S.ink, transparent: true, opacity: 0, wireframe: true, depthWrite: false })); sph.position.copy(TG); scene.add(sph);
+// halos: soft additive sprites, faint on every dot (the dots' look); the one lit thing gets the strong one (brand: one lit thing per beat)
+const halo = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, 'rgba(255,255,255,.55)'); r.addColorStop(.3, 'rgba(255,255,255,.18)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.Float32BufferAttribute(pts.flatMap(o => [o.v.x, o.v.y, o.v.z]), 3)); hg.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(pts.length * 3), 3));
+scene.add(new THREE.Points(hg, new THREE.PointsMaterial({ map: halo, size: .42, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })));
+// RULE: the element the line is about is drawn last, over everything (depthTest off), so nothing nearer can hide it. Leak colour only for it.
+const secret = new THREE.Mesh(new THREE.SphereGeometry(.04, 24, 16), new THREE.MeshBasicMaterial({ color: S.leak, transparent: true, opacity: 0, depthTest: false, fog: false })); secret.position.copy(best.v); secret.renderOrder = 10; scene.add(secret);
+const secretHalo = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo, color: S.leak, transparent: true, opacity: 0, depthTest: false, blending: THREE.AdditiveBlending })); secretHalo.position.copy(best.v); secretHalo.renderOrder = 9; scene.add(secretHalo);
+const link = new THREE.Line(new THREE.BufferGeometry().setFromPoints([TG, best.v]), new THREE.LineBasicMaterial({ color: S.leak, transparent: true, opacity: 0 })); scene.add(link);
+
+// beats (4 s): build 0-1.6, target 1.6, search 2.0-3.0, secret lights 3.0, hold. In a real shot, key these to word times like the motion plan.
+// RULE: seek(t) sets the whole state from t alone (frame-exact, no clocks).
+window.seek = t => {
+  const build = lerp(.15, 1, E(t, 0, 1.6)), tgA = eo(E(t, 1.6, 1.95)), grow = eio(E(t, 2.0, 3.0)), lit = eo(E(t, 3.0, 3.3)), push = eio(E(t, 1.8, 3.4));
+  const ang = .5 + t * .1, r = lerp(7.5, 4.2, push), look = new THREE.Vector3().lerpVectors(new THREE.Vector3(), TG, push);
+  cam.position.set(look.x + Math.sin(ang) * r, look.y + lerp(1.4, .7, push), look.z + Math.cos(ang) * r); cam.lookAt(look);
+  pts.forEach((o, n) => {
+    const a = clamp((build * 1.25 - o.rank) / .25), s = lerp(1.25, 1, eo(a)) * (a > 0 ? 1 : 0), isB = o === best;
+    m.makeScale(s, s, s).setPosition(o.v); dots.setMatrixAt(n, m);
+    col.copy(cG).lerp(cI, a); dots.setColorAt(n, col);
+    const hc = cI.clone().multiplyScalar(a * (isB ? 1 - lit : 1)); hg.attributes.color.setXYZ(n, hc.r, hc.g, hc.b);
+  });
+  dots.instanceMatrix.needsUpdate = dots.instanceColor.needsUpdate = hg.attributes.color.needsUpdate = true;
+  secret.material.opacity = lit; secret.scale.setScalar(lerp(1, 2.2, lit)); secretHalo.material.opacity = .9 * lit; secretHalo.scale.setScalar(.9 * lit);
+  edges.material.opacity = .045 * build;
+  ring.quaternion.copy(cam.quaternion); ring.material.opacity = tgA; ring.scale.setScalar(lerp(1.3, 1, tgA));
+  sph.scale.setScalar(Math.max(1e-3, R * grow)); sph.material.opacity = .1 * grow * (1 - .7 * lit);
+  link.material.opacity = lit;
+  renderer.render(scene, cam);
+};
+seek(0); window.__ready = true;
+</script></body></html>

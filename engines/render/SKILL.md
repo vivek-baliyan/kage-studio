@@ -1,6 +1,6 @@
 ---
 name: render
-description: 'Turn an approved Short (shots + motion) into the final video with HyperFrames (Remotion for a 3D shot), check it, verify copied moves against their reels with Reanimate''s method, and stop for the owner before the final render. Usage: /render <channel> <slug>. Stops at AWAITING APPROVAL.'
+description: 'Turn an approved Short (shots + motion) into the final video with HyperFrames (Three.js for a 3D shot, Remotion when it needs more), check it, verify copied moves against their reels with Reanimate''s method, and stop for the owner before the final render. Usage: /render <channel> <slug>. Stops at AWAITING APPROVAL.'
 ---
 # Render engine
 
@@ -14,17 +14,26 @@ Input: `$ARGUMENTS` = a channel id and a slug; the folder is `shorts/<channel>/<
 - `out/mix.*` (sound engine) when it exists.
 
 ## 1. Load the skills
-Load `hyperframes` and read its vertical, motion and format references. For a shot marked `3d` in `shots.md`, load `remotion:remotion-best-practices` and the skills it routes to.
+Load `hyperframes` and read its vertical, motion and format references. For a shot marked `3d` in `shots.md`, read the 3D shot rules in step 2 (Three.js); load `remotion:remotion-best-practices` only if that shot goes to Remotion.
 
 ## 2. Scaffold
 `node engines/render/scaffold.mjs shorts/<channel>/<slug>` writes `out/render/` (generated, never edited by hand: change the stills or `motion.json` and run it again). One scene per shot: the approved still as it is, played by the motion engine's own runtime (`engines/motion/runtime.js`), so the render moves exactly like the approved preview.
-- 3D shot: build it in Remotion with the source in the video's `assets/remotion/`, render to mp4, and mount it in that shot's scene as a `<video>` clip. HyperFrames stays the one timeline.
+- 3D shot: Three.js by default. Copy `engines/render/3d/lattice.html` (the starter, tested 2026-12-13) to the video's `assets/3d/<shot>.html`, change the model and the beats, keep its `RULE` lines, then `node engines/render/3d/capture.mjs assets/3d/<shot>.html out/3d/<shot>.mp4 <seconds> [WxH]`. It takes the colours from `brand.json` and fails unless the ground stays exact. The rules:
+  - No bloom or post passes: bloom lifted the ground from #0f1b2d to #202937. Glow comes from additive halo sprites, faint on every element and strong only on the one lit thing.
+  - Fog in the ground colour carries depth; thousands of lines stack, so keep edges faint (about .05).
+  - The element the line is about is drawn last with depth testing off, so nothing nearer can hide it. The leak colour is for it alone.
+  - Compute the truth the picture claims (the starter finds the exact closest lattice point), and set the whole state from `seek(t)` alone, keyed to word times.
+  Remotion only when the shot needs what Three.js lacks here (loaded models, physics); its source goes in `assets/remotion/`. Either way, mount the mp4 in that shot's scene as a `<video>` clip. HyperFrames stays the one timeline.
 
 ## 3. Check
 In `out/render/`: `node ~/.claude/skills/hyperframes/scripts/plugin-cli.mjs check --json > ../render-check.json`.
 - Errors the scaffold caused: fix the scaffold.
 - Findings about the picture (`outside_safe_zone`, `contrast_aa_failure`, `line_unread`, `text_below_floor`, `content_overlap`, `text_occluded`): list them for the owner by shot and time. Never change an approved still or plan silently; the owner decides which become fixes in shots or motion, or new rules.
 - `gsap_callback_dom_measurement` (one per scene) is expected: the runtime reads base styles once per seek. It renders frame-exact.
+
+## 3b. Same-as-approved check (after any change to an engine or a renderer)
+Re-render one approved Short whose video exists and compare: `node engines/render/same.mjs <approved.mp4> <new.mp4>`. It passes when the frame counts match, the mean SSIM is ≥ 0.999 and no frame differs in content (more than 1 % of pixels off by more than 48 levels). A mean alone misses a single broken frame: quantum-crack's published video has a half-drawn frame at 4.87 s that only the per-frame test caught (2026-12-13).
+- A frame listed as different: look at both. A half-drawn capture (tiled copies, missing parts) means the renderer took the screenshot before the page painted. Wait for paint before every capture (two `requestAnimationFrame`s with `awaitPromise`), or, for a WebGL canvas, read its pixels directly as `3d/capture.mjs` does.
 
 ## 4. Match check (every shot whose `exception` says `matches <reel> <range>`)
 Reanimate's verify loop, with the element tracked by our tools (Reanimate cannot follow one element through a reel):
