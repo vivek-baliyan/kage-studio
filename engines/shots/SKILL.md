@@ -1,6 +1,6 @@
 ---
 name: shots
-description: Decide what is on screen for every line of an approved Short script, with what motion and for how long; draw two keyframes per shot. Usage: /shots <channel> <slug>. Stops at AWAITING APPROVAL.
+description: 'Decide what is on screen for every line of an approved Short script, with what motion and for how long; draw two keyframes per shot. Usage: /shots <channel> <slug>. Stops at AWAITING APPROVAL.'
 ---
 # Shots engine
 

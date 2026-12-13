@@ -11,7 +11,7 @@ Four top-level folders, plus the channel registry:
   - `drafts/`: old scripts, plans and versions
   - `out/`: generated media (voice, mix, frames, `video.mp4`, captions, description, CREDITS). Mostly not committed.
 - `assets/`: global assets shared by every video: `music/` (cues.json, moods.json, takes), `fonts/`, `voices/` (voices.json profiles, lexicons). A video picks a voice with `"voice"` in its `scenes.json`. Assets used by one video belong in that video's `assets/`; move them here once they are reused.
-- `engines/`: one folder per new engine. `script/` writes Short scripts (`/script <channel> <topic>`, a skill symlinked from `.claude/skills/script`; spec in `docs/superpowers/specs/2026-12-07-script-engine-design.md`). The old 7-agent `/short` pipeline is archived in `archive/2026-12-07-old-short-pipeline/`.
+- `engines/`: one folder per engine; each one with a `SKILL.md` is symlinked as a skill from `.claude/skills/<name>`. The old 7-agent `/short` pipeline is archived in `archive/2026-12-07-old-short-pipeline/`.
 - `.env` (not committed): `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID_<CHANNEL>`. `.env.example` lists the names.
 
 ## Engines
@@ -22,3 +22,4 @@ The old engine is archived in `archive/2026-12-07-old-engine/` (untracked; inclu
 - Every claim on screen has a source with a date. No quoting from memory.
 - Never upload, publish or change anything on YouTube. The owner does that by hand.
 - Never print or commit the contents of `.env`.
+- For video work the engine skills (`/script`, `/shots`, `/motion`, `/sound`, `/render`) are the process; don't start `superpowers:brainstorming` for it.

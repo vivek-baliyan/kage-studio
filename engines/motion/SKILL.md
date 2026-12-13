@@ -1,6 +1,6 @@
 ---
 name: motion
-description: Decide when and how each shot of an approved shot list moves - trigger word, ease, frames, hold, and the join to the next shot - under the channel's house rules. Usage: /motion <channel> <slug>. Stops at AWAITING APPROVAL.
+description: 'Decide when and how each shot of an approved shot list moves - trigger word, ease, frames, hold, and the join to the next shot - under the channel''s house rules. Usage: /motion <channel> <slug>. Stops at AWAITING APPROVAL.'
 ---
 # Motion engine
 

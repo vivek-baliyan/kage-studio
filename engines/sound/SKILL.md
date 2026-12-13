@@ -1,6 +1,6 @@
 ---
 name: sound
-description: Choose the music, its arc and one real-object sound per story event for an approved Short, level and mix them under the narrator, and record the source and licence of every file. Usage: /sound <channel> <slug>. Stops at AWAITING APPROVAL.
+description: 'Choose the music, its arc and one real-object sound per story event for an approved Short, level and mix them under the narrator, and record the source and licence of every file. Usage: /sound <channel> <slug>. Stops at AWAITING APPROVAL.'
 ---
 # Sound engine
 

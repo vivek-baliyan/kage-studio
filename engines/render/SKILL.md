@@ -1,6 +1,6 @@
 ---
 name: render
-description: Turn an approved Short (shots + motion) into the final video with HyperFrames (Remotion for a 3D shot), check it, verify copied moves against their reels with Reanimate's method, and stop for the owner before the final render. Usage: /render <channel> <slug>. Stops at AWAITING APPROVAL.
+description: 'Turn an approved Short (shots + motion) into the final video with HyperFrames (Remotion for a 3D shot), check it, verify copied moves against their reels with Reanimate''s method, and stop for the owner before the final render. Usage: /render <channel> <slug>. Stops at AWAITING APPROVAL.'
 ---
 # Render engine
 

@@ -1,6 +1,6 @@
 ---
 name: script
-description: Write a YouTube Short script from real, dated sources, with a triple hook and double taps. Usage: /script <channel> <topic or "buzzing">. Stops at AWAITING APPROVAL.
+description: 'Write a YouTube Short script from real, dated sources, with a triple hook and double taps. Usage: /script <channel> <topic or "buzzing">. Stops at AWAITING APPROVAL.'
 ---
 # Script engine
 
