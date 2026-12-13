@@ -64,4 +64,13 @@ Hook, then the shape's middle, then the verdict (follow the channel's verdict ru
 - `research.md`: sources (title, outlet, date, URL), facts, disagreements, reference notes.
 - `script.md` also holds: mode, angle, shape, word count, seconds, verdict; the hook (spoken, on-screen text, visual hint, and which words are context/lean/snapback); the table `# | spoken line | visual hint | source and date`; the 10 hooks considered.
 
-Then stop and show the owner the script. Nothing is voiced, rendered or uploaded.
+## 8. Voice preview (free, always with the script)
+A script is never delivered without its voice. Every time `script.md` is written, the first draft and every revision, run in the same turn:
+
+`~/.venvs/kokoro/bin/python engines/voice/voice.py preview shorts/<channel>/<slug>`
+
+Kokoro (local, model in `~/models/kokoro`) reads the spoken lines (lexicon applied, a pause before the verdict line) into `out/voice/preview.wav` and records the exact text it read in `out/voice/preview.txt`. No credits; it judges the words and length, not the channel's voice. The Kokoro voice is `preview_voice` in the channel's profile in `assets/voices/voices.json` (default `am_michael`).
+
+Revisions replace both together: overwrite `script.md` in place and run `preview` again, which overwrites `preview.wav` and `preview.txt`. No old script or old preview is kept beside them. `/voice` refuses to spend credits while `preview.txt` differs from the script's spoken lines, so an approval is always of a script the owner heard.
+
+Then stop and send the owner the script and `out/voice/preview.wav` together. Nothing is voiced with ElevenLabs, rendered or uploaded.

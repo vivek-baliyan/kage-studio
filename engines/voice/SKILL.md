@@ -9,7 +9,7 @@ Spec: `docs/superpowers/specs/2026-12-09-voice-engine-design.md`. Input: `$ARGUM
 `PY=~/.venvs/kage-voice/bin/python`. Setup, once: `uv venv ~/.venvs/kage-voice --python 3.12 && uv pip install --python ~/.venvs/kage-voice/bin/python torch torchaudio numpy soundfile`, then fetch the aligner's weights with curl (python.org Python has no SSL certificates): `curl -L -o ~/.cache/torch/hub/checkpoints/wav2vec2_fairseq_base_ls960_asr_ls960.pth https://download.pytorch.org/torchaudio/models/wav2vec2_fairseq_base_ls960_asr_ls960.pth`. `ffmpeg`, `node` on the PATH.
 
 ## 0. Gate
-- `script.md` says `Status: APPROVED`. Else stop: the owner approves the script before voice.
+- `script.md` says `Status: APPROVED`. Else stop: the owner approves the script before voice. The free `preview` read (`/script` step 8) is how they hear it before that; `take` stops if `out/voice/preview.txt` differs from the script's spoken lines.
 - Read the channel's profile in `assets/voices/voices.json` (voice, model, settings, tag, `edit`) and its lexicon (respellings, e.g. `NIST` → `Nist`).
 - `script.md` may hold `Verdict line: <n>` (the beat goes before it; default: the second-to-last line). It is voiced exactly as written, punctuation included; change a word or a mark in the script, never in a side file. Ask the owner which line is the verdict if it does not say.
 

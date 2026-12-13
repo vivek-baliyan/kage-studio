@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Voice engine: approved script -> narration (out/voice.wav) + word times (timings.json). Spec: docs/superpowers/specs/2026-12-09-voice-engine-design.md
 Run with PY=~/.venvs/kage-voice/bin/python (torch, torchaudio, numpy, soundfile).
+  ~/.venvs/kokoro/bin/python engines/voice/voice.py preview <dir>  # free: local Kokoro reads the unapproved script -> out/voice/preview.wav
   $PY engines/voice/voice.py take  <dir> <id> [--lines a-b] [--go]  # ElevenLabs call (credits!): prints the characters, calls only with --go
   $PY engines/voice/voice.py align <dir> <id>                        # local forced alignment -> takes/<id>.words.json
   $PY engines/voice/voice.py build <dir> "<id>:1-10 [<id2>:2-3 ...]" # cut, trim, beat, tempo, loudness -> out/voice.wav, timings.json, voice.md
@@ -17,9 +18,9 @@ def profile(d):
     v['lex'] = json.loads((ROOT / 'assets/voices' / v.get('lexicon', 'lexicon-en.json')).read_text())
     return v
 
-def script_lines(d):  # same table read as engines/motion/check.mjs scriptLines
+def script_lines(d, gate=True):  # same table read as engines/motion/check.mjs scriptLines
     md = (d / 'script.md').read_text()
-    if not re.search(r'Status:\s*APPROVED', md): sys.exit('script.md is not APPROVED: the owner approves the script before voice')
+    if gate and not re.search(r'Status:\s*APPROVED', md): sys.exit('script.md is not APPROVED: the owner approves the script before voice')
     return {int(m[1]): m[2].strip() for m in re.finditer(r'^\|\s*(\d+)\s*\|([^|]*)\|', md, re.M)}
 
 def header(d, key):  # "Verdict line: 9" in script.md: the script is the one file that says what is spoken and how
@@ -38,8 +39,14 @@ def env():
     for l in (ROOT / '.env').read_text().splitlines():
         if '=' in l and not l.lstrip().startswith('#'): k, x = l.split('=', 1); os.environ.setdefault(k.strip(), x.strip().strip('"\''))
 
+def preview_text(d, v, L):
+    return '\n'.join(voice_line(d, v, n, L[n]) for n in sorted(L))
+
 def take(d, tid, lines=None, go=False):
     v, L = profile(d), script_lines(d)
+    p = d / 'out/voice/preview.txt'
+    if not p.exists() or p.read_text() != preview_text(d, v, L):
+        sys.exit('the free preview does not match this script: run `preview` and let the owner hear it before any credits')
     a, b = (map(int, lines.split('-')) if lines else (min(L), max(L)))
     ctx = [n for n in L if a - 1 <= n <= b + 1] if lines else [n for n in L if a <= n <= b]  # a redo reads its neighbours too
     text = ' '.join(voice_line(d, v, n, L[n]) for n in ctx)
@@ -53,6 +60,20 @@ def take(d, tid, lines=None, go=False):
     (o / f'{tid}.mp3').write_bytes(urllib.request.urlopen(req).read())
     (o / f'{tid}.json').write_text(json.dumps({'id': tid, 'model': v['model'], 'settings': v['settings'], 'tag': v.get('tag'), 'lines': ctx, 'text': text}, indent=1))
     print('saved', o / f'{tid}.mp3')
+
+def preview(d):  # free local read (Kokoro, ~/models/kokoro) so the owner hears the script before approving it; not the channel's voice
+    import numpy as np, soundfile as sf
+    from kokoro_onnx import Kokoro
+    v, L = profile(d), script_lines(d, gate=False); vl = verdict(d, L)
+    voice = v.get('preview_voice', 'am_michael'); lang = {'a': 'en-us', 'b': 'en-gb', 'h': 'hi'}[voice[0]]
+    m = Path.home() / 'models/kokoro'; k = Kokoro(str(m / 'kokoro-v1.0.onnx'), str(m / 'voices-v1.0.bin'))
+    out, sr = [], 24000
+    for n in sorted(L):
+        a, sr = k.create(voice_line(d, v, n, L[n]), voice=voice, speed=1.0, lang=lang)
+        out += [np.zeros(int(sr * (0.6 if n == vl else 0.15))), a]
+    o = d / 'out/voice'; o.mkdir(parents=True, exist_ok=True)
+    sf.write(o / 'preview.wav', np.concatenate(out), sr); (o / 'preview.txt').write_text(preview_text(d, v, L))
+    print('saved', o / 'preview.wav', f'({sum(map(len, out)) / sr:.1f} s, voice {voice})')
 
 # ---- alignment: torchaudio wav2vec2 CTC, one entry per voice-text word ----
 ONES = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split()
@@ -261,10 +282,11 @@ def selftest():
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    if not a or a[0] not in ('take', 'align', 'build', 'check', 'selftest'): sys.exit(__doc__)
+    if not a or a[0] not in ('preview', 'take', 'align', 'build', 'check', 'selftest'): sys.exit(__doc__)
     if a[0] == 'selftest': selftest(); sys.exit()
     d = (ROOT / a[1]).resolve() if not Path(a[1]).is_absolute() else Path(a[1])
-    if a[0] == 'take': take(d, a[2], a[a.index('--lines') + 1] if '--lines' in a else None, '--go' in a)
+    if a[0] == 'preview': preview(d)
+    elif a[0] == 'take': take(d, a[2], a[a.index('--lines') + 1] if '--lines' in a else None, '--go' in a)
     elif a[0] == 'align': align(d, a[2])
     elif a[0] == 'build': build(d, a[2])
     elif a[0] == 'check': f = check(d); [print('FAIL', x) for x in f]; print('check ok' if not f else ''); sys.exit(1 if f else 0)
