@@ -1,7 +1,7 @@
 # Script v3: an AI found a crack in post-quantum encryption (longer, spoken like a person, 2026-12-12)
 
 Channel: thecodeshinobi · Topic: an AI found a crack in post-quantum encryption; the NSA says move faster anyway · Goal: follow · Length: about 57 s
-Mode: buzzing. Angle: story. Shape: news-twist (two facts that clash). 203 words, 10 lines, about 57 s at the voice's 214 wpm. v1 (2026-12-07) and v2 (2026-12-09, 124 words, about 35 s) are in `drafts/`. Same facts as v2, nothing new. Status: APPROVED by the owner, 2026-12-12
+Mode: buzzing. Angle: story. Shape: news-twist (two facts that clash). 203 words, 10 lines, about 57 s at the voice's 214 wpm. v1 (2026-12-07) and v2 (2026-12-09, 124 words, about 35 s) are in `drafts/`. Same facts as v2, nothing new. Status: APPROVED by the owner, 2026-12-12. PUBLISHED by the owner (reported 2026-12-13)
 Verdict line: 9
 Verdict (one sentence): nothing is broken today, but the warning is real, so the move to the new locks stays on schedule.
 
@@ -32,7 +32,7 @@ Hook (triple): context "An AI just found a crack in post-quantum encryption, the
 - Line 2 says "move to it, and faster": "it" is post-quantum encryption from line 1.
 
 ## Open points
-- v3 is about 22 s longer than the approved v2 voice (34.6 s). The voice, hybrid draft, shots and motion are all for v2 and are stale: voice needs a new take (about 1,200 characters, ElevenLabs credits on your yes), then shots, motion, render.
+- Published (owner, reported 2026-12-13). The stale-voice note no longer applies.
 - Quotes still come through outlets; no primary source (Anthropic papers, cirg.org, the NSA PDF) was read.
 - Line 8: "already collecting" is the NSA's press-release wording via dev.to; Quantum Computing Report and Encryption Consulting differ on whether the advisory itself uses "harvest now, decrypt later", which the line avoids.
 - Line 6: the panel statement is dated Dec 1 by MIT TR; The Block and SecurityWeek disagree on Sunday or Monday (probably two events).
