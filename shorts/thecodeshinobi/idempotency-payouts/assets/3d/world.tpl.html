@@ -309,8 +309,8 @@ function captions(t) {
   const sp = X.measureText(' ').width, rows = [[]]; let wsum = 0;
   for (const w of c) { const ww = X.measureText(w[0]).width; if (wsum + ww > 768 && rows.at(-1).length) { rows.push([]); wsum = 0; } rows.at(-1).push([w, ww]); wsum += ww + sp; }
   rows.forEach((r, ri) => { const tot = r.reduce((a, [, ww]) => a + ww + sp, -sp); let x = 504 - tot / 2; const y = 1190 - (rows.length - 1 - ri) * 74 - 12;
-    for (const [w, ww] of r) { const said = t >= w[1] - .02; X.fillStyle = said ? INK : M(35); X.fillText(w[0], x, y);
-      if (said && KEYW.has(w[0].toLowerCase())) X.fillRect(x, y + 10, ww * E(t, w[1], w[1] + .2), 6); x += ww + sp; } });
+    for (const [w, ww] of r) { const said = t >= w[1] - .02, kw = KEYW.has(w[0].toLowerCase()); X.fillStyle = said ? (kw ? LEAK : INK) : M(35); X.fillText(w[0], x, y);
+      if (said && kw) X.fillRect(x, y + 10, ww * E(t, w[1], w[1] + .2), 6); x += ww + sp; } });  // owner 2026-12-15: key words in the leak colour
 }
 
 // ---------- seek: the whole state from t alone (RULE: frame-exact, no clocks)
@@ -362,9 +362,9 @@ window.seek = t => {
   LS(48.6, 49.6, 'never seen  b91c ≠ 7f3a');
   L(58.1, 59.0, 'both: not here', V(DX - .4, 1.25, .2));
   // full-screen words over the faded world
-  if (t >= 11.5 && t < 14.9) { const k = E(t, 11.6, 13.6); X.globalAlpha = E(t, 11.7, 11.9) * (1 - E(t, 14.6, 14.7)); X.filter = `blur(${(1 - eo(k)) * 10}px)`; label('idempotency', 540, 760, 116); X.filter = 'none';
+  if (t >= 11.5 && t < 14.9) { const k = E(t, 11.6, 13.6); X.globalAlpha = E(t, 11.7, 11.9) * (1 - E(t, 14.6, 14.7)); X.filter = `blur(${(1 - eo(k)) * 10}px)`; label('idempotency', 540, 760, 116, LEAK); X.filter = 'none';
     X.globalAlpha *= E(t, 13.6, 14.0); label('idem = the same', 540, 870, 40, M(75), 'Data', 600); X.globalAlpha = 1; }
-  if (t >= 52.13 && t < 54.3) { const pk = 1 + .06 * (1 - ez('snapSettle', t, 52.13, 11)); X.globalAlpha = E(t, 52.13, 52.3); X.save(); X.translate(504, 765); X.scale(pk, pk); X.translate(-504, -765); label('Key once.', 504, 700, 124); label('Reuse it.', 504, 830, 124); X.restore(); X.globalAlpha = 1; }
+  if (t >= 52.13 && t < 54.3) { const pk = 1 + .06 * (1 - ez('snapSettle', t, 52.13, 11)); X.globalAlpha = E(t, 52.13, 52.3); X.save(); X.translate(504, 765); X.scale(pk, pk); X.translate(-504, -765); label('Key once.', 504, 700, 124); label('Reuse it.', 504, 830, 124, LEAK); X.restore(); X.globalAlpha = 1; }
   if (t >= 59.03) { const k = ez('snapSettle', t, 59.03, 18); X.globalAlpha = E(t, 59.03, 59.2); mark(504, 700, lerp(1050, 300, k), INK); label('part 2 · the race', 504, 930, 40, M(75), 'Data', 600); X.globalAlpha = 1; }
   // chrome: mark, chapter, topic, code, caption, source
   mark(137, 305, 34, INK); X.font = '600 28px Data'; X.letterSpacing = '3.4px'; X.fillStyle = M(75); X.textAlign = 'left'; X.textBaseline = 'middle'; X.fillText('THE CODE SHINOBI', 168, 306); X.letterSpacing = '2.8px';

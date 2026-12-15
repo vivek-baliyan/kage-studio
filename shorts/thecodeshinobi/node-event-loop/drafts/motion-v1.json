@@ -1,0 +1,699 @@
+{
+ "slug": "node-event-loop",
+ "fps": 30,
+ "shots": [
+  {
+   "shot": "01",
+   "line": 1,
+   "recipe": "spotlight-hero-card",
+   "steps": [
+    {
+     "el": "doc-strip",
+     "sel": ".strip",
+     "on": "JavaScript",
+     "what": "nodejs.org strip rises under the ring",
+     "change": "arrives",
+     "ease": "softLand",
+     "frames": 12,
+     "from": {
+      "y": 0.06
+     },
+     "fade": 5
+    },
+    {
+     "el": "doc-box",
+     "sel": ".box",
+     "on": "thread,",
+     "what": "box appears round 'a single JavaScript thread'",
+     "change": "state flips",
+     "ease": "step",
+     "frames": 1,
+     "cls": "box"
+    },
+    {
+     "el": "users",
+     "sel": ".u",
+     "on": "crowd",
+     "what": "users fill in round the ring",
+     "change": "list or grid fills",
+     "ease": "glide",
+     "frames": 10,
+     "from": {
+      "y": 0.02
+     },
+     "fade": 4,
+     "children": {
+      "n": 14,
+      "gaps": [
+       2,
+       1,
+       3,
+       2,
+       1,
+       2,
+       3,
+       1,
+       2,
+       2,
+       1,
+       3,
+       2
+      ]
+     }
+    }
+   ],
+   "alive": "the ring turns 0.3 deg/f, so the bead runs the loop",
+   "alive_move": {
+    "sel": ".ringg",
+    "y": 0,
+    "rot": 0.3
+   },
+   "lead": 2,
+   "hold": 1.0,
+   "join": "cut",
+   "punch": false
+  },
+  {
+   "shot": "02",
+   "line": 2,
+   "recipe": "slam-entrance-moves",
+   "steps": [
+    {
+     "el": "slash-block",
+     "sel": ".slash",
+     "on": "slashes",
+     "what": "the //// block slams into the centre of the ring",
+     "change": "arrives",
+     "ease": "snapSettle",
+     "frames": 11,
+     "from": {
+      "x": -0.2
+     },
+     "fade": 4
+    },
+    {
+     "el": "x40",
+     "sel": ".x40",
+     "on": "single",
+     "what": "x 40 settles under the block",
+     "change": "arrives",
+     "ease": "softLand",
+     "frames": 12,
+     "from": {
+      "y": 0.03
+     },
+     "fade": 4
+    },
+    {
+     "el": "ring",
+     "sel": ".rc",
+     "on": "freeze",
+     "what": "the ring breaks into dashes",
+     "change": "state flips",
+     "ease": "step",
+     "frames": 1,
+     "cls": "jam"
+    },
+    {
+     "el": "users",
+     "sel": ".u",
+     "on": "freeze",
+     "what": "every user greys out",
+     "change": "state flips",
+     "ease": "step",
+     "frames": 1,
+     "cls": "wait"
+    },
+    {
+     "el": "clocks",
+     "sel": ".clk",
+     "on": "all",
+     "what": "a clock lands on each user",
+     "change": "arrives",
+     "ease": "softLand",
+     "frames": 12,
+     "from": {
+      "y": 0.01
+     },
+     "fade": 4,
+     "children": {
+      "n": 14,
+      "gaps": [
+       1,
+       2,
+       1,
+       3,
+       1,
+       2,
+       1,
+       2,
+       3,
+       1,
+       2,
+       1,
+       2
+      ]
+     }
+    }
+   ],
+   "alive": "none: the frozen loop is the point; nothing moves on the hold",
+   "lead": 2,
+   "hold": 1.0,
+   "join": "cut",
+   "punch": false
+  },
+  {
+   "shot": "03",
+   "line": 3,
+   "recipe": "element-body-moves",
+   "steps": [
+    {
+     "el": "paths",
+     "sel": ".cv",
+     "on": "slow",
+     "what": "two dashed exit paths open from the ring",
+     "change": "arrives",
+     "ease": "softLand",
+     "frames": 12,
+     "from": {
+      "x": -0.03
+     },
+     "fade": 5,
+     "children": {
+      "n": 2,
+      "gaps": [
+       2
+      ]
+     }
+    },
+    {
+     "el": "chip-fetch",
+     "sel": ".c-fetch",
+     "on": "work",
+     "what": "fetch() leaves the bead along the top path",
+     "change": "moves",
+     "ease": "glide",
+     "frames": 18,
+     "from": {
+      "x": -0.361,
+      "y": -0.036
+     }
+    },
+    {
+     "el": "chip-read",
+     "sel": ".c-read",
+     "on": "handed",
+     "what": "readFile() leaves along the bottom path",
+     "change": "moves",
+     "ease": "glide",
+     "frames": 18,
+     "from": {
+      "x": -0.185,
+      "y": -0.214
+     }
+    }
+   ],
+   "alive": "the ring turns 0.3 deg/f",
+   "alive_move": {
+    "sel": ".ringg",
+    "y": 0,
+    "rot": 0.3
+   },
+   "lead": 2,
+   "hold": 1.0,
+   "join": "carry:ring",
+   "punch": false,
+   "exception": "the two chips ride their paths out of the ring, up to 0.36 of the frame wide; the path is the point"
+  },
+  {
+   "shot": "04",
+   "line": 3,
+   "recipe": "bezier-source-converge-merge",
+   "steps": [
+    {
+     "el": "os-box",
+     "sel": ".os",
+     "on": "network",
+     "what": "the OS box lands at the end of the top path",
+     "change": "arrives",
+     "ease": "softLand",
+     "frames": 12,
+     "from": {
+      "x": 0.05
+     },
+     "fade": 5
+    },
+    {
+     "el": "os-label",
+     "sel": ".l-os",
+     "on": "operating",
+     "what": "OS label",
+     "change": "arrives",
+     "ease": "softLand",
+     "frames": 12,
+     "from": {
+      "y": 0.02
+     },
+     "fade": 4
+    },
+    {
+     "el": "files-label",
+     "sel": ".l-files",
+     "on": "files",
+     "what": "files label on the bottom path",
+     "change": "arrives",
+     "ease": "softLand",
+     "frames": 12,
+     "from": {
+      "x": -0.03
+     },
+     "fade": 4
+    },
+    {
+     "el": "pool",
+     "sel": ".pool",
+     "on": "pool",
+     "what": "the dashed pool of three helper threads lands",
+     "change": "arrives",
+     "ease": "softLand",
+     "frames": 12,
+     "from": {
+      "x": 0.05
+     },
+     "fade": 5
+    },
+    {
+     "el": "pool-label",
+     "sel": ".l-pool",
+     "on": "helper",
+     "what": "thread pool label",
+     "change": "arrives",
+     "ease": "softLand",
+     "frames": 12,
+     "from": {
+      "y": 0.02
+     },
+     "fade": 4
+    }
+   ],
+   "alive": "the ring turns 0.3 deg/f",
+   "alive_move": {
+    "sel": ".ringg",
+    "y": 0,
+    "rot": 0.3
+   },
+   "lead": 2,
+   "hold": 1.0,
+   "join": "carry:ring",
+   "punch": false
+  },
+  {
+   "shot": "05",
+   "line": 4,
+   "recipe": "draw-svg-trace",
+   "steps": [
+    {
+     "el": "return-path",
+     "sel": ".ret",
+     "on": "finishes,",
+     "what": "the done path draws back from the OS box to the ring",
+     "change": "drawn",
+     "ease": "softLand",
+     "frames": 8
+    },
+    {
+     "el": "callback-chip",
+     "sel": ".c-cb",
+     "on": "callback,",
+     "what": "callback() comes down onto the bead",
+     "change": "arrives",
+     "ease": "softLand",
+     "frames": 12,
+     "from": {
+      "y": -0.04
+     },
+     "fade": 5
+    },
+    {
+     "el": "plain-label",
+     "sel": ".l-plain",
+     "on": "code",
+     "what": "plain words: your code, waiting for it",
+     "change": "arrives",
+     "ease": "softLand",
+     "frames": 12,
+     "from": {
+      "y": 0.03
+     },
+     "fade": 4
+    }
+   ],
+   "alive": "the ring turns 0.3 deg/f",
+   "alive_move": {
+    "sel": ".ringg",
+    "y": 0,
+    "rot": 0.3
+   },
+   "lead": 2,
+   "hold": 1.0,
+   "join": "cut",
+   "punch": false
+  },
+  {
+   "shot": "06",
+   "line": 5,
+   "recipe": "glow-flyline-moves",
+   "steps": [
+    {
+     "el": "waiter-label",
+     "sel": ".l-waiter",
+     "on": "waiter",
+     "what": "waiter label inside the ring",
+     "change": "arrives",
+     "ease": "softLand",
+     "frames": 12,
+     "from": {
+      "y": 0.03
+     },
+     "fade": 4
+    },
+    {
+     "el": "order-line",
+     "sel": ".cv",
+     "on": "order",
+     "what": "the order line runs out to the kitchen",
+     "change": "arrives",
+     "ease": "softLand",
+     "frames": 12,
+     "from": {
+      "x": -0.03
+     },
+     "fade": 5
+    },
+    {
+     "el": "kitchen-label",
+     "sel": ".l-kitchen",
+     "on": "kitchen",
+     "what": "kitchen label",
+     "change": "arrives",
+     "ease": "softLand",
+     "frames": 12,
+     "from": {
+      "y": 0.02
+     },
+     "fade": 4
+    },
+    {
+     "el": "bead",
+     "sel": ".bead",
+     "on": "next",
+     "what": "the bead moves on to the next table",
+     "change": "moves",
+     "ease": "glide",
+     "frames": 18,
+     "from": {
+      "x": -0.176,
+      "y": -0.099
+     }
+    }
+   ],
+   "alive": "ground drifts 0.5 px/f",
+   "lead": 2,
+   "hold": 1.0,
+   "join": "cut",
+   "punch": false
+  },
+  {
+   "shot": "07",
+   "line": 6,
+   "recipe": "tension-camera-moves",
+   "steps": [
+    {
+     "el": "busy-chip",
+     "sel": ".c-busy",
+     "on": "code",
+     "what": "your code lands on the ring",
+     "change": "arrives",
+     "ease": "softLand",
+     "frames": 12,
+     "from": {
+      "y": -0.04
+     },
+     "fade": 5
+    },
+    {
+     "el": "view",
+     "sel": ".stage",
+     "on": "runs",
+     "what": "slow push in on the ring",
+     "change": "view moves",
+     "ease": "glide",
+     "frames": 60,
+     "from": {
+      "scale": 0.94
+     }
+    },
+    {
+     "el": "ring",
+     "sel": ".rc",
+     "on": "busy,",
+     "what": "the ring breaks into dashes",
+     "change": "state flips",
+     "ease": "step",
+     "frames": 1,
+     "cls": "jam"
+    },
+    {
+     "el": "users",
+     "sel": ".u",
+     "on": "nobody",
+     "what": "every user greys out",
+     "change": "state flips",
+     "ease": "step",
+     "frames": 1,
+     "cls": "wait"
+    },
+    {
+     "el": "clocks",
+     "sel": ".clk",
+     "on": "served.",
+     "what": "clocks land on the users",
+     "change": "arrives",
+     "ease": "softLand",
+     "frames": 12,
+     "from": {
+      "y": 0.01
+     },
+     "fade": 4,
+     "children": {
+      "n": 14,
+      "gaps": [
+       1,
+       2,
+       1,
+       3,
+       1,
+       2,
+       1,
+       2,
+       3,
+       1,
+       2,
+       1,
+       2
+      ]
+     }
+    }
+   ],
+   "alive": "none: the frozen loop is the point; nothing moves on the hold",
+   "lead": 2,
+   "hold": 1.0,
+   "join": "cover",
+   "punch": false
+  },
+  {
+   "shot": "08",
+   "line": 7,
+   "recipe": "scan-bracket-sweep",
+   "steps": [
+    {
+     "el": "guide-card",
+     "sel": ".strip",
+     "on": "regex",
+     "what": "the guide's REDOS code card rises",
+     "change": "arrives",
+     "ease": "softLand",
+     "frames": 12,
+     "from": {
+      "y": 0.06
+     },
+     "fade": 5
+    },
+    {
+     "el": "regex-box",
+     "sel": ".box",
+     "on": "slashes",
+     "what": "box appears round the regex",
+     "change": "state flips",
+     "ease": "step",
+     "frames": 1,
+     "cls": "box"
+    }
+   ],
+   "alive": "ground drifts 0.5 px/f",
+   "lead": 2,
+   "hold": 1.0,
+   "join": "cut",
+   "punch": false
+  },
+  {
+   "shot": "09",
+   "line": 7,
+   "recipe": "typewriter-moves",
+   "steps": [
+    {
+     "el": "terminal",
+     "sel": ".term",
+     "on": "timer",
+     "what": "our terminal rises",
+     "change": "arrives",
+     "ease": "softLand",
+     "frames": 12,
+     "from": {
+      "y": 0.05
+     },
+     "fade": 5
+    },
+    {
+     "el": "out-line-1",
+     "sel": ".t2",
+     "on": "due",
+     "what": "first output line prints",
+     "change": "text replaced",
+     "ease": "step",
+     "frames": 1
+    },
+    {
+     "el": "out-line-2",
+     "sel": ".t3",
+     "on": "milliseconds",
+     "what": "timer line prints",
+     "change": "text replaced",
+     "ease": "step",
+     "frames": 1
+    },
+    {
+     "el": "late-number",
+     "sel": ".hit",
+     "on": "waited",
+     "what": "13819 ms types out",
+     "change": "drawn",
+     "ease": "cruise",
+     "frames": 9
+    }
+   ],
+   "alive": "ground drifts 0.5 px/f; the terminal text stays still",
+   "lead": 2,
+   "hold": 1.5,
+   "join": "cut",
+   "punch": false
+  },
+  {
+   "shot": "10",
+   "line": 8,
+   "recipe": "outline-word-fill",
+   "steps": [
+    {
+     "el": "pool",
+     "sel": ".pool",
+     "on": "callback",
+     "what": "the pool lands beside the ring",
+     "change": "arrives",
+     "ease": "softLand",
+     "frames": 12,
+     "from": {
+      "x": 0.05
+     },
+     "fade": 5
+    },
+    {
+     "el": "off-path",
+     "sel": ".cv",
+     "on": "move",
+     "what": "path from the ring to the pool",
+     "change": "arrives",
+     "ease": "softLand",
+     "frames": 12,
+     "from": {
+      "x": -0.03
+     },
+     "fade": 5
+    },
+    {
+     "el": "heavy-label",
+     "sel": ".l-heavy",
+     "on": "heavy",
+     "what": "heavy work slides off the ring into the pool",
+     "change": "moves",
+     "ease": "glide",
+     "frames": 18,
+     "from": {
+      "x": -0.2
+     }
+    },
+    {
+     "el": "verdict",
+     "sel": ".kw",
+     "on": "never",
+     "what": "Never block the loop. comes down, the one punch",
+     "change": "arrives",
+     "ease": "snapSettle",
+     "frames": 11,
+     "from": {
+      "scale": 1.12
+     },
+     "fade": 5
+    }
+   ],
+   "alive": "the small ring turns 0.3 deg/f; the verdict stays still",
+   "alive_move": {
+    "sel": ".ringg",
+    "y": 0,
+    "rot": 0.3
+   },
+   "lead": 2,
+   "hold": 1.5,
+   "join": "cut",
+   "punch": true
+  },
+  {
+   "shot": "11",
+   "line": 9,
+   "recipe": "logo-shrink-wordmark-lockup",
+   "steps": [
+    {
+     "el": "end-stamp",
+     "sel": ".stamp",
+     "on": "Follow",
+     "what": "the shuriken stamps down",
+     "change": "arrives",
+     "ease": "snapSettle",
+     "frames": 18,
+     "from": {
+      "scale": 3.5
+     },
+     "fade": 5
+    }
+   ],
+   "alive_move": {
+    "sel": ".stamp",
+    "y": 0,
+    "rot": 0.15
+   },
+   "alive": "the stamp turns 0.15 deg/f",
+   "lead": 2,
+   "hold": 1.4,
+   "punch": false
+  }
+ ]
+}

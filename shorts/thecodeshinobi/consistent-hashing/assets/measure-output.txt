@@ -1,0 +1,14 @@
+4 servers -> 5 servers, 100,000 keys, MD5
+
+hash % N                           moved  79942 of 100000 = 79.94%
+ring, 1 point per server           moved  19731 of 100000 = 19.73%
+ring, 100 points per server        moved  19406 of 100000 = 19.41%
+
+ideal minimum (new server's fair share) = 1/5 = 20.00%
+
+load per server after adding the 5th (fair = 20,000 each):
+  hash % 5                [20065, 19876, 20100, 19885, 20074]
+  ring, 1 point/server    [34408, 3920, 31778, 10163, 19731]
+  ring, 100 points/server [16828, 23341, 19747, 20678, 19406]
+
+checks passed: every key that moved on the ring went to the new server

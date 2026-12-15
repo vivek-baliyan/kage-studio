@@ -38,4 +38,7 @@ Nothing is uploaded. The owner uploads by hand.
 
 Cleanup (owner, 2026-12-15): working files were removed once the video was done. `out/render/`, `out/3d/world.mp4` and `out/render-check.json` are rebuilt by `assets/3d/make.py`, then `capture.mjs`, then the steps above.
 
+
+More orange (owner, 2026-12-15: "the orange colour is very less"): the spoken key words in the captions, the big "idempotency" and "Reuse it." now take the leak colour. Orange is in 54 of 121 frames sampled at 2 per second, up from 26. Re-rendered: 3D 1809 frames, background colour exact; HyperFrames check ok; -14.2 LUFS, true peak -3.8 dBTP; same.mjs gives the same re-encode loss as before (SSIM 0.995, 1808 frames).
+
 Status: RENDERED (owner approved, 2026-12-15)

@@ -1,0 +1,100 @@
+{ "slug": "consistent-hashing", "fps": 30, "shots": [
+  { "shot": "01", "line": 1, "recipe": "assemble-then-type-flyin",
+    "steps": [
+      { "el": "servers", "sel": ".srv:not(.new)", "on": "four", "what": "S1-S4 rise into the row", "change": "list or grid fills", "ease": "glide", "frames": 10, "from": { "y": 0.03 }, "fade": 4, "children": { "n": 4, "gaps": [3, 2, 1] } },
+      { "el": "keys", "sel": ".k", "on": "cache", "what": "20 key chips settle above the servers", "change": "list or grid fills", "ease": "glide", "frames": 10, "from": { "y": -0.02 }, "fade": 4, "children": { "n": 20, "gaps": [2, 1, 3, 2, 1, 2, 2, 1, 3, 1, 2, 1, 2, 3, 1, 2, 1, 2, 2] } },
+      { "el": "s5", "sel": ".srv.new", "on": "fifth", "what": "the dashed S5 slides in from the right", "change": "arrives", "ease": "snapSettle", "frames": 11, "from": { "x": 0.08 }, "fade": 4 }
+    ],
+    "alive": "ground lines drift 0.5 px/f",
+    "lead": 2, "hold": 1.0, "join": "carry:servers", "punch": false },
+
+  { "shot": "02", "line": 1, "recipe": "unit-dot-swarm-regroup",
+    "steps": [
+      { "el": "moved-keys", "sel": ".k:not(.stay)", "on": "four", "what": "16 moved chips lift and light", "change": "list or grid fills", "ease": "glide", "frames": 10, "from": { "y": -0.01, "scale": 0.9 }, "fade": 4, "children": { "n": 16, "gaps": [1, 2, 1, 3, 1, 2, 1, 2, 3, 1, 2, 1, 2, 1, 2] } },
+      { "el": "moved-chip", "sel": ".lbl", "on": "wrong", "what": "79.94% MOVED chip rises under the servers", "change": "arrives", "ease": "softLand", "frames": 12, "from": { "y": 0.04 }, "fade": 5 }
+    ],
+    "alive": "ground lines drift 0.5 px/f",
+    "lead": 2, "hold": 1.2, "join": "cut", "punch": false },
+
+  { "shot": "03", "line": 2, "recipe": "document-typewriter-reveal",
+    "steps": [
+      { "el": "hash-4", "sel": ".code", "on": "hash", "what": "md5(\"user:42\") % 4 = 0 → S1 rises in", "change": "arrives", "ease": "softLand", "frames": 12, "from": { "y": 0.04 }, "fade": 5 },
+      { "el": "hash-5", "sel": ".code .r", "on": "remainder", "what": "the % 5 = 3 → S4 line writes in under it", "change": "drawn", "ease": "softLand", "frames": 8 }
+    ],
+    "alive": "ground lines drift 0.5 px/f",
+    "lead": 2, "hold": 1.5, "join": "cut", "punch": false },
+
+  { "shot": "04", "line": 3, "recipe": "draw-svg-trace",
+    "steps": [
+      { "el": "terminal", "sel": ".term", "on": "tried", "what": "the real measure.py output rises in", "change": "arrives", "ease": "softLand", "frames": 12, "from": { "y": 0.06 }, "fade": 5 },
+      { "el": "mod-line", "sel": ".term .hit", "on": "eighty", "what": "the box draws round hash % N moved 79,942 = 79.94%", "change": "drawn", "ease": "softLand", "frames": 8 }
+    ],
+    "alive": "ground lines drift 0.5 px/f; the terminal text stays still",
+    "lead": 2, "hold": 1.5, "join": "cut", "punch": false },
+
+  { "shot": "05", "line": 4, "recipe": "element-body-moves",
+    "steps": [
+      { "el": "moved-keys", "sel": ".keys .k:not(:nth-child(5n+1))", "on": "most", "what": "the 16 moved chips drop their light and go grey", "change": "state flips", "ease": "softInOut", "frames": 9, "cls": "stay", "was": "" },
+      { "el": "useless", "sel": ".lbl", "on": "useless", "what": "USELESS settles under the servers", "change": "arrives", "ease": "softLand", "frames": 12, "from": { "y": 0.03 }, "fade": 5 }
+    ],
+    "alive": "ground lines drift 0.5 px/f",
+    "lead": 2, "hold": 1.0, "join": "cut", "punch": false },
+
+  { "shot": "06", "line": 5, "recipe": "line-carry-transition",
+    "steps": [
+      { "el": "term-label", "sel": ".mid", "on": "consistent", "what": "CONSISTENT HASHING settles in the centre", "change": "arrives", "ease": "softLand", "frames": 12, "from": { "y": 0.03 }, "fade": 5 },
+      { "el": "ring", "sel": ".ring svg", "on": "ring,", "what": "the ring and its servers come down around the label", "change": "arrives", "ease": "snapSettle", "frames": 11, "from": { "scale": 1.15 }, "fade": 5 },
+      { "el": "ring-tags", "sel": ".tag", "on": "clock", "what": "S1-S4 labels land on their servers", "change": "list or grid fills", "ease": "glide", "frames": 10, "from": { "y": 0.01 }, "fade": 4, "children": { "n": 4, "gaps": [2, 3, 1] } }
+    ],
+    "alive": "ground lines drift 0.5 px/f",
+    "lead": 2, "hold": 1.2, "join": "carry:ring", "punch": false },
+
+  { "shot": "07", "line": 6, "recipe": "glow-flyline-moves",
+    "steps": [
+      { "el": "walk", "sel": ".walk", "on": "clockwise", "what": "the path traces clockwise from the key to S3", "change": "drawn", "ease": "softLand", "frames": 8 },
+      { "el": "key-dot", "sel": ".dot", "on": "first", "what": "the key dot settles beside S3", "change": "arrives", "ease": "softLand", "frames": 12, "from": { "x": 0.04, "y": -0.03 }, "fade": 4 },
+      { "el": "clockwise", "sel": ".mid", "on": "meets.", "what": "CLOCKWISE settles in the centre", "change": "arrives", "ease": "softLand", "frames": 12, "from": { "y": 0.02 }, "fade": 5 }
+    ],
+    "alive": "ground lines drift 0.5 px/f",
+    "lead": 2, "hold": 1.0, "join": "carry:ring", "punch": false },
+
+  { "shot": "08", "line": 7, "recipe": "fui-hud-moves",
+    "steps": [
+      { "el": "s5", "sel": ".s4", "on": "new", "what": "S5 comes down onto the ring between S3 and S4", "change": "arrives", "ease": "snapSettle", "frames": 11, "from": { "scale": 1.3 }, "fade": 4 },
+      { "el": "arc", "sel": ".arc", "on": "behind", "what": "only the arc just behind S5 lights", "change": "drawn", "ease": "softLand", "frames": 8 }
+    ],
+    "alive": "ground lines drift 0.5 px/f",
+    "lead": 2, "hold": 1.0, "join": "cut", "punch": false },
+
+  { "shot": "09", "line": 7, "recipe": "draw-svg-trace",
+    "steps": [
+      { "el": "terminal", "sel": ".term", "on": "Nineteen", "what": "the same terminal rises in with the ring result", "change": "arrives", "ease": "softLand", "frames": 12, "from": { "y": 0.06 }, "fade": 5 },
+      { "el": "ring-line", "sel": ".term .hit", "on": "moved,", "what": "the box draws round ring, 100 points/server 19.41%", "change": "drawn", "ease": "softLand", "frames": 8 }
+    ],
+    "alive": "ground lines drift 0.5 px/f; the terminal text stays still",
+    "lead": 2, "hold": 1.2, "join": "cut", "punch": false, "exception": "draw-svg-trace leads a second time (shot 04): the boxed terminal line is the through-line, approved in shots.md" },
+
+  { "shot": "10", "line": 8, "recipe": "cloner-depth-echo",
+    "steps": [
+      { "el": "spots", "sel": ".sp", "on": "spots", "what": "each server's 3 extra spots spread round the ring", "change": "list or grid fills", "ease": "glide", "frames": 10, "from": { "scale": 0.85 }, "fade": 4, "children": { "n": 15, "gaps": [1, 2, 1, 1, 3, 1, 2, 1, 1, 2, 1, 3, 1, 2] } },
+      { "el": "bars", "sel": ".lb", "on": "even.", "what": "the five load bars rise level", "change": "list or grid fills", "ease": "glide", "frames": 10, "from": { "y": 0.03 }, "fade": 4, "children": { "n": 5, "gaps": [2, 1, 3, 2] } }
+    ],
+    "alive": "ground lines drift 0.5 px/f",
+    "lead": 2, "hold": 1.0, "join": "carry:ring", "punch": false },
+
+  { "shot": "11", "line": 9, "recipe": "outline-word-fill",
+    "steps": [
+      { "el": "mod-code", "sel": ".mid", "on": "way", "what": "our h(k) % n settles in the ring centre", "change": "arrives", "ease": "softLand", "frames": 12, "from": { "y": 0.02 }, "fade": 5 },
+      { "el": "mod-strike", "sel": ".mid span", "on": "problem.", "what": "h(k) % n is struck out; the verdict punch", "change": "state flips", "ease": "step", "frames": 1, "cls": "strike", "was": "" }
+    ],
+    "alive": "none: the verdict holds still, biggest on screen",
+    "lead": 2, "hold": 1.5, "join": "cut", "punch": true },
+
+  { "shot": "12", "line": 10, "recipe": "channel end stamp",
+    "steps": [
+      { "el": "mark", "sel": ".end svg", "on": "Follow", "what": "the shuriken stamps down", "change": "arrives", "ease": "snapSettle", "frames": 18, "from": { "scale": 3.5 }, "fade": 4 },
+      { "el": "follow", "sel": ".end .big", "on": "next", "what": "Follow rises under the mark", "change": "arrives", "ease": "softLand", "frames": 12, "from": { "y": 0.03 }, "fade": 5 }
+    ],
+    "alive": "none: the end stamp holds still 1.4 s",
+    "lead": 2, "hold": 1.4, "punch": false }
+] }

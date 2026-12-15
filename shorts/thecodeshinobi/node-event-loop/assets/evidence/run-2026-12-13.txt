@@ -1,0 +1,8 @@
+20 slashes: regex held the loop 1 ms
+timer due at 10 ms ran at 11 ms
+30 slashes: regex held the loop 105 ms
+timer due at 10 ms ran at 107 ms
+40 slashes: regex held the loop 13791 ms
+timer due at 10 ms ran at 13819 ms
+v24.19.0
+Apple M1

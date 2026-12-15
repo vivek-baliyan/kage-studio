@@ -1,0 +1,15 @@
+# rerun 2026-12-13 15:28, load avg 2.80 (other sessions idle-ish)
+30 slashes: regex held the loop 127 ms
+timer due at 10 ms ran at 129 ms
+36 slashes: regex held the loop 2652 ms
+timer due at 10 ms ran at 2655 ms
+38 slashes: regex held the loop 6287 ms
+timer due at 10 ms ran at 6289 ms
+40 slashes: regex held the loop 21534 ms
+timer due at 10 ms ran at 21539 ms
+40 slashes: regex held the loop 14852 ms
+timer due at 10 ms ran at 14854 ms
+40 slashes: regex held the loop 13170 ms
+timer due at 10 ms ran at 13171 ms
+v24.19.0
+Apple M1

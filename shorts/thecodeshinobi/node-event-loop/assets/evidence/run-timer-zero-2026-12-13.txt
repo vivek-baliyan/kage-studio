@@ -1,0 +1,9 @@
+busy loop ended at 3000 ms
+timer set to 0 ms ran at 3015 ms
+busy loop ended at 3000 ms
+timer set to 0 ms ran at 3004 ms
+busy loop ended at 3000 ms
+timer set to 0 ms ran at 3008 ms
+v24.19.0
+Apple M1
+2026-12-13 18:21
