@@ -28,22 +28,23 @@
   "engine": "elevenlabs",
   "voice_id_env": "ELEVENLABS_VOICE_ID_THECODESHINOBI",
   "voice_name": "Wyatt - Seasoned Mentor",
-  "model": "eleven_v3",
+  "model": "eleven_v4",
   "lexicon": "lexicon-en.json",
   "settings": {
-   "stability": 0.5,
-   "similarity_boost": 0.75,
-   "style": 0,
-   "use_speaker_boost": true
+   "stability": 0.0
   },
-  "tag": "[fast, punchy, like telling a friend something wild]",
+  "tag": null,
   "edit": {
-   "maxgap": 0.12,
+   "maxgap": 0.35,
    "beat": 0.45,
-   "tempo": 1.1,
+   "tempo": 1.0,
    "lufs": -14,
-   "true_peak": -1.5
+   "true_peak": -1.5,
+   "wpm": [
+    170,
+    230
+   ]
   },
-  "_about": "engines/voice, owner-approved 2026-12-09 on quantum-crack (take v3b): v3 + tag, pauses trimmed, x1.10"
+  "_about": "engines/voice, owner-approved 2026-12-13 on idempotency-payouts (test v4-creative-tags): eleven_v4 via Text to Dialogue, stability 0 (creative), a short [tag] before each beat in script.md, natural pauses up to 0.35 s, no speed-up. Before: v3 + one global tag, pauses 0.12 s, x1.10 (quantum-crack, 2026-12-09)."
  }
 }

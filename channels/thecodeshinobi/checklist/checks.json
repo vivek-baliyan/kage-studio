@@ -1,0 +1,150 @@
+{
+ "_doc": "One atomic check per line. kind=auto: check.py measures `metric` and compares to min/max (null = not set yet, fill from reference videos; `from` records which video set it). kind=manual: a yes/no question the owner or Claude answers on the finished Short.",
+ "checks": [
+  {
+   "id": "len",
+   "group": "output",
+   "kind": "auto",
+   "metric": "duration_s",
+   "min": null,
+   "max": null,
+   "from": ""
+  },
+  {
+   "id": "frame",
+   "group": "output",
+   "kind": "auto",
+   "metric": "size",
+   "equals": "1080x1920"
+  },
+  {
+   "id": "fps",
+   "group": "output",
+   "kind": "auto",
+   "metric": "fps",
+   "min": null,
+   "max": null,
+   "from": ""
+  },
+  {
+   "id": "first-move",
+   "group": "attention",
+   "kind": "auto",
+   "metric": "first_change_s",
+   "min": null,
+   "max": null,
+   "from": ""
+  },
+  {
+   "id": "hook-line",
+   "group": "attention",
+   "kind": "manual",
+   "ask": "Does the first spoken line name the payoff or the pain, with no intro?"
+  },
+  {
+   "id": "hook-frame",
+   "group": "attention",
+   "kind": "manual",
+   "ask": "Is the first frame readable and interesting with sound off?"
+  },
+  {
+   "id": "one-idea",
+   "group": "message",
+   "kind": "manual",
+   "ask": "Can the viewer's takeaway be said in one sentence?"
+  },
+  {
+   "id": "wps",
+   "group": "message",
+   "kind": "auto",
+   "metric": "words_per_s",
+   "min": 3.3,
+   "max": 3.9,
+   "from": "Kallaway K1/K2, 204-229 wpm"
+  },
+  {
+   "id": "rehook",
+   "group": "message",
+   "kind": "manual",
+   "ask": "Is there a new question or surprise at least every ~10 s?"
+  },
+  {
+   "id": "cut-rate",
+   "group": "rhythm",
+   "kind": "auto",
+   "metric": "cuts_per_10s",
+   "min": null,
+   "max": null,
+   "from": ""
+  },
+  {
+   "id": "dead-air",
+   "group": "rhythm",
+   "kind": "auto",
+   "metric": "longest_silence_s",
+   "min": null,
+   "max": 0.25,
+   "from": "Kallaway K1/K2, no gap over 0.25 s"
+  },
+  {
+   "id": "end-cut",
+   "group": "rhythm",
+   "kind": "manual",
+   "ask": "Does it end on the last word with no dead tail?"
+  },
+  {
+   "id": "loudness",
+   "group": "sound",
+   "kind": "auto",
+   "metric": "lufs",
+   "min": -15.0,
+   "max": -13.0,
+   "from": "Kallaway K1/K2, -14.2 and -14.5 LUFS"
+  },
+  {
+   "id": "peak",
+   "group": "sound",
+   "kind": "auto",
+   "metric": "true_peak_db",
+   "min": null,
+   "max": -1.0,
+   "from": "platform norm"
+  },
+  {
+   "id": "voice",
+   "group": "sound",
+   "kind": "manual",
+   "ask": "Does the voice sound human, with natural pauses and emphasis?"
+  },
+  {
+   "id": "caption-on",
+   "group": "text",
+   "kind": "manual",
+   "ask": "Are captions on, in the safe area, one idea per line?"
+  },
+  {
+   "id": "caption-sync",
+   "group": "text",
+   "kind": "manual",
+   "ask": "Do captions match the spoken word within a beat?"
+  },
+  {
+   "id": "real-proof",
+   "group": "truth",
+   "kind": "manual",
+   "ask": "Is every claim shown with a real capture, quote or number, and sourced with a date?"
+  },
+  {
+   "id": "brand",
+   "group": "brand",
+   "kind": "manual",
+   "ask": "Same colours, font and series tag as the channel?"
+  },
+  {
+   "id": "cta",
+   "group": "output",
+   "kind": "manual",
+   "ask": "Is the ending line or loop intentional?"
+  }
+ ]
+}
