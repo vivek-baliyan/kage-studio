@@ -55,7 +55,7 @@ Stripe: removed after at least 24 h. Adyen: valid 7-14 days. PayPal: "for a peri
 - No claim about how many payouts or payments get retried; none of the sources gives a number.
 
 ## Outlier study (yt-dlp, 2026-12-13)
-From about 190 results for "idempotency" searches (full list: `assets/refs/outliers-idempotency.tsv`, views / subscribers as read 2026-12-13) plus the payment-specific ones:
+From about 190 results for "idempotency" searches (full list removed 2026-12-15; views / subscribers as read 2026-12-13) plus the payment-specific ones:
 
 | Video | Channel (subs) | Views | Views/subs | What it does |
 |---|---|---|---|---|
