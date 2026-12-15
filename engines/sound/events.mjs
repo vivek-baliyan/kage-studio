@@ -15,7 +15,19 @@ const words = draft
   : JSON.parse(fs.readFileSync(timings, 'utf8'));
 const norm = w => w.toLowerCase().replace(/[^a-z0-9]/g, '');
 let t = 0; const events = [];
-for (const s of plan.shots) {
+if (words.lines) {   // the voice engine's timings.json: absolute word times per script line ({ n, words: [{ w, s }] })
+  let cur = 0;
+  for (const s of plan.shots) {
+    const ws = words.lines.filter(l => [].concat(s.line).includes(l.n)).flatMap(l => l.words), lead = s.lead ?? 2;
+    for (const st of s.steps) {
+      const x = ws.find(x => norm(x.w) === norm(st.on.split(' ')[0]) && x.s >= cur - 0.6);
+      if (!x) { console.error(`shot ${s.shot}: "${st.on}" not in its words`); process.exit(1); }
+      cur = x.s; const start = x.s - (st.lead ?? lead) / FPS, len = st.frames / FPS;
+      events.push({ shot: s.shot, on: st.on, change: st.change, what: st.what, start: +start.toFixed(3), end: +(start + len).toFixed(3), punch: !!(s.punch && st === s.steps.at(-1)) });
+    }
+  }
+  t = Math.max(...words.lines.map(l => l.e));
+} else for (const s of plan.shots) {
   const w = words[s.shot], lead = s.lead ?? 2;
   for (const st of s.steps) {
     const k = w.words.findIndex(x => norm(x.w) === norm(st.on.split(' ')[0]));

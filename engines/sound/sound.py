@@ -117,7 +117,7 @@ def credit(sound, n):
 
 
 def lufs(path):  # integrated LUFS and true peak, by ffmpeg ebur128
-    e = subprocess.run(["ffmpeg", "-nostats", "-i", str(path), "-af", "ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True).stderr
+    e = subprocess.run(["ffmpeg", "-nostats", "-i", str(path), "-af", "ebur128=peak=true:dualmono=true", "-f", "null", "-"], capture_output=True, text=True).stderr
     return float(re.findall(r"I:\s+(-?[\d.]+) LUFS", e)[-1]), float(re.findall(r"Peak:\s+(-?[\d.]+) dBFS", e)[-1])
 
 
@@ -154,6 +154,16 @@ def mix(d, plan, ev, cfg, cues):
         n = min(len(y), len(out) - k); out[k:k + n] += y[:n]
     pk, lim = np.abs(out).max(), 10 ** ((cfg["levels"]["true_peak"] - 0.5) / 20)  # 0.5 dB for inter-sample peaks
     if pk > lim: out *= lim / pk
+    if voice:  # the render plays voice + mix together: dip the mix (10 ms blocks, smoothed) wherever their sum would pass the limit
+        v = ld(voice); v = np.pad(v, (0, max(0, len(out) - len(v))))[:len(out)]
+        B = int(0.01 * SR); nb = -(-len(out) // B); g = np.ones(nb)
+        lim2 = lim * 10 ** (-0.5 / 20)  # sample peaks of the sum: another 0.5 dB, since summing makes inter-sample overs (tested 2026-12-15)
+        over = np.abs(v + out) > lim2
+        for i in np.unique(np.nonzero(over)[0] // B):
+            sl = slice(i * B, (i + 1) * B); o = over[sl]
+            g[i] = np.clip(((lim2 - np.abs(v[sl][o])) / (np.abs(out[sl][o]) + 1e-9)).min(), 0, 1)
+        g = np.minimum.reduce([g, np.roll(g, 1), np.roll(g, -1)])  # reach one block either side so the ramp never lets a peak through
+        out *= np.interp(np.arange(len(out)), np.arange(nb) * B + B / 2, g)
     sf.write(d / "out/mix.wav", out, SR)
     lines = sorted({r["credit"] for r in plan["sfx"]})
     if plan.get("cue"):

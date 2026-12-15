@@ -1,0 +1,668 @@
+{
+ "slug": "idempotency-payouts",
+ "fps": 30,
+ "source": "assets/3d/world.tpl.html (K = camera, slipStates, labels)",
+ "shots": [
+  {
+   "shot": "s01",
+   "line": 1,
+   "recipe": "glow-flyline-moves",
+   "steps": [
+    {
+     "el": "slip-1",
+     "sel": "#slip-1",
+     "on": "pays",
+     "what": "slip leaves the phone, through the slot, onto the spike",
+     "change": "moves",
+     "ease": "glide",
+     "frames": 42,
+     "from": {
+      "x": -0.2
+     },
+     "lead": 0
+    },
+    {
+     "el": "bill",
+     "sel": "#bill",
+     "on": "money",
+     "what": "bill flies desk to SELLER; count steps 0→40",
+     "change": "moves",
+     "ease": "glide",
+     "frames": 14,
+     "from": {
+      "x": -0.1
+     },
+     "lead": 0
+    },
+    {
+     "el": "reply",
+     "sel": "#reply",
+     "on": "reply?",
+     "what": "reply heads back and tears at the wall, \"✕ lost\"",
+     "change": "moves",
+     "ease": "glide",
+     "frames": 27,
+     "to": {
+      "y": 0.1
+     },
+     "lead": 0
+    }
+   ],
+   "alive": "camera drifts ~1 px/f",
+   "hold": 1.0,
+   "join": "cut",
+   "note": "3D: sel names the scene object in assets/3d/world.tpl.html (no HTML still)"
+  },
+  {
+   "shot": "s02",
+   "line": 2,
+   "recipe": "crash-zoom-punch",
+   "steps": [
+    {
+     "el": "view",
+     "sel": "#view",
+     "on": "So...",
+     "what": "crash zoom into the phone",
+     "change": "view moves",
+     "ease": "glide",
+     "frames": 6,
+     "from": {
+      "scale": 0.85
+     },
+     "lead": 0
+    },
+    {
+     "el": "screen-q",
+     "sel": "#screen-q",
+     "on": "can't",
+     "what": "spinner replaced by a giant \"?\"",
+     "change": "text replaced",
+     "ease": "step",
+     "frames": 1,
+     "lead": 2
+    }
+   ],
+   "alive": "spinner turns",
+   "hold": 1.0,
+   "join": "cut",
+   "note": "3D: sel names the scene object in assets/3d/world.tpl.html (no HTML still)"
+  },
+  {
+   "shot": "s03",
+   "line": 2,
+   "recipe": "slam-entrance-moves",
+   "steps": [
+    {
+     "el": "slip-2",
+     "sel": "#slip-2",
+     "on": "tries",
+     "what": "try 2 comes through the slot and is speared",
+     "change": "moves",
+     "ease": "glide",
+     "frames": 33,
+     "from": {
+      "x": -0.2
+     },
+     "lead": 0
+    },
+    {
+     "el": "seller",
+     "sel": "#seller",
+     "on": "twice.",
+     "what": "SELLER counts 40→80 in steps, leak colour",
+     "change": "number",
+     "ease": "cruise",
+     "frames": 9,
+     "lead": 0
+    }
+   ],
+   "alive": "camera drifts ~1 px/f",
+   "hold": 1.0,
+   "join": "cover",
+   "note": "3D: sel names the scene object in assets/3d/world.tpl.html (no HTML still)"
+  },
+  {
+   "shot": "s04",
+   "line": 3,
+   "recipe": "blur-slide",
+   "steps": [
+    {
+     "el": "view",
+     "sel": "#view",
+     "on": "fix",
+     "what": "camera pulls up, world fogs out",
+     "change": "view moves",
+     "ease": "accelExit",
+     "frames": 13,
+     "to": {
+      "y": -0.2
+     },
+     "lead": 0
+    },
+    {
+     "el": "word",
+     "sel": "#word",
+     "on": "idempotency.",
+     "what": "word sharpens from blur",
+     "change": "arrives",
+     "ease": "softLand",
+     "frames": 12,
+     "fade": 5,
+     "from": {
+      "y": 0.06
+     },
+     "lead": 2
+    }
+   ],
+   "alive": "camera drifts ~1 px/f",
+   "hold": 1.0,
+   "join": "cut",
+   "note": "3D: sel names the scene object in assets/3d/world.tpl.html (no HTML still)"
+  },
+  {
+   "shot": "s05",
+   "line": 3,
+   "recipe": "pill-slot-cycle",
+   "steps": [
+    {
+     "el": "taps",
+     "sel": "#taps",
+     "on": "five",
+     "what": "five slips go over; all land as one",
+     "change": "list or grid fills",
+     "ease": "glide",
+     "frames": 30,
+     "children": {
+      "n": 5,
+      "gaps": [
+       3,
+       2,
+       2,
+       3
+      ]
+     },
+     "lead": 0
+    },
+    {
+     "el": "label-once",
+     "sel": "#label-once",
+     "on": "result.",
+     "what": "\"×5 → paid once\" rises in",
+     "change": "arrives",
+     "ease": "softLand",
+     "frames": 8,
+     "fade": 5,
+     "from": {
+      "y": 0.02
+     },
+     "lead": 2
+    },
+    {
+     "el": "view",
+     "sel": "#view",
+     "on": "code,",
+     "what": "travel into the phone",
+     "change": "view moves",
+     "ease": "glide",
+     "frames": 24,
+     "from": {
+      "x": -0.3
+     },
+     "lead": 0
+    },
+    {
+     "el": "key-chip",
+     "sel": "#key-chip",
+     "on": "receipt",
+     "what": "key chip on the phone",
+     "change": "arrives",
+     "ease": "softLand",
+     "frames": 12,
+     "fade": 5,
+     "from": {
+      "y": 0.03
+     },
+     "lead": 2
+    }
+   ],
+   "alive": "camera drifts ~1 px/f",
+   "hold": 1.0,
+   "join": "travel",
+   "note": "3D: sel names the scene object in assets/3d/world.tpl.html (no HTML still)"
+  },
+  {
+   "shot": "s06",
+   "line": 4,
+   "recipe": "row-embed",
+   "steps": [
+    {
+     "el": "view",
+     "sel": "#view",
+     "on": "makes",
+     "what": "push into the screen",
+     "change": "view moves",
+     "ease": "glide",
+     "frames": 18,
+     "from": {
+      "scale": 0.85
+     },
+     "lead": 0
+    },
+    {
+     "el": "key-chip",
+     "sel": "#key-chip",
+     "on": "key",
+     "what": "hex scrambles and settles on 7f3a",
+     "change": "text replaced",
+     "ease": "step",
+     "frames": 1,
+     "lead": 2
+    },
+    {
+     "el": "view",
+     "sel": "#view",
+     "on": "sends",
+     "what": "pull back",
+     "change": "view moves",
+     "ease": "accelExit",
+     "frames": 13,
+     "to": {
+      "scale": 0.85
+     },
+     "lead": 0
+    },
+    {
+     "el": "tries",
+     "sel": "#tries",
+     "on": "same",
+     "what": "tries 1-3 fill, each with 7f3a",
+     "change": "list or grid fills",
+     "ease": "step",
+     "frames": 1,
+     "lead": 0
+    }
+   ],
+   "alive": "camera drifts ~1 px/f",
+   "hold": 1.0,
+   "join": "travel",
+   "note": "3D: sel names the scene object in assets/3d/world.tpl.html (no HTML still)"
+  },
+  {
+   "shot": "s07",
+   "line": 5,
+   "recipe": "steep-tilt-glide",
+   "exception": "the camera rides with the slip over the wall for 2.2 s, longer than a 0.6-1 s travel: following the request is the point",
+   "steps": [
+    {
+     "el": "view",
+     "sel": "#view",
+     "on": "Then",
+     "what": "camera rides with the slip up over the wall",
+     "change": "view moves",
+     "ease": "glide",
+     "frames": 45,
+     "from": {
+      "x": -0.5
+     },
+     "lead": 0
+    },
+    {
+     "el": "view",
+     "sel": "#view",
+     "on": "server,",
+     "what": "camera settles on the server desk",
+     "change": "view moves",
+     "ease": "glide",
+     "frames": 21,
+     "from": {
+      "x": -0.2
+     },
+     "lead": 0
+    },
+    {
+     "el": "ring",
+     "sel": "#ring",
+     "on": "checks",
+     "what": "ring runs down the spike, reading each slip",
+     "change": "moves",
+     "ease": "cruise",
+     "frames": 57,
+     "from": {
+      "y": -0.1
+     },
+     "lead": 0
+    },
+    {
+     "el": "label-seen",
+     "sel": "#label-seen",
+     "on": "seen",
+     "what": "\"seen 7f3a?\" rises in",
+     "change": "arrives",
+     "ease": "softLand",
+     "frames": 8,
+     "fade": 5,
+     "from": {
+      "y": 0.02
+     },
+     "lead": 2
+    }
+   ],
+   "alive": "ring passes down the spike",
+   "hold": 1.0,
+   "join": "carry:slip-1",
+   "note": "3D: sel names the scene object in assets/3d/world.tpl.html (no HTML still)"
+  },
+  {
+   "shot": "s08",
+   "line": 5,
+   "recipe": "row-embed",
+   "steps": [
+    {
+     "el": "label-nothere",
+     "sel": "#label-nothere",
+     "on": "No?",
+     "what": "\"not here\"",
+     "change": "arrives",
+     "ease": "softLand",
+     "frames": 8,
+     "fade": 5,
+     "from": {
+      "y": 0.02
+     },
+     "lead": 2
+    },
+    {
+     "el": "bill",
+     "sel": "#bill",
+     "on": "pays,",
+     "what": "bill to SELLER; count 0→40",
+     "change": "moves",
+     "ease": "glide",
+     "frames": 14,
+     "from": {
+      "x": -0.1
+     },
+     "lead": 0
+    },
+    {
+     "el": "slip-1",
+     "sel": "#slip-1",
+     "on": "down",
+     "what": "\"paid ✓\" stamped, then speared",
+     "change": "moves",
+     "ease": "softLand",
+     "frames": 15,
+     "from": {
+      "y": -0.05
+     },
+     "lead": 0
+    }
+   ],
+   "alive": "camera drifts ~1 px/f",
+   "hold": 1.0,
+   "join": "carry:slip-1",
+   "note": "3D: sel names the scene object in assets/3d/world.tpl.html (no HTML still)"
+  },
+  {
+   "shot": "s09",
+   "line": 6,
+   "recipe": "fui-hud-moves",
+   "steps": [
+    {
+     "el": "reply",
+     "sel": "#reply",
+     "on": "So",
+     "what": "reply tears at the wall again",
+     "change": "moves",
+     "ease": "glide",
+     "frames": 27,
+     "to": {
+      "y": 0.1
+     },
+     "lead": 0
+    },
+    {
+     "el": "slip-2",
+     "sel": "#slip-2",
+     "on": "retry",
+     "what": "try 2 comes through to the desk",
+     "change": "moves",
+     "ease": "glide",
+     "frames": 40,
+     "from": {
+      "x": -0.2
+     },
+     "lead": 0
+    },
+    {
+     "el": "view",
+     "sel": "#view",
+     "on": "oh,",
+     "what": "push to the two chips; ring stops at 7f3a, line joins them",
+     "change": "view moves",
+     "ease": "glide",
+     "frames": 12,
+     "from": {
+      "scale": 0.85
+     },
+     "lead": 0
+    }
+   ],
+   "alive": "halo on the matched chips",
+   "hold": 1.0,
+   "join": "cut",
+   "note": "3D: sel names the scene object in assets/3d/world.tpl.html (no HTML still)"
+  },
+  {
+   "shot": "s10",
+   "line": 6,
+   "recipe": "glow-flyline-moves",
+   "steps": [
+    {
+     "el": "view",
+     "sel": "#view",
+     "on": "sends",
+     "what": "pull back",
+     "change": "view moves",
+     "ease": "accelExit",
+     "frames": 13,
+     "to": {
+      "scale": 0.85
+     },
+     "lead": 0
+    },
+    {
+     "el": "saved-answer",
+     "sel": "#saved-answer",
+     "on": "saved",
+     "what": "copy of the saved slip flies back through the slot; phone shows Paid ✓",
+     "change": "moves",
+     "ease": "glide",
+     "frames": 34,
+     "to": {
+      "x": -0.2
+     },
+     "lead": 0
+    }
+   ],
+   "alive": "camera drifts ~1 px/f",
+   "hold": 1.0,
+   "join": "cut",
+   "note": "3D: sel names the scene object in assets/3d/world.tpl.html (no HTML still)"
+  },
+  {
+   "shot": "s11",
+   "line": 7,
+   "recipe": "crash-zoom-punch",
+   "steps": [
+    {
+     "el": "screen-code",
+     "sel": "#screen-code",
+     "on": "inside",
+     "what": "uuid() moves inside the loop, boxed",
+     "change": "text replaced",
+     "ease": "step",
+     "frames": 1,
+     "lead": 2
+    },
+    {
+     "el": "tries",
+     "sel": "#tries",
+     "on": "brand",
+     "what": "try 2 gets b91c (leak)",
+     "change": "list or grid fills",
+     "ease": "step",
+     "frames": 1,
+     "lead": 0
+    }
+   ],
+   "alive": "none: the code must be read",
+   "hold": 1.0,
+   "join": "cut",
+   "note": "3D: sel names the scene object in assets/3d/world.tpl.html (no HTML still)"
+  },
+  {
+   "shot": "s12",
+   "line": 7,
+   "recipe": "slam-entrance-moves",
+   "steps": [
+    {
+     "el": "view",
+     "sel": "#view",
+     "on": "seen",
+     "what": "push to the two chips: b91c ≠ 7f3a",
+     "change": "view moves",
+     "ease": "glide",
+     "frames": 10,
+     "from": {
+      "scale": 0.85
+     },
+     "lead": 0
+    },
+    {
+     "el": "view",
+     "sel": "#view",
+     "on": "pays",
+     "what": "pull back",
+     "change": "view moves",
+     "ease": "accelExit",
+     "frames": 13,
+     "to": {
+      "scale": 0.85
+     },
+     "lead": 0
+    },
+    {
+     "el": "seller",
+     "sel": "#seller",
+     "on": "again.",
+     "what": "SELLER counts 40→80, leak colour",
+     "change": "number",
+     "ease": "cruise",
+     "frames": 9,
+     "lead": 0
+    }
+   ],
+   "alive": "camera drifts ~1 px/f",
+   "hold": 1.0,
+   "join": "cut",
+   "note": "3D: sel names the scene object in assets/3d/world.tpl.html (no HTML still)"
+  },
+  {
+   "shot": "s13",
+   "line": 8,
+   "recipe": "outline-word-fill",
+   "steps": [
+    {
+     "el": "screen-code",
+     "sel": "#screen-code",
+     "on": "once,",
+     "what": "key = uuid() back above the loop",
+     "change": "text replaced",
+     "ease": "step",
+     "frames": 1,
+     "lead": 2
+    },
+    {
+     "el": "poster",
+     "sel": "#poster",
+     "on": "reuse",
+     "what": "\"Key once. Reuse it.\" covers the world, lands from 106 %",
+     "change": "arrives",
+     "ease": "snapSettle",
+     "frames": 11,
+     "fade": 5,
+     "from": {
+      "scale": 1.06
+     },
+     "lead": 2
+    }
+   ],
+   "alive": "camera drifts behind the poster",
+   "hold": 1.0,
+   "join": "cut",
+   "punch": true,
+   "note": "3D: sel names the scene object in assets/3d/world.tpl.html (no HTML still)"
+  },
+  {
+   "shot": "s14",
+   "line": 9,
+   "recipe": "speed-ramp-freeze",
+   "steps": [
+    {
+     "el": "slips-race",
+     "sel": "#slips-race",
+     "on": "two",
+     "what": "two slips with 7f3a come through together",
+     "change": "moves",
+     "ease": "glide",
+     "frames": 30,
+     "from": {
+      "x": -0.2
+     },
+     "lead": 0
+    },
+    {
+     "el": "rings",
+     "sel": "#rings",
+     "on": "same",
+     "what": "two rings run down the spike at once, both \"not here\"",
+     "change": "moves",
+     "ease": "cruise",
+     "frames": 22,
+     "from": {
+      "y": -0.1
+     },
+     "lead": 0
+    },
+    {
+     "el": "world",
+     "sel": "#world",
+     "on": "second.",
+     "what": "the world freezes",
+     "change": "state flips",
+     "ease": "step",
+     "frames": 1,
+     "lead": 0
+    },
+    {
+     "el": "end-mark",
+     "sel": "#end-mark",
+     "on": "Follow,",
+     "what": "shuriken stamp from 350 %",
+     "change": "arrives",
+     "ease": "snapSettle",
+     "frames": 18,
+     "fade": 5,
+     "from": {
+      "scale": 3.5
+     },
+     "lead": 2
+    }
+   ],
+   "alive": "none: frozen frame, then the end stamp",
+   "hold": 1.2,
+   "note": "3D: sel names the scene object in assets/3d/world.tpl.html (no HTML still)"
+  }
+ ]
+}

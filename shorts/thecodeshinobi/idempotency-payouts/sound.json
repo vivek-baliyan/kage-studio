@@ -1,0 +1,267 @@
+{
+ "cue": "code-pulse-ace-2",
+ "_": "Per-video rules ahead of the palette: the objects of this Short are paper slips, a slot, a receipt spike, a till.",
+ "rules": [
+  {
+   "what": "rises in",
+   "sound": null
+  },
+  {
+   "what": "try 2 gets",
+   "sound": null
+  },
+  {
+   "what": "push into|pull back",
+   "sound": null
+  },
+  {
+   "what": "tears",
+   "sound": "paper/tear",
+   "pri": 3,
+   "align": "end"
+  },
+  {
+   "change": "number",
+   "sound": "cash_register/open",
+   "pri": 3,
+   "align": "start",
+   "lu": -10
+  },
+  {
+   "what": "line joins",
+   "sound": "glass/tap",
+   "pri": 3,
+   "align": "end"
+  },
+  {
+   "what": "b91c",
+   "sound": "knock/hollow",
+   "pri": 3,
+   "align": "start"
+  },
+  {
+   "what": "freezes",
+   "sound": null
+  },
+  {
+   "what": "stamped|speared",
+   "sound": "stapler/desk",
+   "pri": 2,
+   "align": "end"
+  },
+  {
+   "what": "through the slot|flies back|over the wall|come through",
+   "sound": "paper/card",
+   "pri": 2,
+   "align": "end"
+  },
+  {
+   "what": "bill",
+   "sound": "coin/cup",
+   "pri": 2,
+   "align": "end",
+   "lu": -11
+  },
+  {
+   "what": "ring runs",
+   "sound": "stopwatch/tick",
+   "pri": 1,
+   "align": "start",
+   "texture": true,
+   "lu": -14
+  },
+  {
+   "what": "scrambles",
+   "sound": "dial/click",
+   "pri": 1,
+   "align": "end",
+   "lu": -12
+  }
+ ],
+ "gap": 1.8,
+ "sfx": [
+  {
+   "t": 1.94,
+   "shot": "s01",
+   "on": "pays",
+   "sound": "paper/card",
+   "align": "peak",
+   "lu": -9,
+   "why": "moves: slip leaves the phone, through the slot, onto the spike",
+   "seed": 1,
+   "file": "out/sound/00-paper-card-1.wav",
+   "credit": "paper/card: synthesised by Earshot (code, no recording), CC0 1.0"
+  },
+  {
+   "t": 3.92,
+   "shot": "s01",
+   "on": "reply?",
+   "sound": "paper/tear",
+   "align": "peak",
+   "lu": -9,
+   "why": "moves: reply heads back and tears at the wall, \"\u2715 lost\"",
+   "seed": 1,
+   "file": "out/sound/01-paper-tear-1.wav",
+   "credit": "paper/tear: synthesised by Earshot (code, no recording), CC0 1.0"
+  },
+  {
+   "t": 10.743,
+   "shot": "s03",
+   "on": "twice.",
+   "sound": "cash_register/open",
+   "align": "start",
+   "lu": -10,
+   "why": "number: SELLER counts 40\u219280 in steps, leak colour",
+   "trim": 0.4,
+   "seed": 1,
+   "file": "out/sound/02-cash_register-open-1.wav",
+   "credit": "cash_register/open: \"Cash Register Purchase\" by Zott820, https://freesound.org/people/Zott820/sounds/209578/, CC0 1.0 (Freesound page: \"Creative Commons 0\")"
+  },
+  {
+   "t": 13.887,
+   "shot": "s04",
+   "on": "idempotency.",
+   "sound": "book/place",
+   "align": "peak",
+   "lu": -9,
+   "why": "arrives: word sharpens from blur",
+   "seed": 6,
+   "file": "out/sound/03-book-place-6.wav",
+   "credit": "book/place: \"rpg-audio/bookPlace2\" by Kenney (kenney.nl), https://kenney.nl/assets/rpg-audio, CC0 1.0 (kenney.nl asset page and the pack License.txt)"
+  },
+  {
+   "t": 17.625,
+   "shot": "s05",
+   "on": "code,",
+   "sound": "whoosh/airy",
+   "align": "peak",
+   "lu": -10,
+   "why": "view moves: travel into the phone",
+   "seed": 3,
+   "file": "out/sound/04-whoosh-airy-3.wav",
+   "credit": "whoosh/airy: \"Swing 1_5 (by Joao_Janz)\" by Joao_Janz, https://freesound.org/people/Joao_Janz/sounds/485250, CC0 1.0 (Openverse API license field \"cc0\" 1.0 for the Freesound page; preview MP3)"
+  },
+  {
+   "t": 21.163,
+   "shot": "s06",
+   "on": "key",
+   "sound": "dial/click",
+   "align": "peak",
+   "lu": -12,
+   "why": "text replaced: hex scrambles and settles on 7f3a",
+   "seed": 1,
+   "file": "out/sound/05-dial-click-1.wav",
+   "credit": "dial/click: \"Clock Ticking\" by BenjaminNelan, https://freesound.org/people/BenjaminNelan/sounds/321084, CC0 1.0 (Freesound page, recorded in the owner's library licence.json)"
+  },
+  {
+   "t": 26.588,
+   "shot": "s07",
+   "on": "server,",
+   "sound": "whoosh/airy",
+   "align": "peak",
+   "lu": -10,
+   "why": "view moves: camera settles on the server desk",
+   "seed": 4,
+   "file": "out/sound/06-whoosh-airy-4.wav",
+   "credit": "whoosh/airy: \"Whoosh_Simple_ER_SFX_3.wav (by Alex_hears_things)\" by Alex_hears_things, https://freesound.org/people/Alex_hears_things/sounds/521042, CC0 1.0 (Openverse API license field \"cc0\" 1.0 for the Freesound page; preview MP3)"
+  },
+  {
+   "t": 31.776,
+   "shot": "s08",
+   "on": "pays,",
+   "sound": "coin/cup",
+   "align": "peak",
+   "lu": -11,
+   "why": "moves: bill to SELLER; count 0\u219240",
+   "seed": 1,
+   "file": "out/sound/07-coin-cup-1.wav",
+   "credit": "coin/cup: \"Coin in cup #1\" by BigSoundBank (bigsoundbank.com), https://bigsoundbank.com/coin-in-cup-1-s0339.html, CC0 1.0 (bigsoundbank.com/licenses.html; sound page: \"CC0 (public domain): Free and royalty-free\")"
+  },
+  {
+   "t": 34.759,
+   "shot": "s09",
+   "on": "So",
+   "sound": "paper/tear",
+   "align": "peak",
+   "lu": -9,
+   "why": "moves: reply tears at the wall again",
+   "seed": 2,
+   "file": "out/sound/08-paper-tear-2.wav",
+   "credit": "paper/tear: synthesised by Earshot (code, no recording), CC0 1.0"
+  },
+  {
+   "t": 37.75,
+   "shot": "s09",
+   "on": "oh,",
+   "sound": "glass/tap",
+   "align": "peak",
+   "lu": -9,
+   "why": "view moves: push to the two chips; ring stops at 7f3a, line joins them",
+   "seed": 1,
+   "file": "out/sound/09-glass-tap-1.wav",
+   "credit": "glass/tap: \"Glass Tap 2\" by CJspellsfish, https://freesound.org/people/CJspellsfish/sounds/668383, CC0 1.0 (Freesound page, recorded in the owner's library licence.json)"
+  },
+  {
+   "t": 41.674,
+   "shot": "s10",
+   "on": "saved",
+   "sound": "paper/card",
+   "align": "peak",
+   "lu": -9,
+   "why": "moves: copy of the saved slip flies back through the slot; phone sh",
+   "seed": 2,
+   "file": "out/sound/10-paper-card-2.wav",
+   "credit": "paper/card: synthesised by Earshot (code, no recording), CC0 1.0"
+  },
+  {
+   "t": 48.632,
+   "shot": "s12",
+   "on": "seen",
+   "sound": "knock/hollow",
+   "align": "start",
+   "lu": -9,
+   "why": "view moves: push to the two chips: b91c \u2260 7f3a",
+   "trim": 0.43,
+   "seed": 1,
+   "file": "out/sound/11-knock-hollow-1.wav",
+   "credit": "knock/hollow: \"Wood Knock\" by Mrguff, https://freesound.org/people/Mrguff/sounds/369710, CC0 1.0 (public domain dedication)"
+  },
+  {
+   "t": 52.126,
+   "shot": "s13",
+   "on": "reuse",
+   "sound": "boom/heavy",
+   "align": "peak",
+   "lu": -6,
+   "hit": true,
+   "why": "the punch",
+   "seed": 2,
+   "file": "out/sound/12-boom-heavy-2.wav",
+   "credit": "boom/heavy: \"Boom 1 (by greenvwbeetle)\" by greenvwbeetle, https://freesound.org/people/greenvwbeetle/sounds/343451, CC0 1.0 (Openverse API license field \"cc0\" 1.0 for the Freesound page; preview MP3)"
+  },
+  {
+   "t": 57.705,
+   "shot": "s14",
+   "on": "two",
+   "sound": "paper/card",
+   "align": "peak",
+   "lu": -9,
+   "why": "moves: two slips with 7f3a come through together",
+   "seed": 3,
+   "file": "out/sound/13-paper-card-3.wav",
+   "credit": "paper/card: synthesised by Earshot (code, no recording), CC0 1.0"
+  },
+  {
+   "t": 59.628,
+   "shot": "s14",
+   "on": "Follow,",
+   "sound": "lock/latch",
+   "align": "peak",
+   "lu": -9,
+   "why": "arrives: shuriken stamp from 350 %",
+   "seed": 2,
+   "file": "out/sound/14-lock-latch-2.wav",
+   "credit": "lock/latch: \"rpg-audio/metalLatch\" by Kenney (kenney.nl), https://kenney.nl/assets/rpg-audio, CC0 1.0 (kenney.nl asset page and the pack License.txt)"
+  }
+ ]
+}

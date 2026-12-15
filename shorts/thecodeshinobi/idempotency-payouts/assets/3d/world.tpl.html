@@ -1,0 +1,379 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>/*FONTS*/ html,body{margin:0;overflow:hidden;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+</head><body>
+<script type="module">
+// Idempotency Short, v5: one 3D world, the camera moves through it on the voice's word times (owner 2026-12-14: "explain with animations how everything works in the flow").
+// Built from engines/render/3d/lattice.html; its RULE lines are kept. make.py inlines fonts, grounds, timings; capture.mjs fills SHOT_JSON.
+// The page draws the world and the channel chrome (mark, chapter, code chip, captions, source) into ONE 2D canvas, which capture.mjs reads.
+import * as THREE from 'three';
+const S = SHOT_JSON, { w: W, h: H } = S;
+const GROUNDS = "__GROUNDS__", LINES = "__LINES__", MIX = "__MIX__";
+const clamp = v => Math.min(1, Math.max(0, v)), E = (t, a, b) => clamp((t - a) / (b - a));
+const eo = v => 1 - Math.pow(1 - v, 3), eio = v => v < .5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2, lerp = (a, b, p) => a + (b - a) * p;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+// house eases, copied from engines/motion/eases.mjs (motion.json names them)
+const powerOut = q => v => 1 - Math.pow(1 - v, q), powerIn = q => v => Math.pow(v, q), expoOut = k => v => (1 - Math.exp(-k * v)) / (1 - Math.exp(-k));
+const snapRamp = (w, tau) => { const n = w * (1 - Math.exp(-1 / tau)) + (1 - w); return v => (w * (1 - Math.exp(-v / tau)) + (1 - w) * v) / n; };
+const EZ = { glide: powerOut(1.7), softLand: expoOut(3.41), snapSettle: snapRamp(.942, .118), accelExit: powerIn(2.6), cruise: v => v };
+const ez = (n, t, a, frames) => EZ[n](E(t, a, a + frames / 30));
+const INK = S.ink, LEAK = S.leak, G = S.ground, M = k => MIX[k];
+
+// ---------- renderer: WebGL draws the world with a clear background; the 2D canvas puts ground, world and chrome together
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H); renderer.setClearColor(0x000000, 0);
+const out = document.createElement('canvas'); out.width = W; out.height = H; document.body.appendChild(out);
+const X = out.getContext('2d');
+const scene = new THREE.Scene();
+// RULE: no bloom or post passes. Glow comes from halo sprites.
+// RULE: fog in the ground colour carries depth, so every shade is a ground/ink mix.
+scene.fog = new THREE.Fog(G, 9, 22);
+const cam = new THREE.PerspectiveCamera(46, W / H, .05, 100);
+cam.setViewOffset(W, H, 0, 190, W, H);   // the look-at point sits at y ~770: the middle of the stage band, above the captions
+scene.add(new THREE.HemisphereLight(INK, G, 1.1));
+const sun = new THREE.DirectionalLight(INK, 1.6); sun.position.set(-4, 9, 6); scene.add(sun);
+
+const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .9, metalness: 0, ...o });
+const edge = (mesh, op = .35) => { const l = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry), new THREE.LineBasicMaterial({ color: INK, transparent: true, opacity: op })); mesh.add(l); return mesh; };
+const box = (w, h, d, c, op) => edge(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c)), op);
+const canvasTex = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return { c, g: c.getContext('2d'), t, key: '' }; };
+const place = (o, p) => (o.position.copy(p), o);
+const rr = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+
+// ---------- the world (units ~ metres). Client left, wall in the middle, server right.
+const PH = V(-1.9, 0, .35), WALL_Z = 1.4, SLOT = { y0: .92, y1: 1.14, z: .46 }, DX = 1.9, DESK_Y = .8;
+// floor: a soft disc that fades into the ground lines
+{ const f = canvasTex(256, 256), r = f.g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.6, 'rgba(255,255,255,.7)'); r.addColorStop(1, 'rgba(255,255,255,0)'); f.g.fillStyle = r; f.g.fillRect(0, 0, 256, 256);
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(11, 9), new THREE.MeshStandardMaterial({ color: M(8), alphaMap: f.t, transparent: true, depthWrite: false, roughness: 1 }));
+  fl.rotation.x = -Math.PI / 2; fl.position.set(0, 0, 0); scene.add(fl); }
+
+// phone: body, screen (a live canvas), a small stand
+const phone = new THREE.Group(); phone.position.copy(PH); phone.rotation.y = .05; scene.add(phone);
+phone.add(place(box(.8, 1.5, .09, M(10), .55), V(0, .95, 0)));
+const scr = canvasTex(400, 760);
+const screen = new THREE.Mesh(new THREE.PlaneGeometry(.7, 1.33), new THREE.MeshBasicMaterial({ map: scr.t }));
+screen.position.set(0, .95, .047); phone.add(screen);
+phone.add(place(box(.5, .2, .35, M(15), .3), V(0, .1, -.05)));
+const PHONE_OUT = V(-1.55, 1.25, .55);   // where a slip leaves the phone
+
+// wall: brick courses with one slot
+const BW = .42, BH = .19, GAP = .022, WH = 1.9; const bricks = [];
+for (let r = 0, y = 0; y < WH - .01; r++, y += BH) for (let z = -WALL_Z - (r % 2 ? BW / 2 : 0); z < WALL_Z; z += BW) {
+  const z0 = Math.max(z, -WALL_Z), z1 = Math.min(z + BW, WALL_Z), y0 = y, y1 = Math.min(y + BH, WH);
+  if (z1 - z0 < .05) continue;
+  if (y1 > SLOT.y0 && y0 < SLOT.y1 && z1 > -SLOT.z && z0 < SLOT.z) {   // cut the slot out of this brick
+    for (const [a, b] of [[z0, -SLOT.z], [SLOT.z, z1]]) if (b - a > .03) bricks.push([a, b, y0, y1]);
+    if (y0 < SLOT.y0) bricks.push([Math.max(z0, -SLOT.z), Math.min(z1, SLOT.z), y0, SLOT.y0]);
+    if (y1 > SLOT.y1) bricks.push([Math.max(z0, -SLOT.z), Math.min(z1, SLOT.z), SLOT.y1, y1]);
+  } else bricks.push([z0, z1, y0, y1]);
+}
+{ const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), mat(0xffffff), bricks.length), m4 = new THREE.Matrix4(), c = new THREE.Color();
+  bricks.forEach(([z0, z1, y0, y1], i) => { m4.compose(V(0, (y0 + y1) / 2, (z0 + z1) / 2), new THREE.Quaternion(), V(.3, y1 - y0 - GAP, z1 - z0 - GAP)); im.setMatrixAt(i, m4);
+    im.setColorAt(i, c.set(M([22, 35, 22, 15][(i * 7) % 4]))); });
+  scene.add(im);
+  const slotBack = new THREE.Mesh(new THREE.BoxGeometry(.31, SLOT.y1 - SLOT.y0, SLOT.z * 2), new THREE.MeshBasicMaterial({ color: M(-12) }));
+  slotBack.position.set(0, (SLOT.y0 + SLOT.y1) / 2, 0); slotBack.scale.set(1, .98, .98); scene.add(slotBack); slotBack.visible = false; }
+// the lit lip under the slot
+{ const lip = new THREE.Mesh(new THREE.BoxGeometry(.32, .012, SLOT.z * 2), mat(M(55))); lip.position.set(0, SLOT.y0 - .01, 0); scene.add(lip); }
+
+// server: desk, receipt spike, seller card
+scene.add(place(box(1.9, DESK_Y, 1.6, M(15), .4), V(DX, DESK_Y / 2, 0)));
+const spike = new THREE.Group(); spike.position.set(DX, DESK_Y, 0); scene.add(spike);
+spike.add(place(new THREE.Mesh(new THREE.CylinderGeometry(.26, .28, .05, 40), mat(M(35))), V(0, .025, 0)));
+spike.add(place(new THREE.Mesh(new THREE.ConeGeometry(.018, 1.0, 16), mat(INK, { roughness: .4 })), V(0, .55, 0)));
+const sell = canvasTex(520, 300);
+const seller = new THREE.Mesh(new THREE.PlaneGeometry(.95, .55), new THREE.MeshBasicMaterial({ map: sell.t, transparent: true }));
+const SELL_AT = V(3.05, .95, -1.05); seller.position.copy(SELL_AT); scene.add(seller);
+
+// slips: flat paper, text up. One canvas each, redrawn only when its text changes.
+const slipGeo = new THREE.PlaneGeometry(.62, .34);
+function makeSlip() {
+  const t = canvasTex(496, 272), m = new THREE.Mesh(slipGeo, new THREE.MeshBasicMaterial({ map: t.t, side: THREE.DoubleSide, transparent: true }));
+  m.rotation.order = 'YXZ'; scene.add(m); m.visible = false; return { m, t };
+}
+function keyGlyph(g, x, y, s, col) { g.strokeStyle = col; g.lineWidth = s * .16; g.beginPath(); g.arc(x + s * .3, y, s * .24, 0, 7); g.moveTo(x + s * .54, y); g.lineTo(x + s * 1.1, y); g.moveTo(x + s * .95, y); g.lineTo(x + s * .95, y + s * .25); g.moveTo(x + s * .8, y); g.lineTo(x + s * .8, y + s * .2); g.stroke(); }
+function chip(g, x, y, k, s, fg, leak) { // the key chip: key glyph + 4 hex, outlined
+  g.font = `800 ${s}px Data`; const w = s * 1.45 + g.measureText(k).width + s * .5, h = s * 1.5, col = leak ? LEAK : fg;
+  g.lineWidth = s * .1; g.strokeStyle = col; rr(g, x, y, w, h, s * .25); g.stroke(); keyGlyph(g, x + s * .3, y + h / 2, s, col);
+  g.fillStyle = col; g.textBaseline = 'middle'; g.fillText(k, x + s * 1.65, y + h / 2 + s * .04); return w; }
+function drawSlip(s, o) {   // o: { amt, sub, key, leak, res, glow }
+  const k = JSON.stringify(o); if (s.t.key === k) return; s.t.key = k;
+  const g = s.t.g; g.clearRect(0, 0, 496, 272);
+  g.fillStyle = INK; rr(g, 4, 4, 488, 264, 22); g.fill();
+  g.fillStyle = G; g.textBaseline = 'alphabetic'; g.font = '800 104px Data'; g.fillText(o.amt || '$40', 34, 118);
+  if (o.res) { g.font = '800 46px Head'; g.textAlign = 'right'; g.fillText(o.res, 462, 74); g.textAlign = 'left'; }
+  if (o.key) chip(g, 34, 150, o.key, 58, G, o.leak);
+  else if (o.sub) { g.font = '600 52px Data'; g.globalAlpha = .7; g.fillText(o.sub, 36, 214); g.globalAlpha = 1; }
+  g.fillStyle = G; g.beginPath(); g.arc(248, 136, 9, 0, 7); g.fill();     // the spike's hole
+  s.t.t.needsUpdate = true;
+}
+const slips = Array.from({ length: 12 }, makeSlip);
+const halves = Array.from({ length: 4 }, makeSlip);   // the torn reply
+const bill = new THREE.Mesh(new THREE.PlaneGeometry(.36, .2), new THREE.MeshBasicMaterial({ color: INK, side: THREE.DoubleSide })); bill.visible = false; scene.add(bill);
+// halo sprites for the one lit thing
+const halo = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, 'rgba(255,255,255,.55)'); r.addColorStop(.35, 'rgba(255,255,255,.16)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+const glows = [0, 1].map(() => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo, color: INK, transparent: true, opacity: 0, depthTest: false, blending: THREE.AdditiveBlending })); s.renderOrder = 9; scene.add(s); return s; });
+// the check: a ring that runs down the spike, reading each slip on the way
+const rings = [0, 1].map(() => { const r = new THREE.Mesh(new THREE.TorusGeometry(.2, .012, 8, 48), new THREE.MeshBasicMaterial({ color: INK, transparent: true, opacity: 0, depthTest: false })); r.rotation.x = Math.PI / 2; r.renderOrder = 8; scene.add(r); return r; });
+const matchLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(0, 0, 0), V(1, 0, 0)]), new THREE.LineBasicMaterial({ color: INK, transparent: true, opacity: 0, depthTest: false })); matchLine.renderOrder = 10; scene.add(matchLine);
+
+// ---------- paths
+const curve = pts => new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+const IN_SPIKE = curve([PHONE_OUT, V(-.9, 1.3, .2), V(-.35, 1.03, 0), V(.35, 1.03, 0), V(1.1, 1.45, 0), V(DX, 1.9, 0)]);
+const DESK = [V(1.2, DESK_Y + .005, .2), V(1.25, DESK_Y + .005, -.45)];
+const toDesk = (d, dz = 0) => curve([PHONE_OUT.clone().add(V(0, 0, dz)), V(-.9, 1.3, .2 + dz), V(-.35, 1.03, dz * .6), V(.35, 1.03, dz * .6), V(.8, 1.15, d.z * .7), d.clone().add(V(0, .04, 0))]);
+const IN_DESK = [toDesk(DESK[0]), toDesk(DESK[1], -.15)];
+const BACK = curve([V(DX - .3, 1.25, 0), V(.9, 1.2, 0), V(.35, 1.03, 0), V(-.35, 1.03, 0), V(-.9, 1.3, .2), PHONE_OUT]);
+const stackY = i => DESK_Y + .1 + i * .085;
+const onSpike = i => V(DX, stackY(i), 0);
+
+// a slip's pose: { at: [t0, t1, curve], then: rest } helpers
+const flat = (m, p, yaw = 0, roll = 0) => { m.position.copy(p); m.rotation.set(-Math.PI / 2 + roll, yaw, 0); };
+function travel(t, t0, t1, c) { return c.getPointAt(EZ.glide(E(t, t0, t1))); }
+// spear: from where it is, up over the needle, then down to its place on the stack
+function spear(t, t0, from, i) { const p = eio(E(t, t0, t0 + .5)), top = V(DX, 1.95, 0), q = E(p, 0, .55), d = E(p, .55, 1);
+  return d > 0 ? top.clone().lerp(onSpike(i), EZ.softLand(d)) : from.clone().lerp(top, EZ.glide(q)).add(V(0, Math.sin(q * Math.PI) * .15, 0)); }
+
+// ---------- the timeline (word times from timings.json, voice v3). tw = world time (frozen at the end).
+const FREEZE = 58.45;
+const CH = [[0, 'Paid twice'], [11.47, 'The key'], [25.7, 'The check'], [41.5, 'The trap'], [54.3, 'The race']];
+const BLOG = 'payment API eng. blog · 2017-02-22', DOCS = 'payment API docs · read 2026-12-13', BOTH = 'payment API blog + docs · 2017–2026', WIKI = 'Wikipedia · Idempotence · read 2026-12-13';
+const SRC = [[0, BLOG], [5.2, BOTH], [11.47, WIKI], [19.5, BOTH], [25.7, DOCS], [33.9, BOTH], [41.5, DOCS], [50.7, BLOG], [54.3, DOCS], [59.0, '']];
+const CODE_L = [[0, 'pay($40)'], [7.6, 'retry(pay($40))'], [11.47, ''], [19.5, 'key = uuid()'], [22.8, 'retry(pay(key))'], [41.5, ''], [50.7, 'key = uuid()'], [52.0, ''], [54.3, 'retry(pay(key))'], [59.0, '']];
+const CODE_R = [[0, ''], [25.7, 'saved = get(key)'], [31.0, 'save(key, result)'], [33.9, 'saved = get(key)'], [39.6, 'return saved'], [41.5, ''], [47.8, 'saved = get(key)'], [50.7, ''], [54.3, 'saved = get(key)'], [59.0, '']];
+const at = (list, t) => { let v = list[0][1]; for (const [a, x] of list) if (t >= a) v = x; return v; };
+
+// camera poses
+const P = {
+  wide: [V(-3.6, 7.4, 7.2), V(.3, .55, -.2)],
+  phone: [V(-.55, 1.95, 4.6), V(-1.85, 1.2, .3)],
+  phoneTight: [V(-.95, 1.7, 3.6), V(-1.92, 1.22, .3)],
+  spike: [V(-.2, 3.1, 4.6), V(1.75, 1.15, -.35)],
+  high: [V(-2.2, 9, 10), V(.3, .5, 0)],
+  slotIn: [V(-1.9, 3.7, 3.4), V(0, 1.0, 0)],
+  through: [V(-.3, 3.9, 3.6), V(1.4, .95, -.2)],
+  server: [V(.2, 3.4, 3.3), V(1.75, .95, -.4)],
+  compare: [V(.85, 2.2, 2.3), V(1.6, 1.05, .05)],
+  race: [V(-.2, 3.3, 3.6), V(1.5, .95, -.35)],
+};
+const K = [ // [start time (on the word), frames (0 = cut), pose, ease] — motion.json s01-s14
+  [0, 0, 'wide'],
+  [5.2, 6, 'phone', 'glide'],            // s02 crash zoom (card signature 6 f) on "So..."
+  [7.7, 0, 'spike'],                     // s03 cut on "So" (your code tries again)
+  [11.7, 13, 'high', 'accelExit'],       // s04 pull out on "fix"; the word covers the world
+  [14.7, 0, 'wide'],                     // s05 cut on "Once"
+  [17.2, 24, 'phone', 'glide'],          // travel into the phone on "code," (story turn)
+  [20.0, 18, 'phoneTight', 'glide'],     // s06 push on "makes"
+  [23.1, 13, 'phone', 'accelExit'],      // pull on "sends"
+  [25.9, 27, 'slotIn', 'glide'], [26.8, 18, 'through', 'glide'], [27.4, 21, 'server', 'glide'],   // s07 rides with the slip over the wall
+  [37.4, 12, 'compare', 'glide'],        // s09 push on "oh,"
+  [39.8, 13, 'server', 'accelExit'],     // s10 pull on "sends"
+  [40.25, 21, 'wide', 'glide'],          // travel with the saved answer back to the phone
+  [41.5, 0, 'phoneTight'],               // s11 cut on "But"
+  [48.0, 0, 'server'],                   // s12 cut on "server's"
+  [48.6, 10, 'compare', 'glide'],        // push on "seen"
+  [49.7, 13, 'server', 'accelExit'],     // pull on "pays"
+  [50.7, 0, 'wide'],                     // s13 cut on "So"
+  [52.2, 0, 'high'],                     // the poster covers the world on "reuse"
+  [54.3, 0, 'race'],                     // s14 cut on "Now,"
+];
+function camAt(t) {
+  let p = P[K[0][2]][0].clone(), q = P[K[0][2]][1].clone();
+  for (const [ta, f, n, e] of K.slice(1)) { const k = f ? ez(e, t, ta, f) : +(t >= ta); if (k <= 0) break; p.lerp(P[n][0], k); q.lerp(P[n][1], k); }
+  return [p, q];
+}
+// world fades into the ground under a full-screen word (fog pulled in)
+const fogOut = t => Math.max(ez('accelExit', t, 11.7, 13) * (1 - E(t, 14.6, 14.7)), E(t, 52.1, 52.2) * (1 - E(t, 54.2, 54.3)), E(t, 59.0, 59.15));
+
+// money on the seller card
+function sellerAmt(t) {
+  const steps = [[0, 0], [2.45, 40], [10.35, 80], [11.6, 0], [16.15, 40], [25.6, 0], [31.6, 40], [49.95, 80], [54.3, 0]];
+  let v = 0, from = 0; for (const [a, x] of steps) if (t >= a) { from = v; v = x; if (t < a + .3 && x > from) return from + Math.floor(EZ.cruise(E(t, a, a + .3)) * (x - from) / 10) * 10; } return v;
+}
+const BILLS = [[2.0, 2.45], [9.9, 10.35], [15.7, 16.15], [31.15, 31.6], [49.5, 49.95]];
+
+// ---------- the phone screen
+function drawScreen(t) {
+  const st = screenState(t), k = JSON.stringify(st); if (scr.key === k) return; scr.key = k;
+  const g = scr.g; g.fillStyle = M(-12); g.fillRect(0, 0, 400, 760);
+  g.fillStyle = M(35); rr(g, 160, 26, 80, 12, 6); g.fill();
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  const btn = (txt, y, on = true) => { g.fillStyle = on ? INK : M(35); rr(g, 60, y, 280, 96, 20); g.fill(); g.fillStyle = G; g.font = '800 46px Head'; g.fillText(txt, 200, y + 50); };
+  const spin = (y, a) => { g.strokeStyle = M(55); g.lineWidth = 10; g.beginPath(); g.arc(200, y, 44, 0, 7); g.stroke(); g.strokeStyle = INK; g.beginPath(); g.arc(200, y, 44, a, a + 1.6); g.stroke(); };
+  const code = (lines, y, hi = -1, box) => { g.textAlign = 'left'; g.font = '600 36px Data'; lines.forEach((l, i) => { g.fillStyle = i === hi ? INK : M(55); g.fillText(l, 26, y + i * 52); });
+    if (box) { g.strokeStyle = LEAK; g.lineWidth = 4; rr(g, ...box, 8); g.stroke(); } g.textAlign = 'center'; };
+  const tries = (ks, y) => ks.forEach((kk, i) => { g.fillStyle = M(22); rr(g, 40, y + i * 92, 320, 76, 12); g.fill(); g.fillStyle = M(75); g.font = '700 34px Data'; g.textAlign = 'left'; g.fillText(String(i + 1), 62, y + i * 92 + 40);
+    chip(g, 110, y + i * 92 + 12, kk[0], 34, INK, kk[1]); g.textAlign = 'center'; });
+  switch (st.v) {
+    case 'pay': btn('Pay $40', 300, !st.pressed); if (st.n) { g.fillStyle = INK; g.font = '800 64px Data'; g.fillText('×' + st.n, 200, 480); } break;
+    case 'wait': btn('Pay $40', 300, false); spin(520, st.a); if (st.sub) { g.fillStyle = M(75); g.font = '700 38px Data'; g.fillText(st.sub, 200, 630); } break;
+    case 'q': btn('Pay $40', 160, false); g.fillStyle = INK; g.font = '800 330px Head'; g.fillText('?', 200, 480); break;
+    case 'once': btn('Paid ✓', 300); g.fillStyle = INK; g.font = '700 40px Data'; g.fillText('×5 · paid once', 200, 480); break;
+    case 'key': if (st.code) code(['key = uuid()'], 130, 0); { g.textAlign = 'left'; chip(g, 70, 300, st.k, 76, INK, true); g.textAlign = 'center'; } break;
+    case 'tries': code(['key = uuid()', 'retry(pay(key))'], 100, 1); chip(g, 104, 200, '7f3a', 44, INK, true); g.textAlign = 'center'; tries(st.ks, 330); break;
+    case 'send': chip(g, 104, 120, '7f3a', 44, INK, false); g.textAlign = 'center'; tries(st.ks, 240); if (st.done) { btn('Paid ✓', 560); } else spin(610, st.a); break;
+    case 'trap': code(st.inside ? ['retry(() =>', '  pay(uuid()))'] : ['key = uuid()', 'retry(() =>', '  pay(key))'], 110, st.inside ? 1 : 0, st.inside ? [116, 134, 154, 50] : null); tries(st.ks, 330); break;
+    case 'fixed': code(['key = uuid()', 'retry(() =>', '  pay(key))'], 110, 0); tries(st.ks, 330); break;
+  }
+  scr.t.needsUpdate = true;
+}
+function screenState(t) {
+  const a = Math.round(t * 6) * 1.1 % 6.28;   // spinner angle, stepped so the canvas redraws 6x a second
+  if (t < 11.47) {
+    if (t < .5) return { v: 'pay' }; if (t < .7) return { v: 'pay', pressed: 1 };
+    if (t < 6.75) return { v: 'wait', a }; if (t < 8.4) return { v: 'q' }; return { v: 'wait', a, sub: 'try 2' };
+  }
+  if (t < 25.7) {
+    if (t < 14.7) return { v: 'pay' };
+    if (t < 16.2) { const n = [14.7, 15.1, 15.3, 15.5, 15.8].filter(x => t >= x).length; return { v: 'pay', n, pressed: t % .3 < .1 }; }
+    if (t < 18.5) return { v: 'once' };
+    if (t < 19.5) return { v: 'key', k: '7f3a' };
+    if (t < 21.2) return { v: 'key', code: 1, k: t < 20.4 ? '····' : ['9c0e', 'b27d', '41f8', '7f3a'][Math.min(3, Math.floor((t - 20.4) / .2))] };
+    if (t < 22.8) return { v: 'key', code: 1, k: '7f3a' };
+    return { v: 'tries', ks: [23.1, 24.0, 24.6].filter(x => t >= x).map(() => ['7f3a', false]) };
+  }
+  if (t < 41.5) { const ks = [['7f3a', false]]; if (t >= 34.0) ks.push(['7f3a', false]); return { v: 'send', ks, a, done: t >= 40.9 }; }
+  if (t < 50.7) { const inside = t >= 44.0; const ks = []; if (t >= 45.8) ks.push(['7f3a', false]); if (t >= 46.8) ks.push(['b91c', true]); return { v: 'trap', inside, ks }; }
+  if (t < 54.3) return { v: 'fixed', ks: [['7f3a', false], ['7f3a', false]] };
+  return { v: 'send', ks: [['7f3a', false], ['7f3a', false]], a, done: false };
+}
+
+function drawSeller(t) {
+  const amt = sellerAmt(t), leak = amt >= 80, k = amt + '|' + leak; if (sell.key === k) return; sell.key = k;
+  const g = sell.g; g.clearRect(0, 0, 520, 300); g.fillStyle = M(-12); rr(g, 6, 6, 508, 288, 26); g.fill(); g.strokeStyle = M(35); g.lineWidth = 5; g.stroke();
+  g.textBaseline = 'alphabetic'; g.fillStyle = M(55); g.font = '700 46px Data'; g.letterSpacing = '6px'; g.fillText('SELLER', 40, 82); g.letterSpacing = '0px';
+  g.fillStyle = leak ? LEAK : INK; g.font = '800 132px Data'; g.fillText(amt ? '+$' + amt : '$0', 34, 240); sell.t.needsUpdate = true;
+}
+
+// ---------- slips on the timeline: each returns { p, yaw, roll, o (text), show }
+function slipStates(tw) {
+  const S0 = [];
+  const put = (i, p, o, yaw = 0, roll = 0) => { S0[i] = { p, o, yaw, roll }; };
+  if (tw < 11.47) {   // chapter 1: no key yet
+    const o1 = { sub: 'to seller' }, o2 = { sub: 'try 2' };
+    if (tw >= .5) put(0, tw < 1.9 ? travel(tw, .5, 1.9, IN_SPIKE) : spear(tw, 1.85, IN_SPIKE.getPointAt(1), 0), tw < 1.9 ? o1 : { ...o1, res: 'paid' }, 0, 0);
+    if (tw >= 8.4) put(1, tw < 9.5 ? travel(tw, 8.4, 9.5, IN_SPIKE) : spear(tw, 9.45, IN_SPIKE.getPointAt(1), 1), tw < 9.5 ? o2 : { ...o2, res: 'paid' }, .25);
+  } else if (tw < 25.7) {   // chapter 2: five taps, one payment
+    if (tw >= 14.7 && tw < 17.4) [14.7, 15.1, 15.3, 15.5, 15.8].forEach((s, i) => { if (tw < s) return; const land = s + 1.0;
+      const p = tw < land ? travel(tw, s, land, IN_SPIKE) : spear(tw, land - .05, IN_SPIKE.getPointAt(1), 0);
+      if (i > 0 && tw > land + .5) return;   // the repeats land on the same place: one slip, one payment
+      put(2 + i, p, { sub: 'tap ' + (i + 1), res: tw > land + .4 ? 'paid' : '' }); });
+  } else if (tw < 41.5) {   // chapter 3: the check
+    const o = { key: '7f3a' };
+    const p1 = tw < 27.6 ? travel(tw, 25.85, 27.6, IN_DESK[0]) : tw < 32.75 ? DESK[0] : spear(tw, 32.75, DESK[0], 0);
+    put(0, p1, tw >= 32.5 ? { ...o, res: 'paid ✓' } : o, 0, 0);
+    if (tw >= 34.0 && tw < 39.7) put(1, tw < 35.35 ? travel(tw, 34.0, 35.35, IN_DESK[1]) : DESK[1], { key: '7f3a', res: 'try 2' }, -.15);
+    if (tw >= 39.7) put(2, travel(tw, 39.75, 40.9, BACK), { key: '7f3a', res: 'paid ✓', amt: 'saved' }, 0);
+  } else if (tw < 54.3) {   // chapter 4: the trap
+    put(0, onSpike(0), { key: '7f3a', res: 'paid ✓' });
+    if (tw >= 46.9) put(1, tw < 48.25 ? travel(tw, 46.9, 48.25, IN_DESK[1]) : tw < 49.85 ? DESK[1] : spear(tw, 49.85, DESK[1], 1), { key: 'b91c', leak: true, res: tw > 49.6 ? 'paid ✓' : 'try 2' }, .2);
+  } else {   // chapter 5: two retries, the same second
+    [0, 1].forEach(i => { const s = 56.55 + i * .12; if (tw >= s) put(i, tw < s + 1.0 ? travel(tw, s, s + 1.0, IN_DESK[i]) : DESK[i], { key: '7f3a', res: 'try ' + (i + 2) }, i ? -.15 : .1); });
+  }
+  return S0;
+}
+
+// reply that never makes it back: rises from the spike, heads for the slot, tears in two at the wall
+function replyTear(tw, t0, side) {
+  const tear = t0 + .9, pre = curve([V(DX - .2, 1.3, 0), V(1.0, 1.25, 0), V(.45, 1.05, 0)]);
+  if (tw < t0 || tw > tear + 1.2) return null;
+  if (tw < tear) return { whole: pre.getPointAt(EZ.glide(E(tw, t0, tear))) };
+  const k = E(tw, tear, tear + .9); return { k, base: V(.45, 1.05, 0) };
+}
+
+// ---------- the 2D chrome
+const imgs = GROUNDS.map(src => Object.assign(new Image(), { src }));
+const proj = p => { const v = p.clone().project(cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H, v.z]; };
+function label(text, x, y, size = 46, col = INK, font = 'Head', w = 800) {
+  X.font = `${w} ${size}px ${font}`; X.textAlign = 'center'; X.textBaseline = 'middle';
+  const tw = X.measureText(text).width; x = Math.min(888 - tw / 2, Math.max(120 + tw / 2, x));
+  X.shadowColor = G; X.shadowBlur = 18; X.fillStyle = col; X.fillText(text, x, y); X.fillText(text, x, y); X.shadowBlur = 0;
+}
+function codeChip(text, x, y = 452) {
+  X.font = '500 30px Data'; const w = X.measureText(text).width + 36;
+  X.fillStyle = M(-12); rr(X, x, y, w, 54, 8); X.fill(); X.strokeStyle = M(35); X.lineWidth = 2; X.stroke();
+  X.fillStyle = INK; X.fillRect(x, y, 5, 54); X.textAlign = 'left'; X.textBaseline = 'middle'; X.fillText(text, x + 20, y + 28);
+}
+function mark(x, y, s, col) { X.save(); X.translate(x, y); X.scale(s / 20, s / 20); X.fillStyle = col; X.beginPath();
+  [[0, -9], [2, -2], [9, 0], [2, 2], [0, 9], [-2, 2], [-9, 0], [-2, -2]].forEach(([a, b], i) => i ? X.lineTo(a, b) : X.moveTo(a, b)); X.fill();
+  X.fillStyle = G; X.beginPath(); X.arc(0, 0, 1.6, 0, 7); X.fill(); X.restore(); }
+// captions: the line's words in chunks (break at punctuation or 6 words), karaoke fill
+const CHUNKS = LINES.flatMap(ws => { const out = []; let cur = []; ws.forEach((w, i) => { cur.push(w); if (/[,.?!…]$/.test(w[0]) && cur.length >= 2 || cur.length >= 6 || i === ws.length - 1) { out.push(cur); cur = []; } }); return out; });
+const KEYW = new Set(['twice.', 'idempotency.', 'same', 'key', 'key?', 'key,', 'once,', 'again.', 'inside', 'brand', 'reuse', 'two', "can't", 'paid,']);
+function captions(t) {
+  let c = CHUNKS[0]; for (const ch of CHUNKS) if (t >= ch[0][1] - .05) c = ch;
+  X.font = '800 66px Head'; X.textBaseline = 'alphabetic'; X.textAlign = 'left';
+  const sp = X.measureText(' ').width, rows = [[]]; let wsum = 0;
+  for (const w of c) { const ww = X.measureText(w[0]).width; if (wsum + ww > 768 && rows.at(-1).length) { rows.push([]); wsum = 0; } rows.at(-1).push([w, ww]); wsum += ww + sp; }
+  rows.forEach((r, ri) => { const tot = r.reduce((a, [, ww]) => a + ww + sp, -sp); let x = 504 - tot / 2; const y = 1190 - (rows.length - 1 - ri) * 74 - 12;
+    for (const [w, ww] of r) { const said = t >= w[1] - .02; X.fillStyle = said ? INK : M(35); X.fillText(w[0], x, y);
+      if (said && KEYW.has(w[0].toLowerCase())) X.fillRect(x, y + 10, ww * E(t, w[1], w[1] + .2), 6); x += ww + sp; } });
+}
+
+// ---------- seek: the whole state from t alone (RULE: frame-exact, no clocks)
+window.seek = t => {
+  const tw = Math.min(t, FREEZE), ch = CH.filter(c => t >= c[0]).length;
+  const [cp, ct] = camAt(tw); cam.position.copy(cp); cam.lookAt(ct);
+  // RULE (adapted): the frozen frame keeps its camera; a 1-degree drift keeps a still shot alive
+  cam.position.x += Math.sin(t * .35) * .03;
+  const fo = fogOut(t); scene.fog.near = lerp(9, .1, fo); scene.fog.far = lerp(22, 1.2, fo);
+  drawScreen(tw); drawSeller(tw);
+  seller.lookAt(cam.position); seller.visible = !((tw > 36.75 && tw < 39.6) || (tw > 48.35 && tw < 49.6)); 
+  const st = slipStates(tw); slips.forEach((s, i) => { const o = st[i]; s.m.visible = !!o; if (!o) return; drawSlip(s, o.o); flat(s.m, o.p, o.yaw, o.roll); });
+  // torn replies
+  halves.forEach(h => h.m.visible = false); let lost = 0;
+  [[2.9, 0], [33.25, 1]].forEach(([t0], n) => { const r = replyTear(tw, t0); if (!r) return; const a = halves[n * 2], b = halves[n * 2 + 1];
+    if (r.whole) { a.m.visible = true; drawSlip(a, { amt: 'reply', sub: 'paid ✓' }); flat(a.m, r.whole, Math.PI / 2); return; }
+    lost = Math.max(lost, 1 - E(r.k, .7, 1));
+    [a, b].forEach((h, j) => { h.m.visible = true; drawSlip(h, { amt: 'reply', sub: 'paid ✓' }); const s = j ? 1 : -1;
+      h.m.position.copy(r.base).add(V(.15 + r.k * .25, -r.k * r.k * .95, s * (.05 + r.k * .25))); h.m.rotation.set(-Math.PI / 2 + s * r.k * 1.2, Math.PI / 2, s * r.k * .8); h.m.scale.set(1, .5, 1); }); });
+  // the bill: the money leaves the desk for the seller
+  bill.visible = false; for (const [a, b] of BILLS) if (tw >= a && tw < b) { const k = EZ.glide(E(tw, a, b)); bill.visible = true; bill.position.copy(V(DX, 1.0, 0).lerp(SELL_AT, k)).add(V(0, Math.sin(k * Math.PI) * .4, 0)); bill.rotation.set(-1.2, k * 3, 0); }
+  // the check: rings run down the spike
+  const scans = [[28.45, 30.35, 0, null], [36.3, 37.2, 0, 0], [48.25, 48.9, 0, null], [57.65, 58.4, 0, null], [57.75, 58.45, 1, null]];
+  rings.forEach(r => r.material.opacity = 0);
+  for (const [a, b, n, stop] of scans) { if (tw < a || tw > b + .9) continue; const k = EZ.cruise(E(tw, a, b)), r = rings[n];
+    const y = lerp(1.82, stop === null ? DESK_Y + .08 : stackY(stop), k); r.position.set(DX, y, 0); r.material.opacity = (1 - E(tw, b + .4, b + .9)) * E(tw, a, a + .15); }
+  // the match (ch3) and the miss (ch4): the desk slip's chip and the spike's chip
+  glows.forEach(g => g.material.opacity = 0); matchLine.material.opacity = 0;
+  const mk = E(tw, 37.25, 37.5) * (1 - E(tw, 39.4, 39.7)), miss = E(tw, 48.55, 48.75) * (1 - E(tw, 49.5, 49.8));
+  if (mk > 0 || miss > 0) { const from = DESK[1].clone().add(V(0, .02, .05)), to = onSpike(0).add(V(0, .02, .05));
+    matchLine.geometry.setFromPoints([from, to]); matchLine.material.opacity = mk || miss * .5; matchLine.material.color.set(INK);
+    if (mk) [from, to].forEach((p, i) => { glows[i].position.copy(p); glows[i].scale.setScalar(.9); glows[i].material.opacity = .8 * mk; }); }
+  renderer.render(scene, cam);
+
+  // ---------- compose: ground, world, chrome
+  X.globalAlpha = 1; X.fillStyle = G; X.fillRect(0, 0, W, H);
+  const gi = imgs[(ch - 1) % 2]; if (gi.complete) X.drawImage(gi, 0, 0, W, H);
+  X.drawImage(renderer.domElement, 0, 0);
+  // labels tied to things in the world
+  const L = (a, b, text, p, opt = {}) => { if (t < a || t > b) return; const [x, y, z] = proj(p); if (z > 1) return; const r = ez('softLand', t, a - 2 / 30, 8); X.globalAlpha = E(t, a - 2 / 30, a + 3 / 30) * (1 - E(t, b - .15, b)); label(text, x, y + 30 * (1 - r), opt.size, opt.col); X.globalAlpha = 1; };
+  if (lost > 0) { X.globalAlpha = lost; const [x, y] = proj(V(.3, 1.35, 0)); label('✕ lost', x, y - 20, 48); X.globalAlpha = 1; }
+  L(16.2, 17.4, '×5 → paid once', SELL_AT.clone().add(V(0, -.6, 0)));
+  L(28.9, 30.45, 'seen 7f3a?', V(DX - .6, 1.3, .3));
+  L(30.45, 31.3, 'not here', V(DX, 1.4, 0));
+  L(32.0, 33.3, 'key + result, saved', V(DX - .4, 1.35, .3), { size: 40 });
+  const LS = (a, b, text) => { if (tw < a || tw > b) return; const r = ez('softLand', tw, a - 2 / 30, 8); X.globalAlpha = E(tw, a, a + .2) * (1 - E(tw, b - .2, b)); label(text, 504, 610 + 30 * (1 - r), 52); X.globalAlpha = 1; };
+  LS(37.35, 39.5, 'seen it ✓  7f3a = 7f3a');
+  L(40.9, 41.5, 'still +$40', SELL_AT.clone().add(V(0, -.55, 0)));
+  LS(48.6, 49.6, 'never seen  b91c ≠ 7f3a');
+  L(58.1, 59.0, 'both: not here', V(DX - .4, 1.25, .2));
+  // full-screen words over the faded world
+  if (t >= 11.5 && t < 14.9) { const k = E(t, 11.6, 13.6); X.globalAlpha = E(t, 11.7, 11.9) * (1 - E(t, 14.6, 14.7)); X.filter = `blur(${(1 - eo(k)) * 10}px)`; label('idempotency', 540, 760, 116); X.filter = 'none';
+    X.globalAlpha *= E(t, 13.6, 14.0); label('idem = the same', 540, 870, 40, M(75), 'Data', 600); X.globalAlpha = 1; }
+  if (t >= 52.13 && t < 54.3) { const pk = 1 + .06 * (1 - ez('snapSettle', t, 52.13, 11)); X.globalAlpha = E(t, 52.13, 52.3); X.save(); X.translate(504, 765); X.scale(pk, pk); X.translate(-504, -765); label('Key once.', 504, 700, 124); label('Reuse it.', 504, 830, 124); X.restore(); X.globalAlpha = 1; }
+  if (t >= 59.03) { const k = ez('snapSettle', t, 59.03, 18); X.globalAlpha = E(t, 59.03, 59.2); mark(504, 700, lerp(1050, 300, k), INK); label('part 2 · the race', 504, 930, 40, M(75), 'Data', 600); X.globalAlpha = 1; }
+  // chrome: mark, chapter, topic, code, caption, source
+  mark(137, 305, 34, INK); X.font = '600 28px Data'; X.letterSpacing = '3.4px'; X.fillStyle = M(75); X.textAlign = 'left'; X.textBaseline = 'middle'; X.fillText('THE CODE SHINOBI', 168, 306); X.letterSpacing = '2.8px';
+  X.font = '500 28px Data'; X.fillStyle = M(55); X.textBaseline = 'alphabetic'; X.fillText(`${String(ch).padStart(2, '0')} / 05`, 120, 380); X.letterSpacing = '-1.2px';
+  X.font = '700 60px Head'; X.fillStyle = INK; X.fillText(CH[ch - 1][1], 120, 440); X.letterSpacing = '0px';
+  const cl = at(CODE_L, t), cr = at(CODE_R, t); if (cl) codeChip(cl, 120); if (cr) codeChip('server: ' + cr, 120, cl ? 516 : 452);
+  captions(t);
+  const src = at(SRC, t); if (src) { X.font = '31px Data'; X.fillStyle = M(55); X.textAlign = 'center'; X.textBaseline = 'top'; X.fillText(src, 504, 1206); }
+};
+await document.fonts.load('800 40px Head'); await document.fonts.load('600 40px Data'); await Promise.all(imgs.map(i => i.decode()));
+seek(0); window.__ready = true;
+</script></body></html>

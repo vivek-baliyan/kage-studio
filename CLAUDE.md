@@ -22,4 +22,5 @@ The old engine is archived in `archive/2026-12-07-old-engine/` (untracked; inclu
 - Every claim on screen has a source with a date. No quoting from memory.
 - Never upload, publish or change anything on YouTube. The owner does that by hand.
 - Never print or commit the contents of `.env`.
+- Show the owner every step in the studio explainer, not as loose files: after a step writes its `.md` and media, run `python3 engines/studio/build.py` and give the link `engines/studio/index.html#/<shorts|films>/<channel>/<slug>/<step>`. It opens straight from disk in Chrome (no server); new videos and steps show up on the next build.
 - For video work the engine skills (`/script`, `/shots`, `/motion`, `/sound`, `/render`) are the process; don't start `superpowers:brainstorming` for it.

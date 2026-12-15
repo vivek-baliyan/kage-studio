@@ -11,6 +11,7 @@ Spec: `docs/superpowers/specs/2026-12-09-voice-engine-design.md`. Input: `$ARGUM
 ## 0. Gate
 - `script.md` says `Status: APPROVED`. Else stop: the owner approves the script before voice. The free `preview` read (`/script` step 8) is how they hear it before that; `take` stops if `out/voice/preview.txt` differs from the script's spoken lines.
 - Read the channel's profile in `assets/voices/voices.json` (voice, model, settings, tag, `edit`) and its lexicon (respellings, e.g. `NIST` → `Nist`).
+- Delivery tags go in the script's spoken lines in brackets, before the phrase they colour (`[puzzled] So... did it go through?`). Every engine strips them; only the take sends them. Keep them short (one or two words; ElevenLabs' examples: [curious], [sarcastic], [excited], [whispers], [sighs]). "..." gives a pause. Avoid ALL-CAPS words: the aligner spells words of five letters or fewer as letters.
 - `script.md` may hold `Verdict line: <n>` (the beat goes before it; default: the second-to-last line). It is voiced exactly as written, punctuation included; change a word or a mark in the script, never in a side file. Ask the owner which line is the verdict if it does not say.
 
 ## 1. Take (credits)
@@ -25,7 +26,7 @@ Spec: `docs/superpowers/specs/2026-12-09-voice-engine-design.md`. Input: `$ARGUM
 - The owner changes delivery (pace, beat, tag, model): change the profile only on their yes, after they heard the change. Test it on lines 1-3 first (about 200 characters).
 
 ## 3. Hand-off
-- `out/voice.wav`: 48 kHz, -14 LUFS, true peak ≤ -1.5. The render plays it from 0 s; the sound engine levels against it.
+- `out/voice.wav`: 48 kHz, -14 LUFS measured as it is played (mono on both stereo channels: ebur128 `dualmono`), true peak ≤ -1.5. The render plays it from 0 s; the sound engine levels against it.
 - `timings.json`: `voice` (file, length, loudness, pace, takes), `lines` (absolute word times per script line), and per-shot keys in the format `/render` and `/sound` read (`{ "<shot>": { "words": [{ "w", "t" }], "len", "start" } }`), written only when every motion trigger is in its shot's words. Otherwise `voice.md` says motion must be redone for this script: render and sound must not run on a stale plan.
 - After motion changes, run `build` again (no credits) to refresh the shot keys.
 

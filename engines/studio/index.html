@@ -1,0 +1,172 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Kage Studio</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- The studio explainer: every Short and film, every step. Data comes from data.js (python3 engines/studio/build.py). -->
+<style>
+@font-face{font-family:Head;src:url(../../assets/fonts/inter.woff2)} @font-face{font-family:Data;src:url(../../assets/fonts/jetbrains-mono.woff2)}
+:root{--g:#0f1b2d;--ink:#dce9ee;--leak:#ed6d3d;--ok:#7fc8a9;--m10:#1d2a3b;--m22:#2f3c4c;--m35:#4f5b69;--m55:#7f8a95;--m75:#adb8c0;--panel:#132236}
+*{box-sizing:border-box} html,body{margin:0;height:100%}
+body{background:var(--g);color:var(--ink);font:16px/1.55 Head,system-ui,sans-serif;display:grid;grid-template-columns:300px 1fr}
+a{color:inherit}
+nav{border-right:1px solid var(--m22);overflow:auto;padding:20px 14px}
+nav h1{font:600 14px Data;letter-spacing:.14em;color:var(--m75);margin:0 6px 18px}
+nav h2{font:500 12px Data;letter-spacing:.12em;color:var(--m55);margin:22px 6px 6px;text-transform:uppercase}
+nav a{display:block;padding:9px 10px;border-radius:8px;text-decoration:none}
+nav a:hover{background:var(--m10)} nav a.on{background:var(--m22)}
+nav a b{display:block;font-weight:600;font-size:14px;line-height:1.3}
+nav a span{font:12px Data;color:var(--m55)}
+main{overflow:auto;padding:28px 40px 80px}
+.kicker{font:12px Data;color:var(--m55);letter-spacing:.08em}
+h1.t{font-size:30px;line-height:1.15;margin:6px 0 20px;letter-spacing:-.02em;max-width:900px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:24px;position:sticky;top:-28px;background:var(--g);padding:12px 0;z-index:3}
+.steps a{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid var(--m22);font:13px Data;text-decoration:none;color:var(--m75)}
+.steps a.on{background:var(--ink);color:var(--g);border-color:var(--ink)}
+.steps a.none{opacity:.35}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--m35);flex:none}
+.dot.ok{background:var(--ok)} .dot.wait{background:var(--leak)} .dot.info{background:var(--m75)}
+.badge{display:inline-block;font:12px Data;padding:3px 10px;border-radius:999px;border:1px solid var(--m35);color:var(--m75)}
+.badge.wait{border-color:var(--leak);color:var(--leak)} .badge.ok{border-color:var(--ok);color:var(--ok)}
+.media{display:flex;gap:16px;flex-wrap:wrap;margin:16px 0 24px}
+.media img{max-width:100%;max-height:70vh;border-radius:8px;border:1px solid var(--m22);cursor:zoom-in}
+.media video{max-height:70vh;border-radius:8px} .media audio{width:420px}
+.md{max-width:1100px} .md h1,.md h2,.md h3{letter-spacing:-.01em;line-height:1.25} .md h1{font-size:24px} .md h2{font-size:20px;margin-top:32px}
+.md code{font:14px Data;background:var(--m10);padding:1px 5px;border-radius:4px}
+.md pre{background:#08111d;border:1px solid var(--m22);padding:14px 16px;border-radius:8px;overflow:auto} .md pre code{background:none;padding:0}
+.md table{border-collapse:collapse;font-size:14px;margin:12px 0;display:block;overflow:auto}
+.md th,.md td{border:1px solid var(--m22);padding:6px 10px;text-align:left;vertical-align:top} .md th{background:var(--m10);font:600 13px Data}
+.md blockquote{border-left:3px solid var(--m35);margin:0;padding-left:14px;color:var(--m75)}
+.empty{color:var(--m55);font:14px Data;padding:30px 0}
+/* shots */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:8px 0 30px}
+.card{background:var(--panel);border:1px solid var(--m22);border-radius:10px;padding:10px;cursor:pointer;text-align:left;color:inherit;font:inherit}
+.card:hover,.card.on{border-color:var(--ink)}
+.card .ab{display:grid;grid-template-columns:1fr 1fr;gap:6px} .card img{width:100%;border-radius:4px;display:block}
+.card .meta{font:12px/1.4 Data;color:var(--m75);margin-top:8px} .card .meta b{color:var(--ink);font-size:14px}
+.detail{display:grid;grid-template-columns:minmax(0,560px) 1fr;gap:28px;background:var(--panel);border:1px solid var(--m22);border-radius:12px;padding:20px;margin-bottom:20px}
+.detail .ab{display:grid;grid-template-columns:1fr 1fr;gap:10px} .detail img{width:100%;border-radius:6px;display:block}
+.detail .cap{font:12px Data;color:var(--m55);margin-top:4px}
+.detail dl{margin:0;display:grid;grid-template-columns:110px 1fr;gap:8px 14px;font-size:15px} .detail dt{font:12px Data;color:var(--m55);padding-top:3px}
+.btns{display:flex;gap:8px;margin:16px 0 0 0} button.b{font:13px Data;background:var(--ink);color:var(--g);border:0;border-radius:8px;padding:8px 14px;cursor:pointer} button.b.ghost{background:none;color:var(--ink);border:1px solid var(--m35)}
+.over{position:fixed;inset:0;background:#000d;display:flex;align-items:center;justify-content:center;z-index:9;cursor:zoom-out} .over img{max-width:96vw;max-height:96vh}
+.home .row{display:grid;grid-template-columns:1fr auto;gap:10px;padding:14px 16px;border:1px solid var(--m22);border-radius:10px;margin-bottom:10px;text-decoration:none}
+.home .row:hover{border-color:var(--ink)}
+</style>
+<nav id="nav"></nav>
+<main id="main"></main>
+<script src="data.js"></script>
+<script>
+const D = window.STUDIO, $ = s => document.querySelector(s), U = p => '../../' + p
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))
+const kind = st => !st ? '' : /AWAIT/i.test(st) ? 'wait' : /APPROVED|PICKED|PASS/i.test(st) ? 'ok' : 'info'
+const voice = new Audio(); let stopAt = null
+voice.ontimeupdate = () => { if (stopAt != null && voice.currentTime >= stopAt) { voice.pause(); stopAt = null } }
+
+// markdown: headings, tables, lists, code, quotes, rules, paragraphs; inline code, bold, italic, links
+function inline(s) {
+  return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+    .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<i>$2</i>').replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2" target="_blank">$1</a>')
+}
+function md(src) {
+  const L = src.split('\n'), out = []
+  for (let i = 0; i < L.length;) {
+    const l = L[i]
+    if (/^```/.test(l)) { const b = []; i++; while (i < L.length && !/^```/.test(L[i])) b.push(L[i++]); i++; out.push('<pre><code>' + esc(b.join('\n')) + '</code></pre>'); continue }
+    if (/^#{1,6}\s/.test(l)) { const n = l.match(/^#+/)[0].length; out.push(`<h${n}>${inline(l.slice(n + 1))}</h${n}>`); i++; continue }
+    if (/^\|/.test(l)) {
+      const rows = []; while (i < L.length && /^\|/.test(L[i])) rows.push(L[i++])
+      const cells = r => r.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim())
+      const body = rows.filter((r, k) => !(k === 1 && /^[\s|:-]+$/.test(r)))
+      out.push('<table>' + body.map((r, k) => '<tr>' + cells(r).map(c => k ? `<td>${inline(c)}</td>` : `<th>${inline(c)}</th>`).join('') + '</tr>').join('') + '</table>'); continue
+    }
+    if (/^\s*([-*]|\d+\.)\s/.test(l)) {
+      const ol = /^\s*\d+\./.test(l), it = []
+      while (i < L.length && /^\s*([-*]|\d+\.)\s|^\s{2,}\S/.test(L[i])) { if (/^\s*([-*]|\d+\.)\s/.test(L[i])) it.push(L[i].replace(/^\s*([-*]|\d+\.)\s/, '')); else it[it.length - 1] += ' ' + L[i].trim(); i++ }
+      out.push(`<${ol ? 'ol' : 'ul'}>` + it.map(x => '<li>' + inline(x) + '</li>').join('') + `</${ol ? 'ol' : 'ul'}>`); continue
+    }
+    if (/^>/.test(l)) { const q = []; while (i < L.length && /^>/.test(L[i])) q.push(L[i++].replace(/^>\s?/, '')); out.push('<blockquote>' + inline(q.join(' ')) + '</blockquote>'); continue }
+    if (/^---+\s*$/.test(l)) { out.push('<hr>'); i++; continue }
+    if (!l.trim()) { i++; continue }
+    const p = []; while (i < L.length && L[i].trim() && !/^(#|\||```|>|\s*([-*]|\d+\.)\s)/.test(L[i])) p.push(L[i++])
+    out.push('<p>' + inline(p.join(' ')) + '</p>')
+  }
+  return out.join('\n')
+}
+
+const current = v => [...v.steps].reverse().find(s => kind(s.status) === 'wait') || [...v.steps].reverse().find(s => s.md) || v.steps[0]
+
+function nav(sel) {
+  let h = '<h1><a href="#/" style="text-decoration:none">KAGE STUDIO</a></h1>'
+  for (const c of D.channels) {
+    const vs = D.videos.filter(v => v.channel === c.id); if (!vs.length) continue
+    h += `<h2>${esc(c.name)}</h2>` + vs.map(v => { const s = current(v)
+      return `<a class="${v === sel ? 'on' : ''}" href="#/${v.dir}/${s.id}"><b>${esc(v.slug)}</b><span><i class="dot ${kind(s.status)}" style="display:inline-block;margin-right:6px"></i>${s.label} · ${esc(s.status || 'draft')}</span></a>` }).join('')
+  }
+  $('#nav').innerHTML = h
+}
+
+function home() {
+  nav(null)
+  $('#main').innerHTML = '<div class="home"><div class="kicker">WAITING ON THE OWNER</div><h1 class="t">What needs a look</h1>' +
+    D.videos.map(v => { const s = current(v)
+      return `<a class="row" href="#/${v.dir}/${s.id}"><div><b>${esc(v.title)}</b><div class="kicker">${esc(v.dir)}</div></div><div><span class="badge ${kind(s.status)}">${s.label}: ${esc(s.status || 'draft')}</span></div></a>` }).join('') + '</div>'
+}
+
+function media(v, s) {
+  return '<div class="media">' + s.media.map(m => /\.(png|jpe?g)$/.test(m) ? `<img src="${U(m)}" data-zoom>` :
+    /\.mp4$/.test(m) ? `<video src="${U(m)}" controls></video>` : `<div><div class="kicker">${esc(m.split('/').pop())}</div><audio src="${U(m)}" controls></audio></div>`).join('') + '</div>'
+}
+
+function shotsView(v, pick) {
+  if (!v.shots.length) return ''
+  const sh = v.shots.find(x => x.n === pick)
+  const row = sh ? sh.row : {}
+  const det = sh ? `<div class="detail" id="det">
+    <div><div class="ab"><div>${sh.a ? `<img src="${U(sh.a)}" data-zoom>` : ''}<div class="cap">a · start</div></div><div>${sh.b ? `<img src="${U(sh.b)}" data-zoom>` : ''}<div class="cap">b · end</div></div></div></div>
+    <div><div class="kicker">SHOT ${String(sh.n).padStart(2, '0')} · ${esc(row.time || '')} s</div>
+      <dl style="margin-top:12px">${Object.entries(row).filter(([k]) => k !== '#').map(([k, val]) => `<dt>${esc(k)}</dt><dd style="margin:0">${inline(val)}</dd>`).join('')}</dl>
+      <div class="btns">${v.voice && sh.span ? `<button class="b" data-play="${sh.span}">▶ hear this line</button>` : ''}<button class="b ghost" data-go="-1">← prev</button><button class="b ghost" data-go="1">next →</button></div></div></div>` : ''
+  return `<h2 style="margin:0 0 4px">Shots</h2><div class="kicker" style="margin-bottom:12px">click a shot · ← → to step · space to hear it</div>${det}<div class="grid">` + v.shots.map(x => `<button class="card ${x.n === pick ? 'on' : ''}" data-shot="${x.n}">
+      <div class="ab">${x.a ? `<img src="${U(x.a)}" loading="lazy">` : '<div></div>'}${x.b ? `<img src="${U(x.b)}" loading="lazy">` : ''}</div>
+      <div class="meta"><b>${String(x.n).padStart(2, '0')}</b> · ${esc(x.row.time || '')} s · ${esc(x.row['chapter'] || '')}<br>${esc((x.row['recipe: a → b'] || '').split(':')[0])}</div></button>`).join('') + '</div>'
+}
+
+function show(v, sid, pick) {
+  nav(v)
+  const s = v.steps.find(x => x.id === sid) || current(v)
+  const tabs = v.steps.map(x => `<a class="${x === s ? 'on' : ''} ${x.md ? '' : 'none'}" href="#/${v.dir}/${x.id}"><i class="dot ${kind(x.status)}"></i>${x.label}</a>`).join('')
+  const body = !s.md ? `<div class="empty">No ${esc(s.file)} yet. Run the ${esc(s.label.toLowerCase())} step.</div>` :
+    `<div class="kicker">${esc(v.dir)}/${esc(s.file)} ${s.status ? `· <span class="badge ${kind(s.status)}">${esc(s.status)}</span>` : ''}</div>` +
+    (s.id === 'shots' && v.shots.length ? shotsView(v, pick) : media(v, s)) + `<div class="md">${md(s.md)}</div>`
+  $('#main').innerHTML = `<div class="kicker">${esc(v.kind.toUpperCase())} · ${esc(v.channel)}</div><h1 class="t">${esc(v.title)}</h1><div class="steps">${tabs}</div>${body}`
+}
+
+function route() {
+  const [dir, sid, n] = (() => { const h = decodeURIComponent(location.hash.slice(2)); const p = h.split('/'); return p.length >= 4 ? [p.slice(0, 3).join('/'), p[3], +p[4] || null] : [] })()
+  const v = D.videos.find(x => x.dir === dir)
+  v ? show(v, sid, n) : home()
+  if (n) $('#det')?.scrollIntoView({block: 'nearest'})
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-shot],[data-play],[data-go],[data-zoom],.over'); if (!t) return
+  const dir = decodeURIComponent(location.hash.slice(2)).split('/').slice(0, 3).join('/')
+  const v = D.videos.find(x => x.dir === dir)
+  if (t.classList.contains('over')) return t.remove()
+  if (t.dataset.zoom !== undefined) { const o = document.createElement('div'); o.className = 'over'; o.innerHTML = `<img src="${t.src}">`; document.body.append(o); return }
+  if (t.dataset.shot) location.hash = `#/${dir}/shots/${t.dataset.shot}`
+  if (t.dataset.go) step(+t.dataset.go)
+  if (t.dataset.play) { const [a, b] = t.dataset.play.split(',').map(Number); voice.src.endsWith(v.voice) || (voice.src = U(v.voice)); voice.currentTime = a; stopAt = b; voice.play() }
+})
+function step(d) {
+  const m = decodeURIComponent(location.hash).match(/^#\/(.+)\/shots\/?(\d*)$/); if (!m) return
+  const v = D.videos.find(x => x.dir === m[1]), ns = v.shots.map(x => x.n), i = ns.indexOf(+m[2])
+  location.hash = `#/${m[1]}/shots/${ns[Math.max(0, Math.min(ns.length - 1, i < 0 ? 0 : i + d))]}`
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.querySelector('.over')?.remove()
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') step(e.key === 'ArrowRight' ? 1 : -1)
+  if (e.key === ' ' && $('[data-play]')) { e.preventDefault(); $('[data-play]').click() }
+})
+addEventListener('hashchange', route); route()
+</script>

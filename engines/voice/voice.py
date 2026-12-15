@@ -18,10 +18,13 @@ def profile(d):
     v['lex'] = json.loads((ROOT / 'assets/voices' / v.get('lexicon', 'lexicon-en.json')).read_text())
     return v
 
-def script_lines(d, gate=True):  # same table read as engines/motion/check.mjs scriptLines
+TAG = re.compile(r'\s*\[[^\]]*\]\s*')  # [curious] etc.: delivery tags for ElevenLabs, never spoken words
+
+def script_lines(d, gate=True, tags=False):  # same table read as engines/motion/check.mjs scriptLines
     md = (d / 'script.md').read_text()
     if gate and not re.search(r'Status:\s*APPROVED', md): sys.exit('script.md is not APPROVED: the owner approves the script before voice')
-    return {int(m[1]): m[2].strip() for m in re.finditer(r'^\|\s*(\d+)\s*\|([^|]*)\|', md, re.M)}
+    L = {int(m[1]): m[2].strip() for m in re.finditer(r'^\|\s*(\d+)\s*\|([^|]*)\|', md, re.M)}
+    return L if tags else {n: TAG.sub(' ', s).strip() for n, s in L.items()}
 
 def header(d, key):  # "Verdict line: 9" in script.md: the script is the one file that says what is spoken and how
     return re.findall(rf'^{key}:\s*(.+)$', (d / 'script.md').read_text(), re.M)
@@ -43,22 +46,27 @@ def preview_text(d, v, L):
     return '\n'.join(voice_line(d, v, n, L[n]) for n in sorted(L))
 
 def take(d, tid, lines=None, go=False):
-    v, L = profile(d), script_lines(d)
+    v, L, LT = profile(d), script_lines(d), script_lines(d, tags=True)
     p = d / 'out/voice/preview.txt'
     if not p.exists() or p.read_text() != preview_text(d, v, L):
         sys.exit('the free preview does not match this script: run `preview` and let the owner hear it before any credits')
     a, b = (map(int, lines.split('-')) if lines else (min(L), max(L)))
     ctx = [n for n in L if a - 1 <= n <= b + 1] if lines else [n for n in L if a <= n <= b]  # a redo reads its neighbours too
-    text = ' '.join(voice_line(d, v, n, L[n]) for n in ctx)
-    full = (v['tag'] + ' ' if v.get('tag') else '') + text
+    text = ' '.join(voice_line(d, v, n, L[n]) for n in ctx)  # the words, for alignment
+    full = (v['tag'] + ' ' if v.get('tag') else '') + ' '.join(voice_line(d, v, n, LT[n]) for n in ctx)  # with the script's [tags]
     print(f'{tid}: {len(full)} characters, model {v["model"]}, lines {ctx[0]}-{ctx[-1]}' + ('' if go else ' (dry run: add --go to spend them)'))
     if not go: return
-    env(); body = {'text': full, 'model_id': v['model'], 'voice_settings': v['settings']}
-    req = urllib.request.Request(f"https://api.elevenlabs.io/v1/text-to-speech/{os.environ[v['voice_id_env']]}?output_format=mp3_44100_128",
-                                 data=json.dumps(body).encode(), headers={'xi-api-key': os.environ['ELEVENLABS_API_KEY'], 'content-type': 'application/json'})
+    env(); vid = os.environ[v['voice_id_env']]
+    if v['model'].startswith('eleven_v4'):  # v4 is served by the Text to Dialogue API (elevenlabs.io/docs/models, read 2026-12-13)
+        url, body = 'https://api.elevenlabs.io/v1/text-to-dialogue?output_format=mp3_44100_128', {'inputs': [{'text': full, 'voice_id': vid}], 'model_id': v['model'], 'settings': v['settings']}
+    else:
+        url, body = f'https://api.elevenlabs.io/v1/text-to-speech/{vid}?output_format=mp3_44100_128', {'text': full, 'model_id': v['model'], 'voice_settings': v['settings']}
+    req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={'xi-api-key': os.environ['ELEVENLABS_API_KEY'], 'content-type': 'application/json'})
+    import ssl  # python.org Python ships no CA certificates; macOS has them here
+    ctx_ssl = ssl.create_default_context(cafile='/etc/ssl/cert.pem') if Path('/etc/ssl/cert.pem').exists() else None
     o = d / 'out/voice/takes'; o.mkdir(parents=True, exist_ok=True)
-    (o / f'{tid}.mp3').write_bytes(urllib.request.urlopen(req).read())
-    (o / f'{tid}.json').write_text(json.dumps({'id': tid, 'model': v['model'], 'settings': v['settings'], 'tag': v.get('tag'), 'lines': ctx, 'text': text}, indent=1))
+    (o / f'{tid}.mp3').write_bytes(urllib.request.urlopen(req, context=ctx_ssl).read())
+    (o / f'{tid}.json').write_text(json.dumps({'id': tid, 'model': v['model'], 'settings': v['settings'], 'tag': v.get('tag'), 'lines': ctx, 'text': text, 'sent': full}, indent=1))
     print('saved', o / f'{tid}.mp3')
 
 def preview(d):  # free local read (Kokoro, ~/models/kokoro) so the owner hears the script before approving it; not the channel's voice
@@ -140,7 +148,7 @@ def cut(seq, maxgap, beat_at, beat):
         pg = w['s'] - seq[i - 1][1]['e'] if same_p else 0.3   # natural gap before / after inside one source
         ng = seq[i + 1][1]['s'] - w['e'] if same_n else 0.3
         wp = (beat if i == beat_at else maxgap) / 2; wn = (beat if i + 1 == beat_at else maxgap) / 2
-        s0, s1 = w['s'] - min(wp, max(pg / 2, 0)), w['e'] + min(wn, max(ng / 2, 0))
+        s0, s1 = max(0.0, w['s'] - min(wp, max(pg / 2, 0))), min(len(y) / SR, w['e'] + min(wn, max(ng / 2, 0)))  # never before the take's start (a negative index reads from its end)
         if i and (i == beat_at or not same_p):
             p = max(0, wp - max(pg / 2, 0)); out.append(np.zeros(int(p * SR))); t += p
         seg = fade(y[int(s0 * SR):int(s1 * SR)]); out.append(seg)
@@ -150,7 +158,8 @@ def cut(seq, maxgap, beat_at, beat):
     return np.concatenate(out), tim
 
 def lufs(path):
-    e = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', str(path), '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    # measured as it is played: a mono file plays on both stereo channels (+3 dB); measuring it as one channel made Shorts 3 dB loud (idempotency-payouts render, 2026-12-15)
+    e = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', str(path), '-af', 'ebur128=peak=true:dualmono=true', '-f', 'null', '-'], capture_output=True, text=True).stderr
     return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', e)[-1]), float(re.findall(r'Peak:\s+(-?[\d.]+) dBFS', e)[-1])
 
 def shot_keys(d, lines):
@@ -239,9 +248,10 @@ def rules(T, script, e, vl):
     bi = sum(len(l['words']) for l in T['lines'][:first_v]) if first_v is not None else -1
     for i in range(len(ws) - 1):
         g = ws[i + 1]['s'] - ws[i]['e']
-        if g > 0.15 + 0.05 * (i + 1 == bi) + (e['beat'] / e['tempo'] if i + 1 == bi else 0): f.append(f'gap {g:.2f} s after "{ws[i]["w"]}"')
+        if g > e['maxgap'] + 0.03 + 0.05 * (i + 1 == bi) + (e['beat'] / e['tempo'] if i + 1 == bi else 0): f.append(f'gap {g:.2f} s after "{ws[i]["w"]}"')
     wpm = T['voice']['wpm']
-    if not 205 <= wpm <= 230: f.append(f'pace {wpm} wpm, outside 205-230')
+    lo, hi = e.get('wpm', [205, 230])
+    if not lo <= wpm <= hi: f.append(f'pace {wpm} wpm, outside {lo}-{hi}')
     if abs(T['voice']['lufs'] - e['lufs']) > 0.5: f.append(f"loudness {T['voice']['lufs']} LUFS, want {e['lufs']} ±0.5")
     if T['voice']['true_peak'] > -1: f.append(f"true peak {T['voice']['true_peak']} dBTP above -1")
     by = {l['n']: [w['w'] for w in l['words']] for l in T['lines']}
@@ -277,6 +287,7 @@ def selftest():
     assert bad(shots={'1': {'words': [{'w': 'two'}, {'w': 'one'}]}}), 'shot words out of order'
     assert not bad(shots={'1': {'words': [{'w': 'three'}, {'w': 'four'}]}}), 'shot words ok'
     assert rules(T(), script, e, 1), 'the beat before the wrong line is a long gap'
+    assert TAG.sub(' ', '[curious] So... did it [deadpan] go').split() == ['So...', 'did', 'it', 'go'], 'tags are not words'
     assert say(2027) == 'twenty twenty seven' and say(21) == 'twenty one' and spoken('NSA') == ['N', 'S', 'A'] and spoken('post-quantum') == ['POST', 'QUANTUM']
     print('selftest ok')
 
