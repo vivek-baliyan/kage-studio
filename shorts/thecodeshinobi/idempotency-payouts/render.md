@@ -35,4 +35,7 @@ The HyperFrames preview runs at http://localhost:3002/#project/render (stop it w
 
 Nothing is uploaded. The owner uploads by hand.
 
+
+Cleanup (owner, 2026-12-15): working files were removed once the video was done. `out/render/`, `out/3d/world.mp4` and `out/render-check.json` are rebuilt by `assets/3d/make.py`, then `capture.mjs`, then the steps above.
+
 Status: RENDERED (owner approved, 2026-12-15)

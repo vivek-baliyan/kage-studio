@@ -51,4 +51,7 @@ Changes run about one per 1.6-2.3 s; the words in brackets are the triggers from
 ## Open question
 1. The voice says "receipt number" while the screen says "key" (a receipt comes after paying). Keep the voice as approved, or re-voice that one line later?
 
+
+Cleanup (owner, 2026-12-15): working files were removed once the video was done. The old drafts and v4 stills are in git history (commit 6385512).
+
 Status: APPROVED (owner, 2026-12-15: v5, the 3D flow)

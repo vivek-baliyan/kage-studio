@@ -14,4 +14,7 @@ Recommendation: 1, the wall. It explains the cause (you can't see the server) as
 
 Picked: 1 · the wall (owner, 2026-12-14).
 
+
+Cleanup (owner, 2026-12-15): working files were removed once the video was done. `assets/directions.py` is in git history (commit 6385512).
+
 Status: PICKED (owner, 2026-12-14)

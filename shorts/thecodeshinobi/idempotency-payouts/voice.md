@@ -13,4 +13,7 @@ Edit: gaps ≤0.35 s, 0.45 s beat before line 8 (verdict), x1.0, loudness -14 LU
 
 Files: `out/voice.wav`, `timings.json`. Hear it before approving.
 
+
+Cleanup (owner, 2026-12-15): working files were removed once the video was done. The voice takes are gone; `out/voice.wav` is the cut that was used.
+
 Status: APPROVED by the owner, 2026-12-14
