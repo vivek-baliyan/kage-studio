@@ -24,7 +24,7 @@ Direction: ask | <one line>                (default ask: shots shows two staging
 ```
 Ask only for what is missing and has no default.
 
-Read `channels/<id>/channel.md` for language, promise, verdict rule, what counts as a source, and hard rules; `channels/<id>/audience.md` if it exists. The channel wins over this file.
+Read `channels/<id>/channel.md` for language, promise, verdict rule, what counts as a source, and hard rules; `channels/<id>/audience.md` if it exists; `channels/<id>/ideas.md` if it exists, and follow its "Picking the next Short" rules when no topic is given or the topic is "buzzing". The channel wins over this file.
 
 ## 1. Mode, angle, shape
 - **buzzing** (this week's news) or **evergreen** (true for years). Both need dated sources.

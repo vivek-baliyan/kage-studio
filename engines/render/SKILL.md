@@ -22,6 +22,7 @@ Load `hyperframes` and read its vertical, motion and format references. For a sh
   - No bloom or post passes: bloom lifted the ground from #0f1b2d to #202937. Glow comes from additive halo sprites, faint on every element and strong only on the one lit thing.
   - Fog in the ground colour carries depth; thousands of lines stack, so keep edges faint (about .05).
   - The element the line is about is drawn last with depth testing off, so nothing nearer can hide it. The leak colour is for it alone.
+  - Nothing the viewer reads is cropped by the frame edge, and the caption zone (`brand.json` zones.caption) stays calm behind the words: keep objects out of it, or put the camera so only one flat surface sits there. `frames.mjs` (step 3) checks both on the clip.
   - Compute the truth the picture claims (the starter finds the exact closest lattice point), and set the whole state from `seek(t)` alone, keyed to word times.
   Remotion only when the shot needs what Three.js lacks here (loaded models, physics); its source goes in `assets/remotion/`. Either way, mount the mp4 in that shot's scene as a `<video>` clip. HyperFrames stays the one timeline.
 
@@ -29,6 +30,7 @@ Load `hyperframes` and read its vertical, motion and format references. For a sh
 In `out/render/`: `node ~/.claude/skills/hyperframes/scripts/plugin-cli.mjs check --json > ../render-check.json`.
 - Errors the scaffold caused: fix the scaffold.
 - Findings about the picture (`outside_safe_zone`, `contrast_aa_failure`, `line_unread`, `text_below_floor`, `content_overlap`, `text_occluded`): list them for the owner by shot and time. Never change an approved still or plan silently; the owner decides which become fixes in shots or motion, or new rules.
+- Pixels HyperFrames can't see (a 3D shot is a `<video>` to it): `node engines/render/frames.mjs out/3d/<shot>.mp4` after each capture, and on the draft render. It reports, by time, text or signs cropped at the left or right edge, and a busy caption background (an object's edge or a second surface behind the words). List these for the owner the same way. Its thresholds are knobs at the top of the file, calibrated on idempotency-payouts (2026-12-15); change one only when a flagged frame you looked at is fine, and say so in `render.md`.
 - `gsap_callback_dom_measurement` (one per scene) is expected: the runtime reads base styles once per seek. It renders frame-exact.
 
 ## 3b. Same-as-approved check (after any change to an engine or a renderer)
@@ -44,6 +46,6 @@ Reanimate's verify loop, with the element tracked by our tools (Reanimate cannot
 5. Fail: fix one cause in `motion.json`, scaffold, render, check again; up to 5 rounds. Then report what still differs with its numbers. Never relax a threshold silently.
 
 ## 5. Stop
-`snapshot --review`, then write `render.md`: draft or final, length, check findings by shot, the match-check block (Reanimate's report table: element, timing error, ease ref → ours, result), the preview command. End with `Status: AWAITING APPROVAL` and stop.
+`snapshot --review`, then write `render.md`: draft or final, length, check findings by shot (HyperFrames and `frames.mjs`), the match-check block (Reanimate's report table: element, timing error, ease ref → ours, result), the preview command. End with `Status: AWAITING APPROVAL` and stop.
 
 After the owner's yes: `render -o ../video.mp4` (1080x1920, 30 fps). Never upload or publish.

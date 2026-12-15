@@ -7,49 +7,52 @@
 @font-face{font-family:Head;src:url(../../assets/fonts/inter.woff2)} @font-face{font-family:Data;src:url(../../assets/fonts/jetbrains-mono.woff2)}
 :root{--g:#0f1b2d;--ink:#dce9ee;--leak:#ed6d3d;--ok:#7fc8a9;--m10:#1d2a3b;--m22:#2f3c4c;--m35:#4f5b69;--m55:#7f8a95;--m75:#adb8c0;--panel:#132236}
 *{box-sizing:border-box} html,body{margin:0;height:100%}
-body{background:var(--g);color:var(--ink);font:16px/1.55 Head,system-ui,sans-serif;display:grid;grid-template-columns:300px 1fr}
+body{background:var(--g);color:var(--ink);font:16px/1.55 Head,system-ui,sans-serif;display:grid;grid-template-columns:280px 1fr}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+kbd{font:12px/1 Data;padding:2px 6px;border:1px solid var(--m35);border-bottom-width:2px;border-radius:4px;color:var(--m75)}
 a{color:inherit}
-nav{border-right:1px solid var(--m22);overflow:auto;padding:20px 14px}
-nav h1{font:600 14px Data;letter-spacing:.14em;color:var(--m75);margin:0 6px 18px}
-nav h2{font:500 12px Data;letter-spacing:.12em;color:var(--m55);margin:22px 6px 6px;text-transform:uppercase}
-nav a{display:block;padding:9px 10px;border-radius:8px;text-decoration:none}
+nav{border-right:1px solid var(--m22);overflow:auto;padding:24px 16px}
+nav h1{font:500 16px Head;color:var(--ink);margin:0 0 8px}
+nav h2{font:400 12px Data;color:var(--m55);margin:24px 12px 8px}
+nav a{display:block;padding:8px 12px;margin-bottom:4px;border-radius:8px;text-decoration:none;transition:background-color .15s ease-out}
 nav a:hover{background:var(--m10)} nav a.on{background:var(--m22)}
-nav a b{display:block;font-weight:600;font-size:14px;line-height:1.3}
+nav a b{display:block;font-weight:500;font-size:14px;line-height:1.3}
 nav a span{font:12px Data;color:var(--m55)}
-main{overflow:auto;padding:28px 40px 80px}
-.kicker{font:12px Data;color:var(--m55);letter-spacing:.08em}
-h1.t{font-size:30px;line-height:1.15;margin:6px 0 20px;letter-spacing:-.02em;max-width:900px}
-.steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:24px;position:sticky;top:-28px;background:var(--g);padding:12px 0;z-index:3}
-.steps a{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid var(--m22);font:13px Data;text-decoration:none;color:var(--m75)}
+main{overflow:auto;padding:32px 40px 80px}
+.kicker{font:12px Data;color:var(--m55)}
+h1.t{font-size:32px;font-weight:500;line-height:1.15;margin:8px 0 20px;letter-spacing:-.02em;max-width:900px}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px;position:sticky;top:-32px;background:var(--g);padding:12px 0;z-index:3}
+.steps a{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;border:1px solid var(--m22);font:13px Data;text-decoration:none;color:var(--m75);transition:border-color .15s ease-out}
+.steps a:hover{border-color:var(--m55)}
 .steps a.on{background:var(--ink);color:var(--g);border-color:var(--ink)}
 .steps a.none{opacity:.35}
-.dot{width:9px;height:9px;border-radius:50%;background:var(--m35);flex:none}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--m35);flex:none}
 .dot.ok{background:var(--ok)} .dot.wait{background:var(--leak)} .dot.info{background:var(--m75)}
-.badge{display:inline-block;font:12px Data;padding:3px 10px;border-radius:999px;border:1px solid var(--m35);color:var(--m75)}
+.badge{display:inline-block;font:12px Data;padding:4px 8px;border-radius:6px;border:1px solid var(--m35);color:var(--m75)}
 .badge.wait{border-color:var(--leak);color:var(--leak)} .badge.ok{border-color:var(--ok);color:var(--ok)}
 .media{display:flex;gap:16px;flex-wrap:wrap;margin:16px 0 24px}
 .media img{max-width:100%;max-height:70vh;border-radius:8px;border:1px solid var(--m22);cursor:zoom-in}
 .media video{max-height:70vh;border-radius:8px} .media audio{width:420px}
-.md{max-width:1100px} .md h1,.md h2,.md h3{letter-spacing:-.01em;line-height:1.25} .md h1{font-size:24px} .md h2{font-size:20px;margin-top:32px}
+.md{max-width:1100px} .md h1,.md h2,.md h3{font-weight:500;line-height:1.25} .md h1{font-size:24px} .md h2{font-size:20px;margin-top:32px}
 .md code{font:14px Data;background:var(--m10);padding:1px 5px;border-radius:4px}
-.md pre{background:#08111d;border:1px solid var(--m22);padding:14px 16px;border-radius:8px;overflow:auto} .md pre code{background:none;padding:0}
+.md pre{background:#08111d;border:1px solid var(--m22);padding:12px 16px;border-radius:8px;overflow:auto} .md pre code{background:none;padding:0}
 .md table{border-collapse:collapse;font-size:14px;margin:12px 0;display:block;overflow:auto}
-.md th,.md td{border:1px solid var(--m22);padding:6px 10px;text-align:left;vertical-align:top} .md th{background:var(--m10);font:600 13px Data}
-.md blockquote{border-left:3px solid var(--m35);margin:0;padding-left:14px;color:var(--m75)}
+.md th,.md td{border:1px solid var(--m22);padding:6px 10px;text-align:left;vertical-align:top} .md th{background:var(--m10);font:500 13px Data}
+.md blockquote{border-left:2px solid var(--m35);margin:0;padding-left:14px;color:var(--m75)}
 .empty{color:var(--m55);font:14px Data;padding:30px 0}
 /* shots */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:8px 0 30px}
-.card{background:var(--panel);border:1px solid var(--m22);border-radius:10px;padding:10px;cursor:pointer;text-align:left;color:inherit;font:inherit}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin:8px 0 32px}
+.card{background:var(--panel);border:1px solid var(--m22);border-radius:12px;padding:12px;cursor:pointer;text-align:left;color:inherit;font:inherit;transition:border-color .15s ease-out}
 .card:hover,.card.on{border-color:var(--ink)}
-.card .ab{display:grid;grid-template-columns:1fr 1fr;gap:6px} .card img{width:100%;border-radius:4px;display:block}
+.card .ab{display:grid;grid-template-columns:1fr 1fr;gap:4px} .card img{width:100%;border-radius:4px;display:block}
 .card .meta{font:12px/1.4 Data;color:var(--m75);margin-top:8px} .card .meta b{color:var(--ink);font-size:14px}
-.detail{display:grid;grid-template-columns:minmax(0,560px) 1fr;gap:28px;background:var(--panel);border:1px solid var(--m22);border-radius:12px;padding:20px;margin-bottom:20px}
-.detail .ab{display:grid;grid-template-columns:1fr 1fr;gap:10px} .detail img{width:100%;border-radius:6px;display:block}
+.detail{display:grid;grid-template-columns:minmax(0,560px) 1fr;gap:32px;background:var(--panel);border:1px solid var(--m22);border-radius:16px;padding:20px;margin-bottom:20px}
+.detail.solo{grid-template-columns:1fr} .detail .ab{display:grid;grid-template-columns:1fr 1fr;gap:12px} .detail img{width:100%;border-radius:4px;display:block}
 .detail .cap{font:12px Data;color:var(--m55);margin-top:4px}
-.detail dl{margin:0;display:grid;grid-template-columns:110px 1fr;gap:8px 14px;font-size:15px} .detail dt{font:12px Data;color:var(--m55);padding-top:3px}
-.btns{display:flex;gap:8px;margin:16px 0 0 0} button.b{font:13px Data;background:var(--ink);color:var(--g);border:0;border-radius:8px;padding:8px 14px;cursor:pointer} button.b.ghost{background:none;color:var(--ink);border:1px solid var(--m35)}
+.detail dl{margin:0;display:grid;grid-template-columns:110px 1fr;gap:8px 16px;font-size:15px} .detail dt{font:12px Data;color:var(--m55);padding-top:3px}
+.btns{display:flex;gap:8px;margin:16px 0 0 0} button.b{font:13px Data;background:var(--ink);color:var(--g);border:0;border-radius:8px;padding:8px 12px;cursor:pointer} button.b.ghost{background:none;color:var(--ink);border:1px solid var(--m35)}
 .over{position:fixed;inset:0;background:#000d;display:flex;align-items:center;justify-content:center;z-index:9;cursor:zoom-out} .over img{max-width:96vw;max-height:96vh}
-.home .row{display:grid;grid-template-columns:1fr auto;gap:10px;padding:14px 16px;border:1px solid var(--m22);border-radius:10px;margin-bottom:10px;text-decoration:none}
+.home .row{display:grid;grid-template-columns:1fr auto;gap:12px;padding:16px;border:1px solid var(--m22);border-radius:12px;margin-bottom:8px;text-decoration:none;transition:border-color .15s ease-out}
 .home .row:hover{border-color:var(--ink)}
 </style>
 <nav id="nav"></nav>
@@ -96,7 +99,7 @@ function md(src) {
 const current = v => [...v.steps].reverse().find(s => kind(s.status) === 'wait') || [...v.steps].reverse().find(s => s.md) || v.steps[0]
 
 function nav(sel) {
-  let h = '<h1><a href="#/" style="text-decoration:none">KAGE STUDIO</a></h1>'
+  let h = '<h1><a href="#/" style="text-decoration:none">Kage Studio</a></h1>'
   for (const c of D.channels) {
     const vs = D.videos.filter(v => v.channel === c.id); if (!vs.length) continue
     h += `<h2>${esc(c.name)}</h2>` + vs.map(v => { const s = current(v)
@@ -107,7 +110,7 @@ function nav(sel) {
 
 function home() {
   nav(null)
-  $('#main').innerHTML = '<div class="home"><div class="kicker">WAITING ON THE OWNER</div><h1 class="t">What needs a look</h1>' +
+  $('#main').innerHTML = '<div class="home"><div class="kicker">Waiting on the owner</div><h1 class="t">What needs a look</h1>' +
     D.videos.map(v => { const s = current(v)
       return `<a class="row" href="#/${v.dir}/${s.id}"><div><b>${esc(v.title)}</b><div class="kicker">${esc(v.dir)}</div></div><div><span class="badge ${kind(s.status)}">${s.label}: ${esc(s.status || 'draft')}</span></div></a>` }).join('') + '</div>'
 }
@@ -121,13 +124,13 @@ function shotsView(v, pick) {
   if (!v.shots.length) return ''
   const sh = v.shots.find(x => x.n === pick)
   const row = sh ? sh.row : {}
-  const det = sh ? `<div class="detail" id="det">
-    <div><div class="ab"><div>${sh.a ? `<img src="${U(sh.a)}" data-zoom>` : ''}<div class="cap">a · start</div></div><div>${sh.b ? `<img src="${U(sh.b)}" data-zoom>` : ''}<div class="cap">b · end</div></div></div></div>
-    <div><div class="kicker">SHOT ${String(sh.n).padStart(2, '0')} · ${esc(row.time || '')} s</div>
+  const det = sh ? `<div class="detail${sh.a || sh.b ? '' : ' solo'}" id="det">
+    ${sh.a || sh.b ? `<div><div class="ab"><div>${sh.a ? `<img src="${U(sh.a)}" data-zoom>` : ''}<div class="cap">a · start</div></div><div>${sh.b ? `<img src="${U(sh.b)}" data-zoom>` : ''}<div class="cap">b · end</div></div></div></div>` : ''}
+    <div><div class="kicker">Shot ${String(sh.n).padStart(2, '0')} · ${esc(row.time || '')} s</div>
       <dl style="margin-top:12px">${Object.entries(row).filter(([k]) => k !== '#').map(([k, val]) => `<dt>${esc(k)}</dt><dd style="margin:0">${inline(val)}</dd>`).join('')}</dl>
       <div class="btns">${v.voice && sh.span ? `<button class="b" data-play="${sh.span}">▶ hear this line</button>` : ''}<button class="b ghost" data-go="-1">← prev</button><button class="b ghost" data-go="1">next →</button></div></div></div>` : ''
-  return `<h2 style="margin:0 0 4px">Shots</h2><div class="kicker" style="margin-bottom:12px">click a shot · ← → to step · space to hear it</div>${det}<div class="grid">` + v.shots.map(x => `<button class="card ${x.n === pick ? 'on' : ''}" data-shot="${x.n}">
-      <div class="ab">${x.a ? `<img src="${U(x.a)}" loading="lazy">` : '<div></div>'}${x.b ? `<img src="${U(x.b)}" loading="lazy">` : ''}</div>
+  return `<h2 style="margin:0 0 4px">Shots</h2><div class="kicker" style="margin-bottom:12px">click a shot · <kbd>←</kbd> <kbd>→</kbd> to step · <kbd>space</kbd> to hear it</div>${det}<div class="grid">` + v.shots.map(x => `<button class="card ${x.n === pick ? 'on' : ''}" data-shot="${x.n}">
+      ${x.a || x.b ? `<div class="ab">${x.a ? `<img src="${U(x.a)}" loading="lazy">` : '<div></div>'}${x.b ? `<img src="${U(x.b)}" loading="lazy">` : ''}</div>` : ''}
       <div class="meta"><b>${String(x.n).padStart(2, '0')}</b> · ${esc(x.row.time || '')} s · ${esc(x.row['chapter'] || '')}<br>${esc((x.row['recipe: a → b'] || '').split(':')[0])}</div></button>`).join('') + '</div>'
 }
 
@@ -138,7 +141,7 @@ function show(v, sid, pick) {
   const body = !s.md ? `<div class="empty">No ${esc(s.file)} yet. Run the ${esc(s.label.toLowerCase())} step.</div>` :
     `<div class="kicker">${esc(v.dir)}/${esc(s.file)} ${s.status ? `· <span class="badge ${kind(s.status)}">${esc(s.status)}</span>` : ''}</div>` +
     (s.id === 'shots' && v.shots.length ? shotsView(v, pick) : media(v, s)) + `<div class="md">${md(s.md)}</div>`
-  $('#main').innerHTML = `<div class="kicker">${esc(v.kind.toUpperCase())} · ${esc(v.channel)}</div><h1 class="t">${esc(v.title)}</h1><div class="steps">${tabs}</div>${body}`
+  $('#main').innerHTML = `<div class="kicker">${esc(v.kind)} · ${esc(v.channel)}</div><h1 class="t">${esc(v.title)}</h1><div class="steps">${tabs}</div>${body}`
 }
 
 function route() {

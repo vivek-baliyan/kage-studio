@@ -14,7 +14,7 @@ const words = s => s.toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g,
 // script.md table rows "| 4 | spoken line | ..." -> {4: "spoken line"}
 export function scriptLines(md) {
   const out = {};
-  for (const m of md.matchAll(/^\|\s*(\d+)\s*\|([^|]*)\|/gm)) out[m[1]] = m[2].trim();
+  for (const m of md.matchAll(/^\|\s*(\d+)\s*\|([^|]*)\|/gm)) out[m[1]] = m[2].replace(/\s*\[[^\]]*\]\s*/g, ' ').trim(); // [tags] are voice delivery, not words
   return out;
 }
 
