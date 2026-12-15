@@ -21,6 +21,6 @@ Music: `code-pulse-ace-2` (owner pick, 2026-12-15: "change the music rest is goo
 | 59.63 | s14 | Follow, | lock/latch #2 | -9 | arrives: shuriken stamp from 350 % |
 
 Mix: voice + mix -14.2 LUFS, true peak -1.1 dBTP; `check` ok.
-Preview: `out/sound/preview-video.mp4`. Other takes heard: `out/sound/takes/` (envision, getting-it-done, code-pulse-ace-1).
+Preview: `out/sound/preview-video.mp4`. Other takes heard and dropped: envision, getting-it-done, code-pulse-ace-1.
 
 Status: APPROVED (owner, 2026-12-15)
