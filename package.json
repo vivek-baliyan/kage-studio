@@ -1,6 +1,5 @@
 {
   "name": "kage-studio",
   "private": true,
-  "type": "module",
-  "scripts": { "test": "node --test \"engine/tests/**/*.test.js\"" }
+  "type": "module"
 }

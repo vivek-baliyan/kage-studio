@@ -19,7 +19,7 @@ __pycache__/
 # big local tools (ACE-Step clone + model checkpoints)
 /engine/tools/
 # old spikes and conversation logs, kept locally only
-/engine/archive/
+/archive/
 
 # per-video generated files live in out/; the text outputs (captions, description, CREDITS) are kept
 /films/*/*/out/*
